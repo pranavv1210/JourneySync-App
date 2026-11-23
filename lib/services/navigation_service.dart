@@ -14,23 +14,25 @@ class NavigationService {
     double lng, {
     String? label,
   }) async {
-    // Build the Google Maps directions URL
-    final url = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng&travelmode=driving',
-    );
+    // Build the Google Maps directions URL.
+    final url = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': '$lat,$lng',
+      'travelmode': 'driving',
+    });
 
     try {
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
-        // Fallback: Try opening Google Maps app directly with geo scheme
-        final appUrl = Uri.parse(
-          'comgooglemaps://?daddr=$lat,$lng&directionsmode=driving',
-        );
-        if (await canLaunchUrl(appUrl)) {
-          await launchUrl(appUrl, mode: LaunchMode.externalApplication);
-        }
+      if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
+
+      // Fallback: Try opening Google Maps directly through its app scheme.
+      final appUrl = Uri.parse(
+        'comgooglemaps://?daddr=$lat,$lng&directionsmode=driving',
+      );
+      if (await launchUrl(appUrl, mode: LaunchMode.externalApplication)) {
+        return;
       }
+
+      throw StateError('No supported Maps app is available.');
     } catch (e) {
       debugPrint('Error launching Google Maps: $e');
       // Error will be handled by caller
