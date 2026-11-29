@@ -565,15 +565,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.md),
-      onTap:
-          onTap ??
-          () {
-            showPremiumToast(
-              context,
-              '$title coming soon',
-              type: PremiumToastType.info,
-            );
-          },
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,

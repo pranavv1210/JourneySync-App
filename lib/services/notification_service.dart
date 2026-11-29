@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/app_notification.dart';
 import '../coordinators/notification_coordinator.dart';
+import 'notification_navigation_service.dart';
 
 /// Comprehensive notification service handling:
 /// - Firebase Cloud Messaging (FCM) push notifications
@@ -155,7 +158,7 @@ class NotificationService {
       title,
       body,
       const NotificationDetails(android: androidDetails, iOS: iosDetails),
-      payload: data?.toString(),
+      payload: data == null ? null : jsonEncode(data),
     );
   }
 
@@ -223,19 +226,23 @@ class NotificationService {
 
   /// Handle notification tap / open events.
   void _handleNotificationData(Map<String, dynamic> data) {
-    // Navigation logic for notification taps
-    final rideId = (data['ride_id'] ?? '').toString().trim();
-    final category = (data['category'] ?? data['type'] ?? '').toString().trim();
-
-    debugPrint('[Notifications] Tapped: category=$category rideId=$rideId');
-    // Navigation is handled by AppNavigation based on stored route context
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(NotificationNavigationService.open(data));
+    });
   }
 
   /// Handle local notification tap.
   void _handleNotificationTap(NotificationResponse response) {
-    debugPrint(
-      '[Notifications] Local notification tapped: ${response.payload}',
-    );
+    final payload = response.payload;
+    if (payload == null || payload.trim().isEmpty) return;
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is Map) {
+        _handleNotificationData(Map<String, dynamic>.from(decoded));
+      }
+    } on FormatException {
+      debugPrint('[Notifications] Ignored an invalid local payload');
+    }
   }
 
   /// Clean up resources.

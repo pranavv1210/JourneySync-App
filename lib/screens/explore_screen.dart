@@ -8,7 +8,6 @@ import '../widgets/app_bottom_sheet.dart';
 import '../widgets/app_main_bottom_nav.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
-import '../widgets/premium/premium_toast.dart';
 import '../widgets/weather_loading_tile.dart';
 import 'create_ride_screen.dart';
 import 'nearby_essentials_screen.dart';
@@ -293,7 +292,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
             const SizedBox(height: 12),
             _essentialsRow(),
             const SizedBox(height: 20),
-            _comingSoonCard(),
           ],
         ),
       ),
@@ -479,62 +477,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _comingSoonCard() {
-    const items = [
-      (Icons.star_rounded, 'Featured Routes'),
-      (Icons.landscape_rounded, 'Hidden Gems'),
-      (Icons.photo_camera_rounded, 'Scenic Viewpoints'),
-      (Icons.groups_rounded, 'Rider Community'),
-    ];
-    return GlassCard(
-      padding: const EdgeInsets.all(18),
-      child: Wrap(
-        runSpacing: 12,
-        spacing: 12,
-        children:
-            items.map((item) {
-              return InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: () => _showComingSoon(item.$2),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.divider),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(item.$1, size: 16, color: AppColors.primary),
-                      const SizedBox(width: 6),
-                      Text(
-                        item.$2,
-                        style: AppTypography.labelMedium.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-      ),
-    );
-  }
-
-  void _showComingSoon(String label) {
-    showPremiumToast(
-      context,
-      '$label coming soon',
-      type: PremiumToastType.info,
     );
   }
 }

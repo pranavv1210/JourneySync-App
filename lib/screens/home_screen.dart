@@ -15,13 +15,8 @@ import '../services/feedback_prompt_service.dart';
 import '../services/geocoding_service.dart';
 import 'login_screen.dart';
 import 'create_ride_screen.dart';
-import 'explore_solo_screen.dart';
-import 'explore_screen.dart';
-import 'my_rides_screen.dart';
 import 'nearby_rides_screen.dart';
-import 'plan_together_screen.dart';
 import '../services/ride_service.dart';
-import 'settings_screen.dart';
 import '../services/supabase_service.dart';
 import '../services/weather_service.dart';
 import 'ride_history_screen.dart';
@@ -32,7 +27,7 @@ import '../widgets/empty_state_card.dart';
 import '../widgets/feedback_sheet.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_bottom_sheet.dart';
-import '../widgets/journey_bottom_nav.dart';
+import '../widgets/app_main_bottom_nav.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../widgets/ride_map_thumbnail.dart';
 import '../widgets/weather_loading_tile.dart';
@@ -608,7 +603,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             ),
           ],
         ),
-        bottomNavigationBar: _buildBottomNav(),
+        bottomNavigationBar: const AppMainBottomNav(
+          currentTab: AppMainTab.home,
+        ),
       ),
     );
   }
@@ -1969,96 +1966,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     return '${months[(date.month - 1).clamp(0, 11)]} ${date.day}';
   }
 
-  Widget _buildBottomNav() {
-    return JourneyBottomNav(
-      onCreate: _showCreateRideSheet,
-      destinations: [
-        const JourneyBottomNavDestination(
-          icon: Icons.home_rounded,
-          label: 'Home',
-          active: true,
-          onTap: null,
-        ),
-        JourneyBottomNavDestination(
-          icon: Icons.explore_outlined,
-          label: 'Explore',
-          onTap: () {
-            unawaited(_recordFeedbackFeature('explore'));
-            Navigator.push(
-              context,
-              buildHorizontalAppRoute(const ExploreScreen()),
-            );
-          },
-        ),
-        JourneyBottomNavDestination(
-          icon: Icons.two_wheeler_rounded,
-          label: 'Rides',
-          onTap: () {
-            unawaited(_recordFeedbackFeature('my_rides'));
-            Navigator.push(
-              context,
-              buildHorizontalAppRoute(const MyRidesScreen()),
-            );
-          },
-        ),
-        JourneyBottomNavDestination(
-          icon: Icons.person_outline_rounded,
-          label: 'Profile',
-          onTap: () {
-            unawaited(_recordFeedbackFeature('settings'));
-            Navigator.push(context, buildAppRoute(const SettingsScreen()));
-          },
-        ),
-      ],
-    );
-  }
-
-  Future<void> _showCreateRideSheet() async {
-    unawaited(_recordFeedbackFeature('ride_launcher'));
-    final selected = await showAppBottomSheet<String>(
-      context,
-      builder: (context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'What do you want to do?',
-              style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 14),
-            _createOption(
-              context,
-              value: 'plan_together',
-              icon: Icons.event_rounded,
-              title: 'Plan Together',
-              subtitle: 'Schedule, invite, and organize with your crew.',
-            ),
-            _createOption(
-              context,
-              value: 'explore_solo',
-              icon: Icons.landscape_rounded,
-              title: 'Explore Solo',
-              subtitle: 'Private navigation, stats, and memories.',
-            ),
-          ],
-        );
-      },
-    );
-    if (selected == null || !mounted) return;
-    unawaited(_recordFeedbackFeature(selected));
-    final screen = switch (selected) {
-      'plan_together' => const PlanTogetherScreen(),
-      'explore_solo' => const ExploreSoloScreen(),
-      _ => const CreateRideScreen(),
-    };
-    await Navigator.push(context, buildAppRoute(screen));
-    await _loadHomeData();
-  }
-
   Future<void> _recordFeedbackFeature(String feature) {
     return FeedbackPromptService.instance.recordFeatureUse(feature);
   }
@@ -2082,67 +1989,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         _feedbackPromptShowing = false;
       }
     });
-  }
-
-  Widget _createOption(
-    BuildContext context, {
-    required String value,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      onTap: () => Navigator.pop(context, value),
-      child: Container(
-        margin: const EdgeInsets.only(top: AppSpacing.md),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceAlt.withValues(alpha: 0.78),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 28),
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textTertiary,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

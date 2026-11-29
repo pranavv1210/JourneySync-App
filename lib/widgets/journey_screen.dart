@@ -26,57 +26,31 @@ class JourneyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = Stack(
-      children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  backgroundColor,
-                  AppColors.surfaceAlt.withValues(alpha: 0.42),
-                  backgroundColor,
-                ],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: -96,
-          top: -72,
-          child: Container(
-            width: 220,
-            height: 220,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary.withValues(alpha: 0.035),
-            ),
-          ),
-        ),
-        Positioned(
-          left: -120,
-          bottom: -80,
-          child: Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.forest.withValues(alpha: 0.035),
-            ),
-          ),
-        ),
-        Padding(
-          padding: padding,
-          child: Center(
+    Widget content = LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < AppBreakpoints.compact;
+        final resolvedPadding =
+            padding == const EdgeInsets.fromLTRB(20, 18, 20, 24)
+                ? EdgeInsets.fromLTRB(
+                  compact ? AppSpacing.lg : AppSpacing.xl,
+                  AppSpacing.lg,
+                  compact ? AppSpacing.lg : AppSpacing.xl,
+                  AppSpacing.xxl,
+                )
+                : padding;
+        return Padding(
+          padding: resolvedPadding,
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 540),
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.formMax,
+              ),
               child: child,
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
     if (scrollable) {
       content = SingleChildScrollView(child: content);

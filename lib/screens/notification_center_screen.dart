@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../coordinators/notification_coordinator.dart';
 import '../models/app_notification.dart';
+import '../services/notification_navigation_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
-import 'sos_alert_screen.dart';
 
 /// Premium notification center with glassmorphism design.
 ///
@@ -292,23 +292,17 @@ class _NotificationCard extends StatelessWidget {
     final isUnread = !notification.read;
 
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
         if (isUnread) {
-          NotificationCoordinator.instance.markRead(notification.id);
+          await NotificationCoordinator.instance.markRead(notification.id);
         }
-        if (notification.category == AppNotificationCategory.sos &&
-            notification.rideId != null) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (_) => SosAlertScreen(
-                    rideId: notification.rideId!,
-                    initialAlert: notification.data,
-                  ),
-            ),
-          );
-        }
+        final rideId = notification.rideId;
+        if (rideId == null) return;
+        await NotificationNavigationService.open({
+          ...notification.data,
+          'ride_id': rideId,
+          'category': notificationCategoryToString(notification.category),
+        });
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 350),

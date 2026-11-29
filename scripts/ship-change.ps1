@@ -16,7 +16,6 @@ $definesPath = Join-Path $repoRoot 'dart_defines.local.json'
 $keyPropertiesPath = Join-Path $repoRoot 'android\key.properties'
 $apkPath = Join-Path $repoRoot 'build\app\outputs\flutter-apk\app-sideload-release.apk'
 $landingApkPath = Join-Path $repoRoot 'landing\public\journeysync.apk'
-$v111ReleaseReportPath = Join-Path $repoRoot 'docs\V1_11_0_RELEASE_REPORT.md'
 
 function Invoke-Checked([string]$Label, [scriptblock]$Command) {
     Write-Host "`n==> $Label"
@@ -52,6 +51,8 @@ switch ($Bump) {
     'none'  { }
 }
 $newVersion = "$major.$minor.$patch"
+$releaseReportName = "V$($newVersion.Replace('.', '_'))_RELEASE_REPORT.md"
+$releaseReportPath = Join-Path $repoRoot "docs\$releaseReportName"
 
 if ($Bump -ne 'none') {
     $versionFiles = @(
@@ -121,10 +122,16 @@ if ($badging -notmatch "name='com\.journeysync\.app'" -or $badging -notmatch "ve
 }
 Invoke-Checked 'APK signature verification' { & $apkSigner verify $apkPath }
 
-if (Test-Path -LiteralPath $v111ReleaseReportPath) {
-    $apkLength = (Get-Item -LiteralPath $apkPath).Length
-    $releaseEvidence = @"
-<!-- RELEASE:BEGIN -->
+$apkLength = (Get-Item -LiteralPath $apkPath).Length
+$releaseReport = @"
+# JourneySync v$newVersion release report
+
+## Scope
+
+This release was produced by the repository release workflow. See
+docs/PHASE_A_IMPLEMENTATION.md for the implemented architecture, design-system,
+product-integrity, and verification scope.
+
 ## Verified artifact
 
 - Version: $newVersion+$build
@@ -134,16 +141,24 @@ if (Test-Path -LiteralPath $v111ReleaseReportPath) {
 - Size: $apkLength bytes
 - SHA-256: $buildHash
 - Signature: PASS (apksigner verify)
-<!-- RELEASE:END -->
+
+## Automated verification
+
+- Dart formatting: PASS
+- Flutter analysis: PASS
+- Flutter tests: PASS
+- Landing lint and encoding: PASS
+- Landing production build: PASS
+- APK metadata and signature: PASS
+
+## Manual verification limitations
+
+This workflow does not prove Google OAuth provider configuration, Firebase push
+delivery, production Supabase state, physical-device background tracking, or
+multi-rider behavior. Those require live accounts and device-based acceptance
+testing.
 "@
-    $reportContent = [System.IO.File]::ReadAllText($v111ReleaseReportPath, [System.Text.Encoding]::UTF8)
-    $reportContent = [regex]::Replace(
-        $reportContent,
-        '(?s)<!-- RELEASE:BEGIN -->.*?<!-- RELEASE:END -->',
-        $releaseEvidence.Trim()
-    )
-    Set-Utf8NoBom $v111ReleaseReportPath $reportContent
-}
+Set-Utf8NoBom $releaseReportPath $releaseReport
 
 Invoke-Checked 'Diff whitespace validation' { git -C $repoRoot diff --check }
 Invoke-Checked 'Stage intended repository changes' { git -C $repoRoot add -A }

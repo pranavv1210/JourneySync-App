@@ -5,7 +5,7 @@ import '../screens/explore_screen.dart';
 import '../screens/explore_solo_screen.dart';
 import '../screens/my_rides_screen.dart';
 import '../screens/plan_together_screen.dart';
-import '../screens/settings_screen.dart';
+import '../screens/profile_screen.dart';
 import '../services/app_navigation.dart';
 import '../services/feedback_prompt_service.dart';
 import '../theme/app_theme.dart';
@@ -122,7 +122,7 @@ class AppMainBottomNav extends StatelessWidget {
           onTap:
               () => Navigator.of(
                 context,
-              ).push(buildAppRoute(const SettingsScreen())),
+              ).push(buildAppRoute(const ProfileScreen())),
         ),
       ],
     );

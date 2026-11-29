@@ -36,7 +36,7 @@ class FuelService {
     } else {
       final pos = await _resolvePosition();
       if (pos == null) {
-        return _mockFuelStations(28.6139, 77.2090, "Simulated");
+        return const <FuelStation>[];
       }
       lat = pos.latitude;
       lng = pos.longitude;
@@ -52,17 +52,17 @@ class FuelService {
 
       final response = await http.get(uri).timeout(const Duration(seconds: 4));
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        return _mockFuelStations(lat, lng, "OSM Offline");
+        return const <FuelStation>[];
       }
 
       final data = jsonDecode(response.body);
       if (data is! Map<String, dynamic>) {
-        return _mockFuelStations(lat, lng, "OSM Offline");
+        return const <FuelStation>[];
       }
 
       final elements = data['elements'] as List?;
       if (elements == null || elements.isEmpty) {
-        return _mockFuelStations(lat, lng, "No OSM Results");
+        return const <FuelStation>[];
       }
 
       final stations = <FuelStation>[];
@@ -104,10 +104,8 @@ class FuelService {
       stations.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
       return stations.take(6).toList();
     } catch (e) {
-      debugPrint(
-        "Fuel stations query error: $e. Falling back to mock stations.",
-      );
-      return _mockFuelStations(lat, lng, "Simulated");
+      debugPrint("Fuel stations query error: $e");
+      return const <FuelStation>[];
     }
   }
 
@@ -120,48 +118,6 @@ class FuelService {
     } else {
       throw Exception("Could not open maps application");
     }
-  }
-
-  List<FuelStation> _mockFuelStations(double lat, double lng, String tag) {
-    // Generate high-quality mock stations around the rider
-    final brands = [
-      "Shell",
-      "BP",
-      "Chevron",
-      "Total",
-      "ExxonMobil",
-      "IndianOil",
-    ];
-    const List<List<double>> offsets = [
-      [0.008, 0.005, 4.4],
-      [-0.012, -0.009, 4.1],
-      [0.015, -0.015, 4.7],
-      [-0.005, 0.018, 3.9],
-      [0.022, 0.002, 4.5],
-      [-0.020, 0.025, 4.2],
-    ];
-
-    final list = <FuelStation>[];
-    for (int i = 0; i < offsets.length; i++) {
-      final o = offsets[i];
-      final slat = lat + o[0];
-      final slng = lng + o[1];
-      final dist = Geolocator.distanceBetween(lat, lng, slat, slng) / 1000.0;
-      final brand = brands[i % brands.length];
-
-      list.add(
-        FuelStation(
-          name: "$brand Fuel Station ($tag)",
-          latitude: slat,
-          longitude: slng,
-          distanceKm: dist,
-          rating: o[2],
-          brand: brand,
-        ),
-      );
-    }
-    list.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-    return list;
   }
 
   Future<Position?> _resolvePosition() async {
