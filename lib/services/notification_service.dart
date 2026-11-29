@@ -171,6 +171,11 @@ class NotificationService {
     String? profileId,
     Map<String, dynamic> data = const <String, dynamic>{},
   }) async {
+    final payload = <String, dynamic>{
+      ...data,
+      'category': category.name,
+      if (rideId != null && rideId.trim().isNotEmpty) 'ride_id': rideId.trim(),
+    };
     // Persist to notification history
     if (profileId != null && profileId.trim().isNotEmpty) {
       await NotificationCoordinator.instance.persist(
@@ -179,12 +184,12 @@ class NotificationService {
         body: body,
         category: category,
         rideId: rideId,
-        data: data,
+        data: payload,
       );
     }
 
     // Show local notification
-    await showLocal(title: title, body: body, data: data);
+    await showLocal(title: title, body: body, data: payload);
   }
 
   /// Handle foreground push messages.
@@ -236,12 +241,21 @@ class NotificationService {
     final payload = response.payload;
     if (payload == null || payload.trim().isEmpty) return;
     try {
-      final decoded = jsonDecode(payload);
-      if (decoded is Map) {
-        _handleNotificationData(Map<String, dynamic>.from(decoded));
-      }
+      final decoded = decodePayload(payload);
+      if (decoded != null) _handleNotificationData(decoded);
     } on FormatException {
       debugPrint('[Notifications] Ignored an invalid local payload');
+    }
+  }
+
+  @visibleForTesting
+  static Map<String, dynamic>? decodePayload(String payload) {
+    if (payload.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(payload);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } on FormatException {
+      return null;
     }
   }
 
@@ -297,7 +311,7 @@ Future<void> journeysyncFirebaseBackgroundHandler(RemoteMessage message) async {
       title,
       body,
       const NotificationDetails(android: androidDetails, iOS: iosDetails),
-      payload: message.data.toString(),
+      payload: jsonEncode(message.data),
     );
   } catch (error) {
     debugPrint('[Notifications] Background handler error: $error');

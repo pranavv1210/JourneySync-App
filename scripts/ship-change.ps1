@@ -20,7 +20,9 @@ $landingApkPath = Join-Path $repoRoot 'landing\public\journeysync.apk'
 function Invoke-Checked([string]$Label, [scriptblock]$Command) {
     Write-Host "`n==> $Label"
     & $Command
-    if ($LASTEXITCODE -ne 0) { throw "$Label failed with exit code $LASTEXITCODE." }
+    if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+        throw "$Label failed with exit code $LASTEXITCODE."
+    }
 }
 
 function Set-Utf8NoBom([string]$Path, [string]$Content) {
@@ -54,25 +56,16 @@ $newVersion = "$major.$minor.$patch"
 $releaseReportPath = Join-Path $repoRoot 'docs\RELEASE_REPORT.md'
 
 if ($Bump -ne 'none') {
-    $versionFiles = @(
-        'pubspec.yaml',
-        'lib/services/app_version.dart',
-        'lib/services/geocoding_service.dart',
-        'landing/src/data/site-content.ts',
-        'landing/src/components/BetaDownloadClient.tsx',
-        'landing/src/components/modals/DownloadModal.tsx',
-        'landing/src/components/sections/DownloadSection.tsx',
-        'landing/src/components/sections/BikeModeSection.tsx'
-    )
-    foreach ($relativePath in $versionFiles) {
-        $path = Join-Path $repoRoot $relativePath
-        $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
-        $content = $content.Replace($oldVersion, $newVersion)
-        if ($relativePath -eq 'pubspec.yaml') {
-            $content = [regex]::Replace($content, '^version:\s*\d+\.\d+\.\d+\+\d+\s*$', "version: $newVersion+$build", 'Multiline')
-        }
-        Set-Utf8NoBom $path $content
-    }
+    $pubspecContent = [System.IO.File]::ReadAllText($pubspecPath, [System.Text.Encoding]::UTF8)
+    $pubspecContent = [regex]::Replace($pubspecContent, '^version:\s*\d+\.\d+\.\d+\+\d+\s*$', "version: $newVersion+$build", 'Multiline')
+    Set-Utf8NoBom $pubspecPath $pubspecContent
+}
+
+Invoke-Checked 'Synchronize version metadata' {
+    & (Join-Path $PSScriptRoot 'sync-version.ps1')
+}
+Invoke-Checked 'Version consistency check' {
+    dart run tool/check_version_consistency.dart
 }
 
 Invoke-Checked 'Landing text encoding check' {
@@ -116,8 +109,10 @@ $apkSigner = Get-ChildItem -LiteralPath $buildToolsRoot -Filter 'apksigner.bat' 
     Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
 if (-not $aapt -or -not $apkSigner) { throw 'Android aapt/apksigner tools were not found.' }
 $badging = & $aapt dump badging $apkPath | Select-Object -First 1
-if ($badging -notmatch "name='com\.journeysync\.app'" -or $badging -notmatch "versionName='$([regex]::Escape($newVersion))'") {
-    throw "APK metadata did not match com.journeysync.app $newVersion. Found: $badging"
+if ($badging -notmatch "name='com\.journeysync\.app'" -or
+    $badging -notmatch "versionName='$([regex]::Escape($newVersion))'" -or
+    $badging -notmatch "versionCode='$build'") {
+    throw "APK metadata did not match com.journeysync.app $newVersion+$build. Found: $badging"
 }
 Invoke-Checked 'APK signature verification' { & $apkSigner verify $apkPath }
 
@@ -144,11 +139,13 @@ product-integrity, and verification scope.
 ## Automated verification
 
 - Dart formatting: PASS
+- Version consistency: PASS
 - Flutter analysis: PASS
 - Flutter tests: PASS
 - Landing lint and encoding: PASS
 - Landing production build: PASS
 - APK metadata and signature: PASS
+- Secret scan: PASS
 
 ## Manual verification limitations
 
@@ -160,6 +157,13 @@ testing.
 Set-Utf8NoBom $releaseReportPath $releaseReport
 
 Invoke-Checked 'Diff whitespace validation' { git -C $repoRoot diff --check }
+Invoke-Checked 'Secret scan' {
+    $diffText = git -C $repoRoot diff -- . ':(exclude)landing/public/journeysync.apk'
+    $secretPattern = '-----BEGIN [A-Z ]*PRIVATE KEY-----|\bservice_role\b\s*[:=]|\bgh[pousr]_[A-Za-z0-9]{20,}|\bsk_live_[A-Za-z0-9]{16,}|\bAIza[0-9A-Za-z_-]{30,}'
+    if ($diffText | Select-String -Pattern $secretPattern -CaseSensitive) {
+        throw 'Potential secret detected in the release diff.'
+    }
+}
 Invoke-Checked 'Stage intended repository changes' { git -C $repoRoot add -A }
 $staged = git -C $repoRoot diff --cached --name-only
 if (-not $staged) { throw 'There are no changes to commit.' }

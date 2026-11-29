@@ -125,6 +125,15 @@ if ($updatedPubspecContent -eq $pubspecContent) {
 
 Set-Content -Path $pubspecPath -Value $updatedPubspecContent -Encoding ascii
 
+& (Join-Path $PSScriptRoot 'sync-version.ps1')
+if ($LASTEXITCODE -ne 0) {
+    Fail "Failed to synchronize version metadata."
+}
+dart run (Join-Path $repoRoot 'tool\check_version_consistency.dart')
+if ($LASTEXITCODE -ne 0) {
+    Fail "Version metadata is inconsistent."
+}
+
 $existingTag = git -C $repoRoot tag --list $tag
 if ($existingTag) {
     Fail "Git tag $tag already exists."

@@ -24,7 +24,8 @@ export type ComparisonRow = {
 export type FaqItem = { question: string; answer: string };
 export type BuiltByBullet = { text: string; icon: string };
 
-export const appVersion = 'v1.12.1';
+export const appVersion = 'v1.12.2';
+export const apkDownloadPath = `/journeysync.apk?v=${appVersion.slice(1)}`;
 export const siteUrl = 'https://journeysyncrideapp.in';
 
 export const navItems: NavItem[] = [
@@ -108,10 +109,10 @@ export const featureMoments: FeatureMoment[] = [
     kicker: 'Live tracking',
     icon: 'share_location',
     metric: 'Live GPS',
-    title: 'See the pack move as one connected system.',
+    title: 'See recent rider positions inside the active group ride.',
     description:
-      'JourneySync keeps rider positions, route state, and safety context alive while navigation continues.',
-    bullets: ['Realtime rider markers', 'Group spread awareness', 'Persistent ride mode'],
+      'JourneySync exchanges ride-scoped location updates through Supabase while permissions, connectivity, and the Android tracking service remain available.',
+    bullets: ['Realtime rider markers', 'Location freshness context', 'Best-effort background tracking'],
   },
   {
     id: 'navigation',
@@ -214,22 +215,22 @@ export const faqs: FaqItem[] = [
   {
     question: 'Is JourneySync available now?',
     answer:
-      'JourneySync v1.12.1 adds join-in-progress and automatic live-ride recovery, and is available as a direct Android APK download. iOS compatibility is planned through TestFlight.',
+      'JourneySync is available as a direct Android beta APK. It can reconnect an authenticated rider to a server-recorded active ride when the app starts, but recovery and background tracking remain dependent on permissions, connectivity, battery settings, and the Android device.',
   },
   {
     question: 'Does it replace Google Maps?',
     answer:
-      'No. JourneySync uses a hybrid model: riders can open Google Maps while JourneySync maintains ride state, tracking, and safety context.',
+      'No. JourneySync can hand a destination to Google Maps for turn-by-turn directions. JourneySync keeps the in-app ride session and group context while its tracking permissions, service, and connection remain available.',
   },
   {
     question: 'Why not just use WhatsApp?',
     answer:
-      'WhatsApp is useful for chat, but it does not know who missed a turn, where the pack is, what the route state is, or whether a rider needs help.',
+      'WhatsApp is useful for chat. JourneySync instead provides ride-scoped rider locations, route context, lobby state, and categorized help alerts when riders are connected and have granted the required permissions.',
   },
   {
     question: 'How does Ride Radar work?',
     answer:
-      'When a ride is created, realtime events refresh nearby riders. Distance filtering keeps Radar focused on rides near you.',
+      'Radar queries eligible rides and filters them by the rider\'s available location. Results depend on location permission, connectivity, current ride data, and backend access.',
   },
   {
     question: 'How do I join beta?',

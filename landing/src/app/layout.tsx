@@ -6,7 +6,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'JourneySync | Never Lose Your Riding Group Again',
   description:
-    'The operating system for group motorcycle rides. Plan the route, keep every rider visible, handle stops and safety, and turn every ride into a shared memory.',
+    'A beta coordination layer for group motorcycle rides: plan routes, share rider locations with permission, handle stops and help alerts, and keep ride history.',
   keywords: [
     'motorcycle',
     'group rides',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'JourneySync | Group Motorcycle Ride OS',
     description:
-      'Plan the route, keep every rider visible, handle stops and safety, and turn every ride into a shared memory. Join the closed beta.',
+      'Plan routes, share rider locations with permission, coordinate stops and help alerts, and keep ride history. Join the closed beta.',
     url: 'https://journeysyncrideapp.in',
     siteName: 'JourneySync',
     images: [

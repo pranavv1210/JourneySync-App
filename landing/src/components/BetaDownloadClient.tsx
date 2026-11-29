@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
-import { appVersion } from '@/data/site-content';
+import { apkDownloadPath, appVersion } from '@/data/site-content';
 
 export function BetaDownloadClient() {
   const reduceMotion = useReducedMotion();
@@ -36,7 +36,7 @@ export function BetaDownloadClient() {
             </div>
           </div>
 
-          <a href="/journeysync.apk?v=1.12.1" download className="beta-download-primary">
+          <a href={apkDownloadPath} download className="beta-download-primary">
             <span className="material-icons-round">download</span>
             Download APK
           </a>

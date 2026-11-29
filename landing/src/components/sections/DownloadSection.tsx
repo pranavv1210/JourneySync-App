@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { appVersion } from '@/data/site-content';
+import { apkDownloadPath, appVersion } from '@/data/site-content';
 import { CtaButton } from '@/components/ui/CtaButton';
 import Image from 'next/image';
 
@@ -12,7 +12,7 @@ export function DownloadSection({ onDownload }: { onDownload: () => void }) {
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const apkUrl = new URL('/journeysync.apk?v=1.12.1', window.location.origin).href;
+      const apkUrl = new URL(apkDownloadPath, window.location.origin).href;
       setQrSrc(
         `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=${encodeURIComponent(apkUrl)}`,
       );
@@ -68,7 +68,7 @@ export function DownloadSection({ onDownload }: { onDownload: () => void }) {
 
           <div className="download-qr">
             <div className="download-qr-phone">
-              <a href="/journeysync.apk?v=1.12.1" download aria-label="Scan to download JourneySync APK">
+              <a href={apkDownloadPath} download aria-label="Scan to download JourneySync APK">
                 {qrSrc ? (
                   // The QR provider response is runtime-generated and should
                   // not be proxied through the Next image optimiser.

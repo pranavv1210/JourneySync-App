@@ -10,7 +10,6 @@ class FuelStation {
     required this.latitude,
     required this.longitude,
     required this.distanceKm,
-    required this.rating,
     required this.brand,
   });
 
@@ -18,7 +17,6 @@ class FuelStation {
   final double latitude;
   final double longitude;
   final double distanceKm;
-  final double rating;
   final String brand;
 }
 
@@ -55,7 +53,21 @@ class FuelService {
         return const <FuelStation>[];
       }
 
-      final data = jsonDecode(response.body);
+      return parseResponse(response.body, latitude: lat, longitude: lng);
+    } catch (e) {
+      debugPrint("Fuel stations query error: $e");
+      return const <FuelStation>[];
+    }
+  }
+
+  @visibleForTesting
+  static List<FuelStation> parseResponse(
+    String body, {
+    required double latitude,
+    required double longitude,
+  }) {
+    try {
+      final data = jsonDecode(body);
       if (data is! Map<String, dynamic>) {
         return const <FuelStation>[];
       }
@@ -81,12 +93,13 @@ class FuelService {
 
         // Calculate distance
         final dist =
-            Geolocator.distanceBetween(lat, lng, elementLat, elementLng) /
+            Geolocator.distanceBetween(
+              latitude,
+              longitude,
+              elementLat,
+              elementLng,
+            ) /
             1000.0;
-
-        // Generate a deterministic rating between 3.8 and 4.8 based on the node ID
-        final id = (element['id'] as num?)?.toInt() ?? 0;
-        final rating = 3.8 + ((id % 11) / 10.0);
 
         stations.add(
           FuelStation(
@@ -94,7 +107,6 @@ class FuelService {
             latitude: elementLat,
             longitude: elementLng,
             distanceKm: dist,
-            rating: rating,
             brand: brand,
           ),
         );
@@ -103,8 +115,7 @@ class FuelService {
       // Sort by distance
       stations.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
       return stations.take(6).toList();
-    } catch (e) {
-      debugPrint("Fuel stations query error: $e");
+    } catch (_) {
       return const <FuelStation>[];
     }
   }

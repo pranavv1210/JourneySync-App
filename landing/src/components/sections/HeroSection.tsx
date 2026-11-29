@@ -42,7 +42,7 @@ export function HeroSection({ onJoinBeta }: { onJoinBeta: () => void }) {
           </h1>
           <p className="hero-lede">
             JourneySync coordinates the parts Google Maps and group chats miss:
-            planning, rider visibility, live safety context, and ride memory.
+            planning, permission-based rider visibility, ride-scoped help, and ride memory.
           </p>
           <div className="hero-cta-row">
             <CtaButton onClick={onJoinBeta}>
@@ -61,7 +61,7 @@ export function HeroSection({ onJoinBeta }: { onJoinBeta: () => void }) {
             </div>
             <div>
               <dt>Signal</dt>
-              <dd>Realtime</dd>
+              <dd>Connection based</dd>
             </div>
             <div>
               <dt>Safety</dt>
@@ -129,7 +129,7 @@ export function HeroSection({ onJoinBeta }: { onJoinBeta: () => void }) {
               <div className="phone-status">
                 <span>Ride Mode</span>
                 <strong>Sunday breakfast ride</strong>
-                <small>4 riders synced</small>
+                  <small>Illustrative live session</small>
               </div>
 
               <div className="phone-bottom-sheet">
@@ -156,8 +156,8 @@ export function HeroSection({ onJoinBeta }: { onJoinBeta: () => void }) {
           >
             <span className="material-icons-round">radar</span>
             <div>
-              <strong>Ride Radar active</strong>
-              <small>Nearby rides available</small>
+              <strong>Ride Radar</strong>
+              <small>Results depend on live ride data</small>
             </div>
           </motion.article>
 

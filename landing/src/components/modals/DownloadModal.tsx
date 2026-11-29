@@ -1,6 +1,7 @@
 'use client';
 
 import { AppModal } from './AppModal';
+import { apkDownloadPath } from '@/data/site-content';
 
 export function DownloadModal({
   isOpen,
@@ -43,7 +44,7 @@ export function DownloadModal({
         </ul>
 
         <div className="download-modal-actions">
-          <a href="/journeysync.apk?v=1.12.1" download className="download-modal-primary">
+          <a href={apkDownloadPath} download className="download-modal-primary">
             <span className="material-icons-round">download</span>
             Download Android beta
           </a>

@@ -14,6 +14,19 @@ class NotificationNavigationService {
 
   static bool _opening = false;
 
+  @visibleForTesting
+  static bool canOpen({
+    required bool hasSession,
+    required bool hasNavigator,
+    required bool hasDestination,
+    bool? opening,
+  }) {
+    return !(opening ?? _opening) &&
+        hasSession &&
+        hasNavigator &&
+        hasDestination;
+  }
+
   static Widget? destinationFor(Map<String, dynamic> data) {
     final rideId = (data['ride_id'] ?? data['rideId'] ?? '').toString().trim();
     if (rideId.isEmpty) return null;
@@ -36,18 +49,19 @@ class NotificationNavigationService {
   }
 
   static Future<bool> open(Map<String, dynamic> data) async {
-    if (_opening || Supabase.instance.client.auth.currentSession == null) {
+    final navigator = appNavigatorKey.currentState;
+    final destination = destinationFor(data);
+    if (!canOpen(
+      hasSession: Supabase.instance.client.auth.currentSession != null,
+      hasNavigator: navigator != null,
+      hasDestination: destination != null,
+    )) {
       return false;
     }
 
-    final navigator = appNavigatorKey.currentState;
-    if (navigator == null) return false;
-    final destination = destinationFor(data);
-    if (destination == null) return false;
-
     _opening = true;
     try {
-      await navigator.push(buildAppRoute(destination));
+      await navigator!.push(buildAppRoute(destination!));
       return true;
     } finally {
       _opening = false;
