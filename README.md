@@ -140,16 +140,16 @@ Location, camera, and photo permission descriptions are configured in `ios/Runne
 - Use Supabase Row Level Security for user data access.
 - Report security issues using [SECURITY.md](./SECURITY.md).
 
-Current engineering evidence and release limitations are tracked in the
-[comprehensive audit](./docs/JOURNEYSYNC_COMPREHENSIVE_AUDIT.md),
-[security audit](./docs/JOURNEYSYNC_SECURITY_AUDIT.md), and
-[test report](./docs/JOURNEYSYNC_TEST_REPORT.md). A repository build does not
-by itself verify production RLS state or physical-device background behavior.
+Current implementation and release evidence is tracked in the
+[Phase A implementation record](./docs/PHASE_A_IMPLEMENTATION.md) and
+[current release report](./docs/RELEASE_REPORT.md). The
+[Supabase Data API grant contract](./docs/SUPABASE_DATA_API_GRANTS.md) defines
+the authorization requirements enforced for new migrations. A repository build
+does not by itself verify production RLS state or physical-device background
+behavior.
 
-The v1.11.0 reliability evidence is indexed by
-[the initial audit](./docs/V1_11_0_INITIAL_AUDIT.md),
-[responsive QA](./docs/LANDING_PAGE_QA.md), and
-[final scorecard](./docs/V1_11_0_FINAL_SCORECARD.md).
+For Apple distribution requirements, see the
+[iOS beta release procedure](./docs/ios-beta-release.md).
 
 ## License
 

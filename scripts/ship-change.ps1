@@ -51,8 +51,7 @@ switch ($Bump) {
     'none'  { }
 }
 $newVersion = "$major.$minor.$patch"
-$releaseReportName = "V$($newVersion.Replace('.', '_'))_RELEASE_REPORT.md"
-$releaseReportPath = Join-Path $repoRoot "docs\$releaseReportName"
+$releaseReportPath = Join-Path $repoRoot 'docs\RELEASE_REPORT.md'
 
 if ($Bump -ne 'none') {
     $versionFiles = @(
