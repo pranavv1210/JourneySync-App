@@ -53,3 +53,7 @@ report produced by the repository shipping workflow.
 Production Supabase policy state, Google OAuth provider configuration, Firebase
 delivery, multi-rider behavior, background tracking across OEM process death,
 and physical-device riding behavior still require live-environment verification.
+
+CI pins Flutter 3.29.3, matching the SDK used for the verified release. This
+prevents an unreviewed future stable SDK from changing analyzer or build
+contracts underneath an otherwise unchanged release.
