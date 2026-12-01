@@ -55,12 +55,10 @@ void main() {
       // Verify that the app name renders
       expect(find.text('JourneySync'), findsOneWidget);
 
-      // Verify that the form mode toggles exist
-      expect(find.text('Sign In'), findsOneWidget);
-      expect(find.text('Create Account'), findsAtLeastNWidgets(1));
-
-      // Welcome now exposes primary Google and secondary Phone CTAs.
-      expect(find.byType(PremiumButton), findsAtLeastNWidgets(2));
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Create rider profile'), findsOneWidget);
+      expect(find.text('Continue with Phone'), findsNothing);
+      expect(find.byType(PremiumButton), findsNWidgets(2));
     });
 
     testWidgets('HomeScreen renders with skeleton loading or main HUD elements', (

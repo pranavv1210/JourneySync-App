@@ -6,7 +6,6 @@ import '../theme/app_theme.dart';
 import '../widgets/app_badge.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
-import '../widgets/app_toast_premium.dart';
 import 'create_account_screen.dart';
 import 'sign_in_screen.dart';
 
@@ -201,108 +200,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           onPressed: () => pushAppRoute(context, const SignInScreen()),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Continue with Phone',
-          icon: Icons.phone_iphone_rounded,
-          variant: AppButtonVariant.secondary,
+          label: 'Create rider profile',
+          icon: Icons.person_add_alt_1_rounded,
+          variant: AppButtonVariant.outline,
           size: AppButtonSize.medium,
-          onPressed: () => _showPhoneLater(context),
+          onPressed: () => pushAppRoute(context, const CreateAccountScreen()),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
-            border: Border.all(color: AppColors.divider),
-            boxShadow: AppShadows.sm,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _accountAction(
-                  label: 'Sign In',
-                  caption: 'Existing account',
-                  icon: Icons.login_rounded,
-                  onTap: () => pushAppRoute(context, const SignInScreen()),
-                ),
-              ),
-              Container(width: 1, height: 44, color: AppColors.divider),
-              Expanded(
-                child: _accountAction(
-                  label: 'Create Account',
-                  caption: 'New rider',
-                  icon: Icons.person_add_alt_1_rounded,
-                  onTap:
-                      () => pushAppRoute(context, const CreateAccountScreen()),
-                ),
-              ),
-            ],
-          ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Google authentication is used for both sign-in and account creation.',
+          textAlign: TextAlign.center,
+          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
         ),
       ],
-    );
-  }
-
-  Widget _accountAction({
-    required String label,
-    required String caption,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 18, color: AppColors.primary),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                caption,
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showPhoneLater(BuildContext context) {
-    showPremiumToast(
-      context,
-      'Phone verification is optional. You can add it later in settings.',
-      type: PremiumToastType.info,
     );
   }
 }

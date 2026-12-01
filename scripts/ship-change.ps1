@@ -123,8 +123,9 @@ $releaseReport = @"
 ## Scope
 
 This release was produced by the repository release workflow. See
-docs/PHASE_A_IMPLEMENTATION.md for the implemented architecture, design-system,
-product-integrity, and verification scope.
+docs/PHASE_B_IMPLEMENTATION.md and docs/PHASE_B_SCREEN_INVENTORY.md for the
+current UI foundation, product-integrity, screen coverage, and verification
+limitations.
 
 ## Verified artifact
 

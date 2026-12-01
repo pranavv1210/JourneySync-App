@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../ride_loading_indicator.dart';
@@ -114,15 +112,9 @@ class _PremiumButtonState extends State<PremiumButton>
           decoration: BoxDecoration(
             gradient: widget.gradient ?? colors.gradient,
             borderRadius: BorderRadius.circular(sizeConfig.radius),
-            boxShadow:
-                isActive && !_isPressed
-                    ? [
-                      BoxShadow(
-                        color: colors.shadowColor,
-                        blurRadius: sizeConfig.shadowBlur,
-                        offset: const Offset(0, 6),
-                      ),
-                    ]
+            border:
+                widget.variant == PremiumButtonVariant.outline
+                    ? Border.all(color: AppColors.divider)
                     : null,
           ),
           child: Stack(
@@ -164,7 +156,6 @@ class _PremiumButtonState extends State<PremiumButton>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: AppTypography.fontFamily,
                           fontSize: sizeConfig.fontSize,
                           fontWeight: FontWeight.w700,
                           color:
@@ -187,16 +178,6 @@ class _PremiumButtonState extends State<PremiumButton>
         ),
       ),
     );
-
-    if (widget.variant == PremiumButtonVariant.glass) {
-      button = ClipRRect(
-        borderRadius: BorderRadius.circular(sizeConfig.radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: button,
-        ),
-      );
-    }
 
     return button;
   }

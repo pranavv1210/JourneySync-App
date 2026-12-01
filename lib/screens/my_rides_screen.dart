@@ -292,10 +292,9 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title.toUpperCase(),
-            style: AppTypography.labelMedium.copyWith(
-              color: AppColors.primary,
-              letterSpacing: 1,
+            title,
+            style: AppTypography.headlineSmall.copyWith(
+              color: AppColors.forest,
             ),
           ),
           const SizedBox(height: 8),

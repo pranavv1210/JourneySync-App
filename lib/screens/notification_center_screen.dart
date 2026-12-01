@@ -9,14 +9,13 @@ import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
 
-/// Premium notification center with glassmorphism design.
+/// Notification center for persistent in-app ride alerts.
 ///
 /// Features:
 /// - Unread badge counter
 /// - Notification cards with icons, timestamps, categories
 /// - Read/unread state
 /// - Clear all / Mark all read
-/// - Glassmorphism cards with smooth animations
 /// - Category-based visual styling
 class NotificationCenterScreen extends StatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -70,7 +69,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                     return JourneyHeader(
                       surface: true,
                       leading: const JourneyBackButton(),
-                      eyebrow: 'SIGNAL CENTER',
+                      eyebrow: 'Ride updates',
                       title: 'Notifications',
                       subtitle:
                           'Ride invites, Get Help alerts, route changes, and weather updates.',
@@ -102,7 +101,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           child: JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'SIGNAL CENTER',
+            eyebrow: 'Ride updates',
             title: 'Notifications',
             subtitle:
                 'Get Help alerts, ride changes, invites, and route updates.',
@@ -125,13 +124,6 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                         color: Colors.white.withValues(alpha: 0.6),
                         width: 2,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
                     ),
                     child: Icon(
                       Icons.notifications_active_outlined,
@@ -212,32 +204,19 @@ class _NotificationSummary extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(color: AppColors.divider),
-        boxShadow: AppShadows.md,
       ),
       child: Row(
         children: [
-          // Premium glass icon
           Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.forest, AppColors.forestLight],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: AppColors.forest,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.2),
                 width: 1,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.forest.withValues(alpha: 0.2),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             child: const Icon(
               Icons.bolt_rounded,
@@ -321,30 +300,15 @@ class _NotificationCard extends StatelessWidget {
                     : AppColors.divider,
             width: 1.5,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: spec.color.withValues(alpha: isUnread ? 0.06 : 0.02),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category icon with glass background
             Container(
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    spec.color.withValues(alpha: 0.15),
-                    spec.color.withValues(alpha: 0.05),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: spec.color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: spec.color.withValues(alpha: 0.15),

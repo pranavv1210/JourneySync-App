@@ -22,6 +22,7 @@ import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'ride_mode_settings_screen.dart';
+import 'notification_center_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -31,6 +32,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _loggingOut = false;
   String userName = 'Rider';
   String userBike = 'No bike added';
   String userPhone = '';
@@ -110,6 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _logout() async {
+    if (_loggingOut) return;
     final confirmed = await showAppConfirmDialog(
       context,
       title: 'Sign Out?',
@@ -122,6 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed != true) return;
 
     try {
+      setState(() => _loggingOut = true);
       await AuthService().clearSession();
       if (!mounted) return;
       unawaited(replaceAllWithAppRoute(context, const LoginScreen()));
@@ -132,6 +136,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         'Error signing out.',
         type: PremiumToastType.error,
       );
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
     }
   }
 
@@ -201,16 +207,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Control your data and visibility',
                         onTap: _showPrivacySheet,
                       ),
-                      _buildSettingTile(
-                        icon: Icons.palette_outlined,
-                        title: 'Theme',
-                        subtitle: 'Customize your experience',
-                        onTap:
-                            () => _showInfoDialog(
-                              'Theme Customization',
-                              'JourneySync currently uses the premium light theme. Dark/system theme support will be added after core ride flows are stable.',
-                            ),
-                      ),
                     ]),
 
                     const SizedBox(height: 24),
@@ -260,11 +256,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _buildSettingTile(
                         icon: Icons.notifications_outlined,
                         title: 'Notifications',
-                        subtitle: 'Ride alerts and updates',
+                        subtitle: 'Open ride alerts and updates',
                         onTap:
-                            () => _showInfoDialog(
-                              'Notifications',
-                              'Ride alerts, Get Help messages, and route updates are enabled in-app. Push notifications require Firebase configuration on production builds.',
+                            () => Navigator.push(
+                              context,
+                              buildAppRoute(const NotificationCenterScreen()),
                             ),
                       ),
                       _buildSettingTile(
@@ -341,10 +337,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
           PremiumButton(
-            label: 'Sign out securely',
+            label: _loggingOut ? 'Signing out...' : 'Sign out securely',
             variant: PremiumButtonVariant.danger,
             icon: Icons.logout_rounded,
-            onPressed: _logout,
+            loading: _loggingOut,
+            disabled: _loggingOut,
+            onPressed: _loggingOut ? null : _logout,
           ),
         ],
       ),

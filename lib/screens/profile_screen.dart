@@ -1037,9 +1037,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                 fontWeight: FontWeight.bold,
               ),
               tabs: const [
-                Tab(text: 'BIO & STATS'),
-                Tab(text: 'GARAGE'),
-                Tab(text: 'BADGES'),
+                Tab(text: 'Overview'),
+                Tab(text: 'Garage'),
+                Tab(text: 'Milestones'),
               ],
             ),
 
@@ -1065,11 +1065,8 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
         Text(
-          'GARMIN RIDE TELEMETRY',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.primary,
-            letterSpacing: 1.0,
-          ),
+          'Ride totals',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 12),
         GridView.count(
@@ -1120,11 +1117,8 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         const SizedBox(height: 24),
         Text(
-          'PREFERENCES',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.primary,
-            letterSpacing: 1.0,
-          ),
+          'Riding patterns',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 12),
         GlassCard(

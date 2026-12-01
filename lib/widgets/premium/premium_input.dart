@@ -86,7 +86,7 @@ class _PremiumInputState extends State<PremiumInput> {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
-            widget.label.toUpperCase(),
+            widget.label,
             style: AppTypography.labelMedium.copyWith(
               color: _hasFocus ? AppColors.primary : AppColors.textSecondary,
             ),

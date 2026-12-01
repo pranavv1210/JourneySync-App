@@ -1,9 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
-/// Premium glassmorphism card with blur effect, soft shadows, and rounded corners.
+/// JourneySync's standard content surface.
+///
+/// The class name is retained for source compatibility. Phase B intentionally
+/// uses an opaque bordered surface instead of applying a blur to every card.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -11,8 +12,8 @@ class GlassCard extends StatelessWidget {
     this.padding,
     this.margin,
     this.borderRadius,
-    this.blur = 20,
-    this.opacity = 0.7,
+    this.blur = 0,
+    this.opacity = 1,
     this.customColor,
     this.onTap,
     this.elevated = false,
@@ -32,47 +33,29 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? AppRadius.xxl;
+    final radius = borderRadius ?? AppRadius.lg;
     final bgColor = customColor ?? AppColors.surface;
 
     Widget card = Container(
       margin: margin ?? EdgeInsets.zero,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: elevated ? AppShadows.glass : AppShadows.md,
+        boxShadow: elevated ? AppShadows.md : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: bgColor.withValues(alpha: opacity),
-              borderRadius: BorderRadius.circular(radius),
-              border:
-                  customBorder ??
-                  Border.all(color: Colors.white.withValues(alpha: 0.66)),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(radius),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.2),
-                    Colors.white.withValues(alpha: 0.02),
-                  ],
-                ),
-              ),
-              child: DefaultTextStyle.merge(
-                style: const TextStyle(color: AppColors.textPrimary),
-                child: IconTheme.merge(
-                  data: const IconThemeData(color: AppColors.textPrimary),
-                  child: child,
-                ),
-              ),
+        child: Container(
+          padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: bgColor.withValues(alpha: opacity),
+            borderRadius: BorderRadius.circular(radius),
+            border: customBorder ?? Border.all(color: AppColors.divider),
+          ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: AppColors.textPrimary),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: AppColors.textPrimary),
+              child: child,
             ),
           ),
         ),
@@ -110,7 +93,7 @@ class PremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? AppRadius.xxl;
+    final radius = borderRadius ?? AppRadius.lg;
 
     Widget card = Container(
       padding: padding ?? const EdgeInsets.all(AppSpacing.lg),

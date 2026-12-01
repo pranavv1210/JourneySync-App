@@ -60,18 +60,6 @@ class RealtimeRideHUD extends StatefulWidget {
 class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
   bool _isExpanded = false;
   int _selectedTab = 0; // 0 = Dashboard, 1 = Pack, 2 = Stops
-  static const List<String> _packTitles = <String>[
-    'Corner calm',
-    'Steady rider',
-    'Road captain',
-    'Route watcher',
-    'Pace keeper',
-    'Tail support',
-    'Lane scout',
-    'Smooth throttle',
-    'Pack anchor',
-    'Distance runner',
-  ];
 
   String _formatDuration(int s) {
     final h = s ~/ 3600;
@@ -95,15 +83,10 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
 
   String _packTitleFor(RiderLocation rider, bool isLeader) {
     if (isLeader) return 'Leading pack';
-    final seed =
-        '${rider.userId}:${DateTime.now().millisecondsSinceEpoch ~/ 3600000}';
-    final index =
-        seed.codeUnits.fold<int>(
-          0,
-          (value, unit) => (value * 31 + unit) & 0x7fffffff,
-        ) %
-        _packTitles.length;
-    return _packTitles[index];
+    final age = DateTime.now().difference(rider.updatedAt);
+    if (age > const Duration(minutes: 2)) return 'Location unavailable';
+    if (age > const Duration(seconds: 30)) return 'Location may be stale';
+    return 'Location updated';
   }
 
   Color _getBatteryColor(String batteryStr) {

@@ -20,8 +20,11 @@ class AppSectionHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            label.toUpperCase(),
-            style: AppTypography.labelMedium.copyWith(color: AppColors.primary),
+            label,
+            style: AppTypography.headlineSmall.copyWith(
+              color: AppColors.forest,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         if (actionLabel != null && onAction != null)

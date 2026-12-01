@@ -15,8 +15,11 @@ class ConnectionStatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spec = _specFor(state);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration:
+          reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
       margin: EdgeInsets.symmetric(
         horizontal: compact ? 0 : 20,
@@ -28,20 +31,13 @@ class ConnectionStatusBar extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: spec.color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: spec.color.withValues(alpha: 0.28)),
-        boxShadow: [
-          BoxShadow(
-            color: spec.color.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _PulseDot(color: spec.color, active: spec.pulsing),
+          _PulseDot(color: spec.color, active: spec.pulsing && !reduceMotion),
           const SizedBox(width: 8),
           Text(
             spec.label,
@@ -112,7 +108,23 @@ class _PulseDotState extends State<_PulseDot>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+    );
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PulseDot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    if (widget.active) {
+      _controller.repeat(reverse: true);
+    } else {
+      _controller.stop();
+      _controller.value = 0;
+    }
   }
 
   @override
