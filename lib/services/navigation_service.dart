@@ -14,6 +14,10 @@ class NavigationService {
     double lng, {
     String? label,
   }) async {
+    if (!lat.isFinite || !lng.isFinite || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      throw ArgumentError('Destination coordinates must be finite latitude/longitude values.');
+    }
+
     // Build the Google Maps directions URL.
     final url = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
