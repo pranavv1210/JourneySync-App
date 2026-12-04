@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/app_navigation.dart';
 import '../services/ride_service.dart';
@@ -16,7 +15,6 @@ import '../widgets/app_button.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../widgets/ride_map_thumbnail.dart';
-import 'dart:ui' as ui;
 import 'create_ride_screen.dart';
 
 class RideHistoryScreen extends StatefulWidget {
@@ -30,6 +28,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   final RideService _rideService = RideService();
   bool loading = true;
   List<RideRecord> allRides = [];
+  String loadError = '';
 
   @override
   void initState() {
@@ -38,7 +37,10 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   }
 
   Future<void> _loadHistory() async {
-    setState(() => loading = true);
+    setState(() {
+      loading = true;
+      loadError = '';
+    });
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('userId') ?? '';
@@ -47,6 +49,13 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
       if (!mounted) return;
       setState(() => allRides = rides);
     } catch (_) {
+      if (mounted) {
+        setState(
+          () =>
+              loadError =
+                  'Could not load ride history. Check your connection and try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -103,34 +112,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
     );
   }
 
-  void _showReplayDialog(BuildContext context, String title) {
-    showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Replay',
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (ctx, _, __) {
-        return _ReplayRouteDialog(title: title);
-      },
-      transitionBuilder: (ctx, animation, _, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeInOutCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.92, end: 1.0).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    const primary = AppColors.primary;
     const forest = AppColors.forest;
 
     return Scaffold(
@@ -139,6 +122,35 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
           loading
               ? const Center(
                 child: RideLoadingIndicator(label: 'Loading ride journal'),
+              )
+              : loadError.isNotEmpty
+              ? SafeArea(
+                child: JourneyScreen(
+                  scrollable: false,
+                  child: Column(
+                    children: [
+                      const JourneyHeader(
+                        surface: true,
+                        leading: JourneyBackButton(),
+                        title: 'Ride History',
+                      ),
+                      Expanded(
+                        child: EmptyStateCard(
+                          title: 'History unavailable',
+                          message: loadError,
+                          icon: Icons.cloud_off_rounded,
+                          foreground: forest,
+                          action: AppButton(
+                            label: 'Try again',
+                            expand: false,
+                            size: AppButtonSize.small,
+                            onPressed: _loadHistory,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               )
               : allRides.isEmpty
               ? SafeArea(
@@ -357,30 +369,6 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                                         : 'Open Lobby',
                                   ),
                                 ),
-
-                                // Replay Route button (visible if completed)
-                                if (ride.isCompleted)
-                                  OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(color: primary),
-                                      foregroundColor: primary,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      textStyle: const TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    onPressed:
-                                        () => _showReplayDialog(context, title),
-                                    icon: const Icon(
-                                      Icons.replay_rounded,
-                                      size: 16,
-                                    ),
-                                    label: const Text('Replay Route'),
-                                  ),
                               ],
                             ),
                           ],
@@ -391,331 +379,5 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                 ),
               ),
     );
-  }
-}
-
-class _ReplayRouteDialog extends StatefulWidget {
-  const _ReplayRouteDialog({required this.title});
-  final String title;
-
-  @override
-  State<_ReplayRouteDialog> createState() => _ReplayRouteDialogState();
-}
-
-class _ReplayRouteDialogState extends State<_ReplayRouteDialog>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  bool _playing = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController =
-        AnimationController(vsync: this, duration: const Duration(seconds: 4))
-          ..addStatusListener((status) {
-            if (status == AnimationStatus.completed && mounted) {
-              setState(() => _playing = false);
-            }
-          })
-          ..forward();
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Material(
-              color: Colors.black.withValues(alpha: 0.85),
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white24),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Replaying: ${widget.title}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontFamily: AppTypography.fontFamily,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Simulated Animated Map Replay Box
-                    Container(
-                      height: 200,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white10),
-                      ),
-                      child: AnimatedBuilder(
-                        animation: _animController,
-                        builder: (context, _) {
-                          return CustomPaint(
-                            painter: _ReplayRoutePainter(
-                              progress: _animController.value,
-                              lineColor: const Color(0xFFFF6A00),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Replay speed: 10x',
-                          style: TextStyle(
-                            color: Colors.white54,
-                            fontFamily: AppTypography.fontFamily,
-                            fontSize: 12,
-                          ),
-                        ),
-                        AnimatedBuilder(
-                          animation: _animController,
-                          builder: (context, _) {
-                            final pct = (_animController.value * 100).toInt();
-                            return Text(
-                              '$pct%',
-                              style: const TextStyle(
-                                color: Color(0xFFFF6A00),
-                                fontFamily: AppTypography.fontFamily,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                    AnimatedBuilder(
-                      animation: _animController,
-                      builder: (context, _) {
-                        return Slider(
-                          value: _animController.value.clamp(0.0, 1.0),
-                          activeColor: const Color(0xFFFF6A00),
-                          inactiveColor: Colors.white24,
-                          onChanged: (value) {
-                            _animController.value = value;
-                            if (_playing) _animController.forward();
-                          },
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white70,
-                            ),
-                            onPressed: () {
-                              _animController.reset();
-                              _animController.forward();
-                              setState(() => _playing = true);
-                            },
-                            child: const Text('Restart'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white54),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: () {
-                              setState(() => _playing = !_playing);
-                              if (_playing) {
-                                _animController.forward();
-                              } else {
-                                _animController.stop();
-                              }
-                            },
-                            icon: Icon(
-                              _playing
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 16,
-                            ),
-                            label: Text(_playing ? 'Pause' : 'Resume'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFF6A00),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Close'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReplayRoutePainter extends CustomPainter {
-  const _ReplayRoutePainter({required this.progress, required this.lineColor});
-  final double progress;
-  final Color lineColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Draw background grid lines
-    final gridPaint =
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.04)
-          ..strokeWidth = 1;
-    for (double dx = 10; dx < size.width; dx += 16) {
-      canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), gridPaint);
-    }
-    for (double dy = 10; dy < size.height; dy += 16) {
-      canvas.drawLine(Offset(0, dy), Offset(size.width, dy), gridPaint);
-    }
-
-    final path =
-        Path()
-          ..moveTo(size.width * 0.15, size.height * 0.3)
-          ..cubicTo(
-            size.width * 0.3,
-            size.height * 0.1,
-            size.width * 0.45,
-            size.height * 0.8,
-            size.width * 0.6,
-            size.height * 0.5,
-          )
-          ..cubicTo(
-            size.width * 0.7,
-            size.height * 0.3,
-            size.width * 0.8,
-            size.height * 0.8,
-            size.width * 0.85,
-            size.height * 0.7,
-          );
-
-    // Compute progress path
-    final pathMetrics = path.computeMetrics();
-    final progressPath = Path();
-    for (final metric in pathMetrics) {
-      final extract = metric.extractPath(0.0, metric.length * progress);
-      progressPath.addPath(extract, Offset.zero);
-    }
-
-    // Draw route path
-    final routePaint =
-        Paint()
-          ..color = lineColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round;
-    canvas.drawPath(progressPath, routePaint);
-
-    // Draw dots
-    final startPinPaint = Paint()..color = Colors.green;
-    canvas.drawCircle(
-      Offset(size.width * 0.15, size.height * 0.3),
-      5,
-      startPinPaint,
-    );
-
-    if (progress > 0.0) {
-      final currentMetric = path.computeMetrics().firstOrNull;
-      if (currentMetric != null) {
-        final pos =
-            currentMetric
-                .getTangentForOffset(currentMetric.length * progress)
-                ?.position;
-        if (pos != null) {
-          final riderPaint = Paint()..color = const ui.Color(0xFF2196F3);
-          canvas.drawCircle(pos, 6, riderPaint);
-
-          final glowPaint =
-              Paint()
-                ..color = const ui.Color(0xFF2196F3).withValues(alpha: 0.3);
-          canvas.drawCircle(pos, 12 * progress, glowPaint);
-        }
-      }
-    }
-
-    final speedPaint =
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.34)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round;
-    final speedPath = Path()..moveTo(size.width * 0.12, size.height * 0.88);
-    for (var i = 1; i <= 12; i++) {
-      final x = size.width * (0.12 + i * 0.065);
-      final wave = math.sin(i * 0.9) * 10;
-      final y = size.height * 0.88 - wave - (i / 12) * 12;
-      speedPath.lineTo(x, y);
-    }
-    final metrics = speedPath.computeMetrics();
-    final drawn = Path();
-    for (final metric in metrics) {
-      drawn.addPath(
-        metric.extractPath(0, metric.length * progress),
-        Offset.zero,
-      );
-    }
-    canvas.drawPath(drawn, speedPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ReplayRoutePainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.lineColor != lineColor;
   }
 }

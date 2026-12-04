@@ -8,6 +8,7 @@ import '../services/ride_analytics_engine.dart';
 import '../services/ride_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_main_bottom_nav.dart';
+import '../widgets/app_button.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
@@ -29,6 +30,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   bool _loading = true;
   List<RideRecord> _rides = const <RideRecord>[];
   double _totalDistanceKm = 0;
+  String _loadError = '';
 
   @override
   void initState() {
@@ -37,7 +39,10 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   }
 
   Future<void> _loadRides() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _loadError = '';
+    });
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = (prefs.getString('userId') ?? '').trim();
@@ -64,6 +69,14 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
         _rides = rides;
         _totalDistanceKm = stats?.totalDistanceKm ?? 0;
       });
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () =>
+              _loadError =
+                  'Could not load rides. Check your connection and try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -138,6 +151,35 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
               ? const Center(
                 child: RideLoadingIndicator(label: 'Loading rides'),
               )
+              : _loadError.isNotEmpty
+              ? SafeArea(
+                child: JourneyScreen(
+                  scrollable: false,
+                  child: Column(
+                    children: [
+                      const JourneyHeader(
+                        surface: true,
+                        leading: JourneyBackButton(),
+                        title: 'My Rides',
+                      ),
+                      Expanded(
+                        child: EmptyStateCard(
+                          title: 'Rides unavailable',
+                          message: _loadError,
+                          icon: Icons.cloud_off_rounded,
+                          foreground: AppColors.forest,
+                          action: AppButton(
+                            label: 'Try again',
+                            expand: false,
+                            size: AppButtonSize.small,
+                            onPressed: _loadRides,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
               : SafeArea(
                 child: RefreshIndicator(
                   onRefresh: _loadRides,
@@ -188,14 +230,6 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                         emptyMessage:
                             'Finished rides and summaries will appear here.',
                         icon: Icons.history_rounded,
-                      ),
-                      _section(
-                        'Saved Routes',
-                        const <Widget>[],
-                        emptyTitle: 'No saved routes',
-                        emptyMessage:
-                            'Routes saved from completed rides will appear here.',
-                        icon: Icons.bookmark_border_rounded,
                       ),
                     ],
                   ),

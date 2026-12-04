@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
@@ -51,8 +52,13 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
     });
     try {
       final origin = await _resolvePosition();
-      final lat = origin?.latitude ?? 12.9716;
-      final lng = origin?.longitude ?? 77.5946;
+      if (origin == null) {
+        throw StateError(
+          'Location is required to find places that are actually nearby.',
+        );
+      }
+      final lat = origin.latitude;
+      final lng = origin.longitude;
       final query =
           '[out:json][timeout:6];node["${widget.type.osmKey}"="${widget.type.osmValue}"](around:9000,$lat,$lng);out body;';
       final uri = Uri.https('overpass-api.de', '/api/interpreter', {
@@ -95,7 +101,13 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
       setState(() => _places = places.take(8).toList(growable: false));
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'Could not load nearby ${widget.type.title}.');
+      setState(
+        () =>
+            _error =
+                error is StateError
+                    ? error.message.toString()
+                    : 'Could not load nearby ${widget.type.title}. Check your connection and try again.',
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -140,11 +152,56 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
               : _error.isNotEmpty
               ? JourneyScreen(
                 scrollable: false,
-                child: EmptyStateCard(
-                  title: widget.type.title,
-                  message: _error,
-                  icon: widget.type.icon,
-                  foreground: AppColors.forest,
+                child: Column(
+                  children: [
+                    JourneyHeader(
+                      surface: true,
+                      leading: const JourneyBackButton(),
+                      title: widget.type.title,
+                    ),
+                    Expanded(
+                      child: EmptyStateCard(
+                        title: 'Nearby results unavailable',
+                        message: _error,
+                        icon: widget.type.icon,
+                        foreground: AppColors.forest,
+                        action: AppButton(
+                          label: 'Try again',
+                          expand: false,
+                          size: AppButtonSize.small,
+                          onPressed: _loadPlaces,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+              : _places.isEmpty
+              ? JourneyScreen(
+                scrollable: false,
+                child: Column(
+                  children: [
+                    JourneyHeader(
+                      surface: true,
+                      leading: const JourneyBackButton(),
+                      title: widget.type.title,
+                    ),
+                    Expanded(
+                      child: EmptyStateCard(
+                        title: 'Nothing nearby',
+                        message:
+                            'No verified ${widget.type.title.toLowerCase()} were returned for your current area.',
+                        icon: widget.type.icon,
+                        foreground: AppColors.forest,
+                        action: AppButton(
+                          label: 'Search again',
+                          expand: false,
+                          size: AppButtonSize.small,
+                          onPressed: _loadPlaces,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               )
               : SafeArea(

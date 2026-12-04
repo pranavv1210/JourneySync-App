@@ -1004,7 +1004,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 leading: JourneyBackButton(
                   onPressed: () => Navigator.pop(context, true),
                 ),
-                eyebrow: 'RIDER IDENTITY',
+                eyebrow: 'Rider identity',
                 title: 'Profile',
                 subtitle: 'Garage, stats, badges, and rider details.',
                 trailing: IconButton(
@@ -1240,10 +1240,9 @@ class _ProfileScreenState extends State<ProfileScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'MY GARAGE',
-              style: AppTypography.labelMedium.copyWith(
-                color: AppColors.primary,
-                letterSpacing: 1.0,
+              'My garage',
+              style: AppTypography.headlineSmall.copyWith(
+                color: AppColors.forest,
               ),
             ),
             IconButton(

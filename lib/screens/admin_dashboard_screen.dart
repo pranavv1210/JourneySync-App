@@ -125,7 +125,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             children: [
               JourneyHeader(
                 surface: true,
-                eyebrow: 'OWNER DASHBOARD',
+                eyebrow: 'Owner dashboard',
                 title: 'JourneySync',
                 subtitle: journeySyncAdminEmail,
                 trailing: _OwnerBadge(lastSyncedAt: _lastSyncedAt),

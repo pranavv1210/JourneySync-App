@@ -158,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const JourneyHeader(
                 surface: true,
                 leading: JourneyBackButton(),
-                eyebrow: 'CONTROL CENTER',
+                eyebrow: 'Settings',
                 title: 'Settings',
                 subtitle: 'Account, safety, feedback, legal, and app details.',
               ),
@@ -356,8 +356,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.md),
           child: Text(
-            title.toUpperCase(),
-            style: AppTypography.labelMedium.copyWith(color: AppColors.primary),
+            title,
+            style: AppTypography.headlineSmall.copyWith(
+              color: AppColors.forest,
+            ),
           ),
         ),
         GlassCard(
@@ -403,7 +405,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           decoration: BoxDecoration(
             color: AppColors.forestDark,
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            boxShadow: AppShadows.lg,
           ),
           child: Stack(
             fit: StackFit.expand,

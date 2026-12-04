@@ -2,51 +2,55 @@
 
 ## Status
 
-Phase B foundation migration is implemented, but product-wide acceptance remains **partial** until the physical-device and live-backend matrix is completed. No Phase C work is included.
+Phase B implementation is complete to the extent verifiable in this environment. Automated checks and the signed-out Android flow are verified. Final product acceptance remains conditional on physical-device and live multi-user testing listed below. No Phase C work is included.
 
-## Design direction implemented
+## Product-wide direction
 
-The interface keeps JourneySync’s burnt orange, forest green, ivory, white, and semantic status colors. Gilroy remains limited to brand/display and telemetry moments; the platform sans-serif is used for reading and controls. The migrated visual language is a rider cockpit: clear status and primary action first, followed by compact grouped rows and metric rails. Standard surfaces are opaque and border-led. Blur, gradients, large shadows, all-caps headings, and oversized radii are no longer default decoration.
+The implementation preserves JourneySync's burnt orange, forest green, ivory, white, and semantic status colors. Gilroy remains reserved for brand, display, and telemetry moments; platform sans-serif is used for reading and controls. Screen hierarchy now favors the rider's current state and next decision over decorative containers.
 
-## Foundation changes
+Ordinary content surfaces are opaque and border-led. Shared dialogs and sheets no longer apply routine backdrop blur or oversized shadows. Sentence-case labels replace shouted all-caps headings. Existing service, navigation, authentication, tracking, and persistence boundaries are preserved.
 
-- `GlassCard` is retained as a compatibility name but now renders an opaque bordered surface; blur is not applied to ordinary content.
-- Premium control labels use the platform text family and buttons no longer add routine blur or drop shadows.
-- Section headings preserve authored sentence case and use a consistent hierarchy.
-- Realtime connection animation stops when inactive and respects the OS reduced-motion preference.
-- Shared layout constraints continue to support compact and wide viewports.
-- Existing colors and backend/service boundaries were preserved.
+## Screen and interaction corrections
 
-## Product-truth corrections
+- Home presents ride actions immediately after the status header, before secondary content.
+- Create Ride uses truthful `Create ride` wording and clear task sections instead of implying that creation immediately starts a live ride.
+- Ride Lobby, Nearby Rides, Settings, Ride Summary, SOS, and live ride surfaces use flatter, more legible hierarchy while retaining their behavior.
+- Journey headers render their supplied context by default instead of silently hiding eyebrow and subtitle content.
+- Ride History no longer offers a generated route replay that was not backed by recorded route data.
+- Nearby Essentials requires a real device location and no longer substitutes a hardcoded Bengaluru coordinate.
+- Explore no longer calculates or displays an arbitrary weather-based `Ride Score`.
+- My Rides no longer shows a permanently empty, unsupported Saved Routes section.
+- Live group-gap guidance explicitly warns the rider not to speed up and recommends regrouping at a safe stop.
+- OpenStreetMap standard tiles use the supported canonical tile URL rather than deprecated subdomains.
+- Backend failures on ride lists and nearby essentials now expose explicit retry states instead of resembling legitimate empty data.
 
-- Removed the welcome screen’s phone action because phone OTP is outside the implemented authentication scope.
-- Made the welcome flow explicitly describe Google authentication for sign-in and account creation.
-- Replaced an inert Settings notification explanation with navigation to the real notification center.
-- Removed the inert theme-control row.
-- Added a duplicate-execution guard and visible busy state to sign-out.
-- Removed fabricated rotating pack-status titles from the live ride HUD. The HUD now reports leader, updated, stale, or unavailable states from actual timestamps.
-- Removed borrowed “Garmin” language from Profile and converted navigation/section labels to clear sentence case.
-- Simplified notification surfaces without altering their coordinator, read state, or payload routing.
+## Shared foundation
 
-## Preserved implementation
+- Shared dialogs and bottom sheets use opaque, bordered surfaces.
+- Dialog transitions respect reduced-motion preferences.
+- Header context, button, input, loading, error, and empty-state primitives remain shared.
+- The canonical authenticated bottom-navigation shell and correct Profile destination are retained.
+- Existing notification destination resolution, authenticated navigation, malformed-payload rejection, and duplicate-open protection are retained and covered by the Phase A tests.
+- The established color palette and typography resolution are preserved.
 
-The canonical app shell, Supabase integration, Google authentication, ride services, tracking/session pipeline, notification destination resolver, maps/routing providers, analytics engine, profile/garage persistence, permission services, and release tooling remain in place. Phase B does not replace functioning architecture or create mock data paths.
+## Verification performed
 
-## Automated coverage added or updated
+- Source review covered every concrete file in `lib/screens` plus the authenticated shell and shared overlays.
+- Widget tests exercise compact and wide layouts for the public entry flow and representative planning screens.
+- Product-truth regression tests prevent reintroduction of fake replay, hardcoded location fallback, unsafe gap guidance, and misleading ride-creation wording.
+- The signed-out Android flow was installed and inspected on a disposable Android 15 emulator: Welcome, Sign In, and Create Rider Profile.
+- The full formatting, analysis, test, landing, release APK, metadata, signature, secret-scan, Git, CI, and deployed-artifact results are recorded in `docs/RELEASE_REPORT.md` after release.
 
-- Standard surfaces do not use `BackdropFilter`.
-- Section labels retain sentence case.
-- Welcome renders without the unsupported phone action.
-- Welcome remains exception-free at compact and wide test sizes.
-- Existing Phase A coverage continues to verify layout widths, font resolution, notification routing/payload rejection, duplicate notification-opening protection, and honest fuel lookup behavior.
+## Acceptance gaps
 
-## Acceptance still requiring real environments
+The following require credentials, live backend state, multiple users, or physical hardware and are not claimed as verified:
 
-- Google OAuth redirect and account creation against production Supabase.
+- Google OAuth redirect and profile creation against production Supabase.
+- Authenticated screens as a complete runtime visual tour.
 - Foreground/background tracking, process recovery, GPS drift, and battery behavior on physical Android hardware.
 - Live multi-user lobby, group location transmission, SOS recipient behavior, and realtime reconnects.
-- Firebase push delivery and notification-open behavior from terminated/background states.
-- Map/routing/place provider behavior across poor connectivity and real movement.
-- Camera/gallery/profile media behavior on supported Android versions.
+- Firebase push delivery and notification opening from terminated/background states.
+- Map, routing, and nearby-provider behavior under poor connectivity and real movement.
+- Camera, gallery, and profile-media behavior on supported physical Android versions.
 
-Automated checks can establish build and deterministic UI behavior; they do not substitute for those tests.
+Automated and emulator checks establish deterministic UI and build behavior; they do not replace this device acceptance matrix.

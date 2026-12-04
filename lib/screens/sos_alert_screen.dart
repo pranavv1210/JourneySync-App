@@ -622,13 +622,7 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
         Container(
           width: 42,
           height: 42,
-          decoration: BoxDecoration(
-            color: danger,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(color: danger.withValues(alpha: 0.45), blurRadius: 18),
-            ],
-          ),
+          decoration: BoxDecoration(color: danger, shape: BoxShape.circle),
           child: const Icon(Icons.priority_high, color: Colors.white, size: 22),
         ),
       ],
@@ -645,13 +639,7 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          border: Border.all(color: AppColors.divider),
         ),
         child: Row(
           children: [
@@ -671,11 +659,10 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(
-          label.toUpperCase(),
+          label,
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
             color: Colors.grey.shade600,
           ),
         ),

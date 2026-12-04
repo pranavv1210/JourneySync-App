@@ -449,16 +449,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
         decoration: BoxDecoration(
           color: AppColors.background.withValues(alpha: 0.96),
           border: Border(top: BorderSide(color: AppColors.divider)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 18,
-              offset: const Offset(0, -8),
-            ),
-          ],
         ),
         child: PremiumButton(
-          label: isCreating ? 'Creating...' : 'Go Live',
+          label: isCreating ? 'Creating ride...' : 'Create ride',
           icon: isCreating ? null : Icons.arrow_forward_rounded,
           loading: isCreating,
           onPressed: isCreating ? null : createRide,
@@ -472,19 +465,15 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'RIDE NAME',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w700,
-          ),
+          'Name your ride',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.divider),
-            boxShadow: AppShadows.sm,
           ),
           child: TextField(
             controller: rideNameController,
@@ -524,9 +513,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'RIDE ROUTE',
-              style: AppTypography.labelMedium.copyWith(
-                color: AppColors.forest.withValues(alpha: 0.8),
+              'Choose a destination',
+              style: AppTypography.headlineSmall.copyWith(
+                color: AppColors.forest,
               ),
             ),
             Row(
@@ -544,7 +533,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                   Icon(Icons.auto_awesome, size: 14, color: AppColors.primary),
                 const SizedBox(width: 6),
                 Text(
-                  'Auto Preview',
+                  'Map preview',
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.primary,
                   ),
@@ -592,7 +581,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: AppShadows.md,
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             children: [
@@ -781,21 +770,6 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                       ),
                     ),
                   ),
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.12),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                   Positioned(
                     left: 10,
                     top: 10,
@@ -809,7 +783,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
-                        'Live Route Preview',
+                        'Destination preview',
                         style: AppTypography.labelSmall.copyWith(
                           color: Colors.white,
                         ),
@@ -856,10 +830,8 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'ROUTE STOPS',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.forest.withValues(alpha: 0.8),
-          ),
+          'Optional stops',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -905,10 +877,8 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'MAXIMUM RIDERS',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.forest.withValues(alpha: 0.8),
-          ),
+          'Group size',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 10),
         Container(
@@ -916,7 +886,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: AppShadows.sm,
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             children: [
@@ -1062,10 +1032,8 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'RIDE VEHICLE',
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.forest.withValues(alpha: 0.8),
-          ),
+          'Motorcycle',
+          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
         ),
         const SizedBox(height: 10),
         Container(
@@ -1073,7 +1041,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: AppShadows.sm,
+            border: Border.all(color: AppColors.divider),
           ),
           child:
               isLoadingGarage

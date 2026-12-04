@@ -81,7 +81,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
           const JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'FAST START',
+            eyebrow: 'Fast start',
             title: 'Ride Now',
             subtitle:
                 'Start immediately. Make it public if nearby riders can join.',

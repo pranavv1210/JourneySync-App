@@ -584,14 +584,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               ),
                             ),
                           _buildHeader(),
-                          const SizedBox(height: 14),
-                          _buildQuickStatus(),
-                          const SizedBox(height: 14),
-                          _buildRideModeCard(),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                           _buildPrimaryActions(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 20),
                           _buildResumeRideCard(),
+                          const SizedBox(height: 20),
+                          _buildQuickStatus(),
+                          const SizedBox(height: 12),
+                          _buildRideModeCard(),
                           const SizedBox(height: 24),
                           _buildRecentJourneys(),
                         ],
@@ -656,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'WELCOME BACK',
+                'Ready when you are',
                 style: AppTypography.labelMedium.copyWith(
                   color: AppColors.primary,
                 ),
@@ -678,50 +678,56 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           animation: NotificationCoordinator.instance,
           builder: (context, _) {
             final unread = NotificationCoordinator.instance.unreadCount;
-            return GestureDetector(
-              onTap:
-                  () => Navigator.push(
-                    context,
-                    buildAppRoute(const NotificationCenterScreen()),
-                  ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.82),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(color: AppColors.glassBorder),
-                      boxShadow: AppShadows.sm,
+            return Semantics(
+              button: true,
+              label:
+                  unread == 0
+                      ? 'Open notifications'
+                      : 'Open notifications, $unread unread',
+              child: GestureDetector(
+                onTap:
+                    () => Navigator.push(
+                      context,
+                      buildAppRoute(const NotificationCenterScreen()),
                     ),
-                    child: const Icon(Icons.notifications_none_rounded),
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: -4,
-                      top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          unread > 9 ? '9+' : unread.toString(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.82),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(color: AppColors.glassBorder),
+                      ),
+                      child: const Icon(Icons.notifications_none_rounded),
+                    ),
+                    if (unread > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            unread > 9 ? '9+' : unread.toString(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             );
           },

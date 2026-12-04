@@ -286,7 +286,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: const JourneyHeader(
                   surface: true,
                   leading: JourneyBackButton(),
-                  eyebrow: 'RIDER DETAILS',
+                  eyebrow: 'Rider details',
                   title: 'Edit Profile',
                   subtitle:
                       'Update your public identity, bike, and contact details.',

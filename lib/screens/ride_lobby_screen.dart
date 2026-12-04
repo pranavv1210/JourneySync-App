@@ -6,7 +6,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:ui' show ImageFilter;
 import '../theme/app_theme.dart';
 import '../services/weather_service.dart';
 import '../widgets/app_toast.dart';
@@ -230,163 +229,159 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.9),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: AppShadows.lg,
           ),
           child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[300],
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "WEATHER INTELLIGENCE",
-                                style: AppTypography.caption.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.5,
-                                ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "WEATHER INTELLIGENCE",
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "Destination Conditions",
-                                style: AppTypography.headlineMedium.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              "Destination Conditions",
+                              style: AppTypography.headlineMedium.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.wb_sunny_rounded,
+                          size: 36,
+                          color: Colors.amber[700],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _weatherTelemetryItem(
+                            icon: Icons.thermostat_rounded,
+                            value: "${w.temperature.round()}°C",
+                            label: "Temperature",
+                            color: Colors.redAccent,
+                          ),
+                          _weatherTelemetryItem(
+                            icon: Icons.umbrella_rounded,
+                            value: "${w.rainChance}%",
+                            label: "Rain Chance",
+                            color: Colors.blueAccent,
+                          ),
+                          _weatherTelemetryItem(
+                            icon: Icons.air_rounded,
+                            value: "${w.windSpeed.round()} km/h",
+                            label: "Wind Speed",
+                            color: Colors.teal,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _weatherMiniCard(
+                            icon: Icons.wb_twilight_rounded,
+                            title: "Sunrise & Sunset",
+                            subtitle: "Rise: ${w.sunrise}\nSet: ${w.sunset}",
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _weatherMiniCard(
+                            icon: Icons.visibility_rounded,
+                            title: "Visibility",
+                            subtitle: "${w.visibility.toStringAsFixed(1)} km",
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (w.alerts.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        "SAFETY ALERTS",
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.error,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...w.alerts.map(
+                        (alert) => Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppColors.error.withValues(alpha: 0.15),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                color: AppColors.error,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  alert,
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.error,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                          Icon(
-                            Icons.wb_sunny_rounded,
-                            size: 36,
-                            color: Colors.amber[700],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.1),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _weatherTelemetryItem(
-                              icon: Icons.thermostat_rounded,
-                              value: "${w.temperature.round()}°C",
-                              label: "Temperature",
-                              color: Colors.redAccent,
-                            ),
-                            _weatherTelemetryItem(
-                              icon: Icons.umbrella_rounded,
-                              value: "${w.rainChance}%",
-                              label: "Rain Chance",
-                              color: Colors.blueAccent,
-                            ),
-                            _weatherTelemetryItem(
-                              icon: Icons.air_rounded,
-                              value: "${w.windSpeed.round()} km/h",
-                              label: "Wind Speed",
-                              color: Colors.teal,
-                            ),
-                          ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _weatherMiniCard(
-                              icon: Icons.wb_twilight_rounded,
-                              title: "Sunrise & Sunset",
-                              subtitle: "Rise: ${w.sunrise}\nSet: ${w.sunset}",
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _weatherMiniCard(
-                              icon: Icons.visibility_rounded,
-                              title: "Visibility",
-                              subtitle: "${w.visibility.toStringAsFixed(1)} km",
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (w.alerts.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        Text(
-                          "SAFETY ALERTS",
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.error,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ...w.alerts.map(
-                          (alert) => Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.error.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppColors.error.withValues(alpha: 0.15),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.warning_amber_rounded,
-                                  color: AppColors.error,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    alert,
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: AppColors.error,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -849,13 +844,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+                border: Border.all(color: AppColors.divider),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -997,13 +986,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+                border: Border.all(color: AppColors.divider),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1331,7 +1314,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
       child: JourneyHeader(
         surface: true,
         leading: const JourneyBackButton(),
-        eyebrow: 'PRE-RIDE COMMAND',
+        eyebrow: 'Pre-ride briefing',
         title: 'Ride Lobby',
         subtitle: 'Confirm route, riders, access, and briefing before start.',
         trailing: PopupMenuButton<String>(
@@ -1369,13 +1352,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
@@ -1535,8 +1512,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-          subdomains: const ['a', 'b', 'c'],
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.journeysync.app',
         ),
         if (start != null || end != null)
@@ -1612,13 +1588,6 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: primary.withValues(alpha: 0.12)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Row(
         children: [

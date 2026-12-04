@@ -48,7 +48,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           const JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'NEW RIDER',
+            eyebrow: 'New rider',
             title: 'Create rider profile',
             subtitle: 'Connect Google first, then finish your rider details.',
           ),
@@ -73,9 +73,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'CREATE ACCOUNT',
-                  style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.primary,
+                  'Google account',
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: AppColors.forest,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -122,7 +122,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     enableInteractiveSelection: false,
                     style: const TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
-                      labelText: 'FULL NAME (FROM GOOGLE)',
+                      labelText: 'Full name from Google',
                       labelStyle: const TextStyle(
                         color: AppColors.textSecondary,
                       ),
@@ -142,7 +142,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'GOOGLE EMAIL',
+                        labelText: 'Google email',
                         labelStyle: const TextStyle(
                           color: AppColors.textSecondary,
                         ),
@@ -171,7 +171,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     style: const TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'e.g. Himalayan 450',
-                      labelText: 'BIKE NAME',
+                      labelText: 'Motorcycle name',
                       hintStyle: const TextStyle(color: AppColors.textTertiary),
                       labelStyle: const TextStyle(
                         color: AppColors.textSecondary,

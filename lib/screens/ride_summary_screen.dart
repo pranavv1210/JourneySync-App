@@ -307,7 +307,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
               child: const JourneyHeader(
                 surface: true,
                 leading: JourneyBackButton(),
-                eyebrow: 'RIDE COMPLETE',
+                eyebrow: 'Ride complete',
                 title: 'Ride Summary',
                 subtitle: 'Distance, riders, route, and completion details.',
               ),
@@ -357,16 +357,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
             child: Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(
-                color: accent,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.3),
-                    blurRadius: 16,
-                  ),
-                ],
-              ),
+              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
               child: const Icon(
                 Icons.check_rounded,
                 color: Colors.white,
@@ -515,11 +506,10 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 6),
             Text(
-              label.toUpperCase(),
+              label,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
                 color: color,
               ),
             ),
@@ -538,12 +528,11 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
     return Column(
       children: [
         Text(
-          label.toUpperCase(),
+          label,
           style: const TextStyle(
             fontSize: 9,
             fontWeight: FontWeight.w700,
             color: Colors.grey,
-            letterSpacing: 1.2,
           ),
         ),
         const SizedBox(height: 4),

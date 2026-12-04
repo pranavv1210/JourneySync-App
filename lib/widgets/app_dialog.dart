@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -19,7 +17,10 @@ Future<bool?> showAppConfirmDialog(
     barrierDismissible: true,
     barrierLabel: title,
     barrierColor: AppColors.scrim,
-    transitionDuration: const Duration(milliseconds: 220),
+    transitionDuration:
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
     pageBuilder: (context, _, __) {
       return Center(
         child: _AppDialogSurface(
@@ -62,7 +63,10 @@ Future<String?> showAppInputDialog(
     barrierDismissible: true,
     barrierLabel: title,
     barrierColor: AppColors.scrim,
-    transitionDuration: const Duration(milliseconds: 220),
+    transitionDuration:
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
     pageBuilder: (context, _, __) {
       return Center(
         child: _AppInputDialogSurface(
@@ -112,62 +116,59 @@ class _AppDialogSurface extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.xxxl),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Material(
-            color: AppColors.surface.withValues(alpha: 0.85),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.xxxl),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.64)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.headlineSmall.copyWith(
-                      color: destructive ? AppColors.error : AppColors.forest,
-                      fontWeight: FontWeight.w700,
-                    ),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Material(
+          color: AppColors.surface,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              border: Border.all(color: AppColors.divider),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: destructive ? AppColors.error : AppColors.forest,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    message,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  message,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: cancelLabel,
-                          variant: AppButtonVariant.secondary,
-                          size: AppButtonSize.medium,
-                          onPressed: () => Navigator.pop(context, false),
-                        ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: cancelLabel,
+                        variant: AppButtonVariant.secondary,
+                        size: AppButtonSize.medium,
+                        onPressed: () => Navigator.pop(context, false),
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: AppButton(
-                          label: confirmLabel,
-                          size: AppButtonSize.medium,
-                          variant:
-                              destructive
-                                  ? AppButtonVariant.danger
-                                  : AppButtonVariant.primary,
-                          onPressed: () => Navigator.pop(context, true),
-                        ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: AppButton(
+                        label: confirmLabel,
+                        size: AppButtonSize.medium,
+                        variant:
+                            destructive
+                                ? AppButtonVariant.danger
+                                : AppButtonVariant.primary,
+                        onPressed: () => Navigator.pop(context, true),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -200,61 +201,58 @@ class _AppInputDialogSurface extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.xxxl),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Material(
-            color: AppColors.surface.withValues(alpha: 0.85),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.xxxl),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.64)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AppTypography.headlineSmall),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    message,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Material(
+          color: AppColors.surface,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              border: Border.all(color: AppColors.divider),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppTypography.headlineSmall),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  message,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                PremiumInput(
+                  controller: controller,
+                  label: 'Code',
+                  hint: hintText,
+                  autofocus: true,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: cancelLabel,
+                        variant: AppButtonVariant.secondary,
+                        size: AppButtonSize.medium,
+                        onPressed: () => Navigator.pop(context),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  PremiumInput(
-                    controller: controller,
-                    label: 'Code',
-                    hint: hintText,
-                    autofocus: true,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: cancelLabel,
-                          variant: AppButtonVariant.secondary,
-                          size: AppButtonSize.medium,
-                          onPressed: () => Navigator.pop(context),
-                        ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: AppButton(
+                        label: confirmLabel,
+                        size: AppButtonSize.medium,
+                        onPressed: () {
+                          Navigator.pop(context, controller.text.trim());
+                        },
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: AppButton(
-                          label: confirmLabel,
-                          size: AppButtonSize.medium,
-                          onPressed: () {
-                            Navigator.pop(context, controller.text.trim());
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

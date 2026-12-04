@@ -100,7 +100,7 @@ class _RideModeSettingsScreenState extends State<RideModeSettingsScreen> {
               child: JourneyHeader(
                 surface: true,
                 leading: JourneyBackButton(),
-                eyebrow: 'SAFETY & FOCUS',
+                eyebrow: 'Safety and focus',
                 title: 'Ride Mode',
                 subtitle: 'Choose how calls are handled while you ride.',
               ),

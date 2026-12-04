@@ -92,17 +92,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     });
   }
 
-  int get _rideScore {
-    final weather = _weather;
-    if (weather == null) return 72;
-    var score = 92;
-    score -= (weather.rainChance * 0.45).round();
-    if (weather.windSpeed > 30) score -= 14;
-    if (weather.temperature > 33 || weather.temperature < 7) score -= 12;
-    if (weather.visibility < 5) score -= 10;
-    return score.clamp(42, 98);
-  }
-
   String get _recommendation {
     final weather = _weather;
     if (weather == null) return 'Checking ride conditions';
@@ -110,7 +99,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (weather.windSpeed > 30) return 'Windy conditions. Ride steady.';
     if (weather.temperature > 33) return 'Hot day. Hydrate often.';
     if (weather.alerts.isNotEmpty) return weather.alerts.first;
-    return 'Perfect riding weather';
+    return 'Conditions appear suitable. Check the road before leaving.';
   }
 
   Future<void> _openMaps(String query) async {
@@ -137,7 +126,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _detailRow('Ride score', '$_rideScore/100'),
             _detailRow('Weather', weather?.displayText ?? 'Unavailable'),
             _detailRow('Rain', '${weather?.rainChance ?? 0}%'),
             _detailRow('Wind', '${weather?.windSpeed.round() ?? 0} km/h'),
@@ -324,7 +312,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 Text(
                   showWeatherAnimation
                       ? 'Loading conditions'
-                      : '$_rideScore Ride Score',
+                      : 'Current conditions',
                   style: AppTypography.headlineSmall.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -363,11 +351,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Widget _sectionTitle(String value) {
     return Text(
-      value.toUpperCase(),
-      style: AppTypography.labelMedium.copyWith(
-        color: AppColors.primary,
-        letterSpacing: 1,
-      ),
+      value,
+      style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
     );
   }
 

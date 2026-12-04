@@ -78,8 +78,8 @@ class JourneyHeader extends StatelessWidget {
     this.trailing,
     this.centerTitle = false,
     this.surface = false,
-    this.showEyebrow = false,
-    this.showSubtitle = false,
+    this.showEyebrow = true,
+    this.showSubtitle = true,
   });
 
   final String title;
@@ -227,7 +227,6 @@ class JourneyHeroBand extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.xxxl),
         border: Border.all(color: color.withValues(alpha: 0.14)),
-        boxShadow: AppShadows.glass,
       ),
       child: Stack(
         children: [

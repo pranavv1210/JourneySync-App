@@ -127,7 +127,7 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
           const JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'GROUP PLANNER',
+            eyebrow: 'Group planner',
             title: 'Plan Together',
             subtitle:
                 'Schedule a future group ride, invite riders, and keep details editable until it starts.',

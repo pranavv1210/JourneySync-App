@@ -22,7 +22,7 @@ class SetupErrorScreen extends StatelessWidget {
           children: [
             const JourneyHeader(
               surface: true,
-              eyebrow: 'CONFIGURATION',
+              eyebrow: 'Configuration',
               title: 'App setup required',
               subtitle:
                   'Required app configuration is missing or invalid. Update the build-time configuration and rebuild.',

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/theme/app_theme.dart';
 import 'package:journeysync/widgets/app_section_header.dart';
+import 'package:journeysync/widgets/journey_screen.dart';
 import 'package:journeysync/widgets/premium/glass_card.dart';
 
 void main() {
@@ -31,6 +32,26 @@ void main() {
 
       expect(find.text('Upcoming rides'), findsOneWidget);
       expect(find.text('UPCOMING RIDES'), findsNothing);
+    });
+
+    testWidgets('screen headers show supplied context by default', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: JourneyHeader(
+              eyebrow: 'Ride planning',
+              title: 'Create ride',
+              subtitle: 'Choose a destination and motorcycle.',
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Ride planning'), findsOneWidget);
+      expect(find.text('Create ride'), findsOneWidget);
+      expect(find.text('Choose a destination and motorcycle.'), findsOneWidget);
     });
 
     for (final size in const [Size(320, 700), Size(900, 900)]) {

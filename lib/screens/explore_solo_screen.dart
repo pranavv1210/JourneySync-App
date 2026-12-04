@@ -82,7 +82,7 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
           const JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'PRIVATE RIDE',
+            eyebrow: 'Private ride',
             title: 'Explore Solo',
             subtitle:
                 'A private ride journal for navigation, Get Help, stats, achievements, and memories.',

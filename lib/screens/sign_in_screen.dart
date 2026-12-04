@@ -49,7 +49,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return _AuthShell(
-      eyebrow: 'SIGN IN',
+      eyebrow: 'Sign in',
       title: 'Welcome back.',
       subtitle:
           'Continue with your Google account to restore rides, profile, and live sessions.',

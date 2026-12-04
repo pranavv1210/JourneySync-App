@@ -6,6 +6,9 @@ import 'package:journeysync/services/app_config.dart';
 import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/screens/home_screen.dart';
 import 'package:journeysync/screens/ride_mode_settings_screen.dart';
+import 'package:journeysync/screens/create_account_screen.dart';
+import 'package:journeysync/screens/explore_solo_screen.dart';
+import 'package:journeysync/screens/plan_together_screen.dart';
 import 'package:journeysync/widgets/brand_signature.dart';
 import 'package:journeysync/widgets/premium/premium_button.dart';
 import 'package:journeysync/widgets/ride_loading_indicator.dart';
@@ -111,6 +114,41 @@ void main() {
       );
       expect(find.text('Automatic shutoff'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('core setup screens remain usable on a small display', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      for (final screen in const <Widget>[
+        CreateAccountScreen(),
+        ExploreSoloScreen(),
+        PlanTogetherScreen(),
+      ]) {
+        await tester.pumpWidget(MaterialApp(home: screen));
+        await tester.pump();
+        expect(find.byType(Scaffold), findsWidgets);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('core setup screens remain usable in landscape', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      for (final screen in const <Widget>[
+        ExploreSoloScreen(),
+        PlanTogetherScreen(),
+      ]) {
+        await tester.pumpWidget(MaterialApp(home: screen));
+        await tester.pump();
+        expect(find.byType(Scrollable), findsWidgets);
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }
