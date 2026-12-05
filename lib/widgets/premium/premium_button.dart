@@ -264,8 +264,8 @@ class _PremiumButtonState extends State<PremiumButton>
         return _ButtonColors(
           gradient: LinearGradient(
             colors: [
-              Colors.white.withValues(alpha: disabled ? 0.5 : 1),
-              Colors.white.withValues(alpha: disabled ? 0.5 : 1),
+              AppColors.surface.withValues(alpha: disabled ? 0.56 : 1),
+              AppColors.surface.withValues(alpha: disabled ? 0.56 : 1),
             ],
           ),
           textColor: disabled ? AppColors.textTertiary : AppColors.textPrimary,

@@ -23,6 +23,7 @@ import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'ride_mode_settings_screen.dart';
 import 'notification_center_screen.dart';
+import 'subscription_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -179,6 +180,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                     // Settings Sections
                     _buildSection('Account', [
+                      _buildSettingTile(
+                        icon: Icons.workspace_premium_outlined,
+                        title: 'JourneySync plans',
+                        subtitle: 'View Free and upcoming Pro benefits',
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              buildAppRoute(const SubscriptionScreen()),
+                            ),
+                      ),
                       _buildSettingTile(
                         icon: Icons.two_wheeler_outlined,
                         title: 'Garage & Achievements',

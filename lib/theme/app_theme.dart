@@ -7,30 +7,30 @@ class AppColors {
   static const Color primaryLight = Color(0xFFE87A2A);
   static const Color primaryDark = Color(0xFFB04E0A);
 
-  static const Color forest = Color(0xFF1E3A2F);
-  static const Color forestLight = Color(0xFF2D5A48);
+  static const Color forest = Color(0xFF6FA88B);
+  static const Color forestLight = Color(0xFF8AC2A5);
   static const Color forestDark = Color(0xFF0F1F19);
 
-  static const Color background = Color(0xFFF7F7F4);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFF0EFEC);
+  static const Color background = Color(0xFF0B0D0C);
+  static const Color surface = Color(0xFF171A18);
+  static const Color surfaceAlt = Color(0xFF222623);
 
-  static const Color textPrimary = Color(0xFF171717);
-  static const Color textSecondary = Color(0xFF686868);
-  static const Color textTertiary = Color(0xFF9A9A9A);
-  static const Color textOnDark = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFFF4EFEA);
+  static const Color textSecondary = Color(0xFFB7BBB7);
+  static const Color textTertiary = Color(0xFF7D837E);
+  static const Color textOnDark = Color(0xFFF9F7F3);
 
-  static const Color glassBg = Color(0xCCFFFFFF);
-  static const Color glassBorder = Color(0x40FFFFFF);
-  static const Color glassShadow = Color(0x1A000000);
+  static const Color glassBg = Color(0xE6171A18);
+  static const Color glassBorder = Color(0x332E3731);
+  static const Color glassShadow = Color(0x66000000);
 
   static const Color success = Color(0xFF2FA865);
   static const Color warning = Color(0xFFF5A524);
   static const Color error = Color(0xFFDC2626);
   static const Color info = Color(0xFF2563EB);
 
-  static const Color divider = Color(0xFFE8E8E5);
-  static const Color shimmer = Color(0xFFE0E0DC);
+  static const Color divider = Color(0xFF303531);
+  static const Color shimmer = Color(0xFF2A2F2B);
   static const Color scrim = Color(0x8A0F1F19);
   static const Color emergency = Color(0xFFB91C1C);
   static const Color routeBlue = Color(0xFF2563EB);
@@ -271,20 +271,20 @@ class AppCurves {
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
-    final base = ThemeData.light(useMaterial3: false);
+  static ThemeData get dark {
+    final base = ThemeData.dark(useMaterial3: false);
     return base.copyWith(
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.light(
+      colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.forest,
         primaryContainer: AppColors.primaryLight,
         secondaryContainer: AppColors.forestLight,
         surface: AppColors.surface,
         error: AppColors.error,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
+        onPrimary: AppColors.textOnDark,
+        onSecondary: AppColors.background,
         onSurface: AppColors.textPrimary,
       ),
       textTheme: _textTheme,
@@ -296,7 +296,9 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.white;
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.textOnDark;
+          }
           return AppColors.textTertiary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
@@ -378,7 +380,7 @@ class AppTheme {
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 10,
-        shadowColor: Colors.black.withValues(alpha: 0.14),
+        shadowColor: Colors.black.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: AppColors.divider),
@@ -398,7 +400,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.textOnDark,
           minimumSize: const Size(48, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           textStyle: AppTypography.buttonMedium.copyWith(

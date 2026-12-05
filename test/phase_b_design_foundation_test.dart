@@ -8,6 +8,15 @@ import 'package:journeysync/widgets/premium/glass_card.dart';
 
 void main() {
   group('Phase B visual foundation', () {
+    test('application theme is dark only', () {
+      final theme = AppTheme.dark;
+
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.scaffoldBackgroundColor, AppColors.background);
+      expect(AppColors.background.computeLuminance(), lessThan(0.02));
+      expect(AppColors.surface.computeLuminance(), lessThan(0.03));
+    });
+
     testWidgets('standard content surfaces are opaque and do not blur', (
       tester,
     ) async {
@@ -62,7 +71,7 @@ void main() {
         addTearDown(() => tester.binding.setSurfaceSize(null));
 
         await tester.pumpWidget(
-          MaterialApp(theme: AppTheme.light, home: const LoginScreen()),
+          MaterialApp(theme: AppTheme.dark, home: const LoginScreen()),
         );
 
         expect(find.text('Continue with Google'), findsOneWidget);
