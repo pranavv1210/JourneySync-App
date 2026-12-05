@@ -165,6 +165,26 @@ class SupabaseService {
     return _updateProfileWithFallbacks(userId.trim(), desired);
   }
 
+  Future<void> updateUserHomeCity({
+    required String userId,
+    required String homeCity,
+  }) async {
+    final normalizedUserId = userId.trim();
+    if (normalizedUserId.isEmpty) return;
+    final value = homeCity.trim();
+    final payload = <String, dynamic>{
+      'home_city': value.isEmpty ? null : value,
+    };
+    try {
+      await _client
+          .from('profiles')
+          .update(payload)
+          .eq('auth_user_id', normalizedUserId);
+    } on PostgrestException catch (error) {
+      if (!_isMissingColumnError(error)) rethrow;
+    }
+  }
+
   Future<({List<Map<String, String>> bikes, String activeBikeId})?>
   fetchGarage({required String userId}) async {
     final normalized = userId.trim();

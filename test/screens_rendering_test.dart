@@ -134,6 +134,24 @@ void main() {
       }
     });
 
+    testWidgets('rider profile setup follows the supplied Stitch copy', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(const MaterialApp(home: CreateAccountScreen()));
+      await tester.pump();
+
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+      expect(find.text('Set up your rider profile'), findsOneWidget);
+      expect(find.text('Display name'), findsOneWidget);
+      expect(find.text('Home city (optional)'), findsOneWidget);
+      expect(find.text('Continue to JourneySync'), findsOneWidget);
+      expect(find.text('New rider'), findsNothing);
+      expect(find.text('Create rider profile'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('core setup screens remain usable in landscape', (
       tester,
     ) async {

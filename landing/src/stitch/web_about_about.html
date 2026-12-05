@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — JourneySync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-xl">
+        <a href="../web-home/WebHomeDesktop.html" class="flex items-center gap-gutter-md shrink-0">
+          <div class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+            <svg width="26" height="26" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JourneySync symbol">
+              <circle cx="22" cy="22" r="17" stroke="#30312E" stroke-width="2.5"></circle>
+              <path d="M9 27C12.5 18.5 19.5 14 28 14C31.5 14 34.5 15 36.5 16.5" stroke="#D97706" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M12 32C16.5 26 22.5 23 31 23" stroke="#5DA059" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="28" cy="14" r="3" fill="#FA9129"></circle>
+              <circle cx="12" cy="32" r="2.5" fill="#F4EFEA"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">JourneySync</span>
+        </a>
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../web-features/WebFeatures.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Features</a>
+          <a href="../web-how-it-works/WebHowItWorks.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">How It Works</a>
+          <a href="../web-safety/WebSafety.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Safety</a>
+          <a href="../web-about/WebAbout.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary-highlight">About</a>
+          <a href="../web-faq/WebFaq.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">FAQ</a>
+          <a href="../web-contact/WebContact.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Contact</a>
+        </nav>
+        <a href="../web-download/WebDownload.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-sm rounded bg-primary text-on-primary font-label hover:bg-primary-highlight">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Get the App</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto px-gutter-xl py-16 w-full">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Our Mission</span>
+      <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface mt-gutter-sm">
+        Every ride has a story. Every journey connects riders.
+      </h1>
+      <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mt-gutter-lg">
+        JourneySync was created to solve a gap every motorcyclist knows firsthand: fitness apps ignore group coordination, and chat apps fall apart the moment helmets go on.
+      </p>
+
+      <div class="mt-section rounded-xl overflow-hidden border border-outline-variant">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHNEdQHGY3A7VSGc_eWtGGgTtaTxid_6MCxzXr2Rm7NazH7ZFYa4JlbZHdCFUL7D_fdtwbMiBmwD9-KL_ZN41Q4SkHcByJbieQJNdsiocAKhdB6RYPM_VAl2I34jzKA8pGgKoMx3r8vmmiOqBiWCyFUaN82bFTy9eMirodiJr48mDbFvM2xW4vaU5EU7rY_TYQlaV3xfhte5pfjHfZ1_JhExBoXyfjPKeQ-KKTSYD9qVEhIDWLjjcVEg" alt="Motorcyclist riding through a mountain pass" class="w-full h-72 object-cover">
+      </div>
+
+      <div class="mt-section grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Rider-First Craft</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Dark-first interfaces engineered for daylight legibility, night comfort, and zero unnecessary noise.</p>
+        </div>
+        <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Connected Crews</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tools that keep packs together across city traffic, mountain switchbacks, and long highway stretches.</p>
+        </div>
+        <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Safety Without Paywalls</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Emergency SOS and separation awareness belong to every rider on the platform from day one.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-surface-container-low border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">JourneySync · journeysyncrideapp.in</span>
+        <a href="../web-contact/WebContact.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Contact Us</a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

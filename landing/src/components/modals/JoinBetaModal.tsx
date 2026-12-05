@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import Link from 'next/link';
 import { AppModal } from './AppModal';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackBetaEvent } from '@/lib/tracking';
@@ -271,12 +272,12 @@ export function JoinBetaModal({
                 <h3 className="text-xl font-extrabold tracking-tight">{statusTitle}</h3>
                 <p className="text-sm leading-relaxed text-neutral-600">{statusMessage}</p>
               </div>
-              <a
+              <Link
                 href="/beta/download"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#d46211] px-6 text-sm font-bold text-white transition hover:bg-[#b6520e]"
               >
                 Open download page
-              </a>
+              </Link>
             </motion.section>
           )}
 

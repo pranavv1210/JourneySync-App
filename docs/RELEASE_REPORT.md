@@ -1,4 +1,4 @@
-# JourneySync v1.15.0 release report
+# JourneySync v1.15.1 release report
 
 ## Scope
 
@@ -9,12 +9,12 @@ screen-level acceptance evidence, subscription status, and limitations.
 
 ## Verified artifact
 
-- Version: 1.15.0+33
+- Version: 1.15.1+34
 - Package: com.journeysync.app
 - APK: build/app/outputs/flutter-apk/app-sideload-release.apk
 - Published APK: landing/public/journeysync.apk
-- Size: 70896636 bytes
-- SHA-256: 843B4E2243D202D58133B8F5D64E14B916E90A3936959E60F324A7571DB6532A
+- Size: 70913035 bytes
+- SHA-256: 4B2FCB79351D86DE4AB8D6FB08028E5441F1842916BE84D9802F684ADFB333AF
 - Signature: PASS (apksigner verify)
 
 ## Automated verification

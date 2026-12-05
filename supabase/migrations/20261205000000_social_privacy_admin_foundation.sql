@@ -3,6 +3,9 @@
 
 begin;
 
+alter table public.profiles
+  add column if not exists home_city text;
+
 create table if not exists public.activity_privacy_settings (
   profile_id uuid primary key references public.profiles(id) on delete cascade,
   activity_visibility text not null default 'private'

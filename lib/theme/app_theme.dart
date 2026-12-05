@@ -57,6 +57,7 @@ class AppTypography {
     double letterSpacing = 0,
     bool branded = false,
     bool mono = false,
+    List<FontFeature>? fontFeatures,
   }) {
     return TextStyle(
       fontFamily:
@@ -69,90 +70,107 @@ class AppTypography {
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
+      fontFeatures: fontFeatures,
     );
   }
 
   // Hero / major screen headings — Gilroy ExtraBold (800).
   static TextStyle get displayHero => style(
-    fontSize: 44,
-    fontWeight: FontWeight.w800,
-    height: 1.02,
+    fontSize: 40,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    letterSpacing: -0.75,
     branded: true,
   );
   static TextStyle get displayLarge => style(
-    fontSize: 38,
-    fontWeight: FontWeight.w800,
-    height: 1.06,
+    fontSize: 40,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    letterSpacing: -0.75,
     branded: true,
   );
   static TextStyle get displayMedium => style(
     fontSize: 32,
-    fontWeight: FontWeight.w800,
-    height: 1.08,
+    fontWeight: FontWeight.w700,
+    height: 1.125,
+    letterSpacing: -0.5,
     branded: true,
   );
   static TextStyle get displaySmall => style(
-    fontSize: 27,
-    fontWeight: FontWeight.w800,
-    height: 1.12,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 34 / 28,
+    letterSpacing: -0.3,
     branded: true,
   );
 
   // Section headings — Gilroy ExtraBold (800).
   static TextStyle get headlineLarge => style(
-    fontSize: 23,
+    fontSize: 28,
     fontWeight: FontWeight.w700,
-    height: 1.16,
+    height: 34 / 28,
+    letterSpacing: -0.3,
     branded: true,
   );
   static TextStyle get headlineMedium => style(
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
-    height: 1.22,
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    height: 28 / 22,
+    letterSpacing: -0.2,
     branded: true,
   );
   static TextStyle get headlineSmall => style(
     fontSize: 18,
-    fontWeight: FontWeight.w700,
-    height: 1.26,
+    fontWeight: FontWeight.w600,
+    height: 24 / 18,
+    letterSpacing: -0.1,
     branded: true,
   );
 
   // Titles / key destination titles — Gilroy ExtraBold (800).
   static TextStyle get titleLarge => style(
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: FontWeight.w600,
-    height: 1.35,
+    height: 24 / 18,
+    letterSpacing: -0.1,
     branded: true,
   );
-  static TextStyle get titleMedium => style(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    height: 1.4,
-    branded: true,
-  );
-  static TextStyle get titleSmall => style(
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-    height: 1.4,
-    branded: true,
-  );
+  static TextStyle get titleMedium =>
+      style(fontSize: 16, fontWeight: FontWeight.w600, height: 22 / 16);
+  static TextStyle get titleSmall =>
+      style(fontSize: 14, fontWeight: FontWeight.w600, height: 20 / 14);
 
   // Body copy — stronger Gilroy for consistent Android legibility.
   static TextStyle get bodyLarge =>
       style(fontSize: 16, fontWeight: FontWeight.w400, height: 1.5);
   static TextStyle get bodyMedium =>
-      style(fontSize: 14, fontWeight: FontWeight.w400, height: 1.5);
-  static TextStyle get bodySmall =>
-      style(fontSize: 12, fontWeight: FontWeight.w400, height: 1.5);
+      style(fontSize: 14, fontWeight: FontWeight.w400, height: 20 / 14);
+  static TextStyle get bodySmall => style(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 16 / 12,
+    letterSpacing: 0.1,
+  );
 
   // Labels / metadata — resolves to Gilroy ExtraBold (800).
-  static TextStyle get labelLarge =>
-      style(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3);
-  static TextStyle get labelMedium =>
-      style(fontSize: 12, fontWeight: FontWeight.w600, height: 1.3);
-  static TextStyle get labelSmall =>
-      style(fontSize: 10, fontWeight: FontWeight.w600, height: 1.3);
+  static TextStyle get labelLarge => style(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 20 / 14,
+    letterSpacing: 0.1,
+  );
+  static TextStyle get labelMedium => style(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 16 / 12,
+    letterSpacing: 0.25,
+  );
+  static TextStyle get labelSmall => style(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 14 / 11,
+    letterSpacing: 0.3,
+  );
 
   // Buttons / CTA — resolves to Gilroy ExtraBold (800).
   static TextStyle get buttonLarge =>
@@ -173,13 +191,19 @@ class AppTypography {
       style(fontSize: 20, fontWeight: FontWeight.w600, height: 1.4);
 
   // Large numerical statistics / telemetry — Gilroy ExtraBold (800).
-  static TextStyle get numeric =>
-      style(fontSize: 28, fontWeight: FontWeight.w800, height: 1.0, mono: true);
+  static TextStyle get numeric => style(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1.0,
+    mono: true,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
   static TextStyle get telemetry => style(
     fontSize: 20,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1.05,
     mono: true,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 
   static TextStyle get mono => style(

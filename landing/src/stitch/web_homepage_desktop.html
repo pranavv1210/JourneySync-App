@@ -1,0 +1,578 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JourneySync — Ride Beyond Routes. Connect Beyond Roads.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-xl">
+        <a href="../web-home/WebHomeDesktop.html" class="flex items-center gap-gutter-md shrink-0">
+          <div class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+            <svg width="26" height="26" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JourneySync symbol">
+              <circle cx="22" cy="22" r="17" stroke="#30312E" stroke-width="2.5"></circle>
+              <path d="M9 27C12.5 18.5 19.5 14 28 14C31.5 14 34.5 15 36.5 16.5" stroke="#D97706" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M12 32C16.5 26 22.5 23 31 23" stroke="#5DA059" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="28" cy="14" r="3" fill="#FA9129"></circle>
+              <circle cx="12" cy="32" r="2.5" fill="#F4EFEA"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface tracking-tight">JourneySync</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../web-features/WebFeatures.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Features</a>
+          <a href="../web-how-it-works/WebHowItWorks.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">How It Works</a>
+          <a href="../web-safety/WebSafety.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Safety</a>
+          <a href="../web-about/WebAbout.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">About</a>
+          <a href="../web-faq/WebFaq.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">FAQ</a>
+          <a href="../web-contact/WebContact.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a href="../web-download/WebDownload.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-primary text-on-primary font-label hover:bg-primary-highlight transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Get the App</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. Hero Section -->
+      <section class="relative overflow-hidden border-b border-outline-variant">
+        <div class="absolute inset-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCfQf_ONn0gBhaW93RvIVkNt7JA647Tu7hXf-aRxaz9QOOLeq9JO6QmVahRjyrMAMyqUicKo5ML1Ik25Lv-nzSozCRU-1X2aYikc4KQ7b2ACJOO_xv2ZfO3WNs1w0vxdgV6oJbq-c3P2QRyCJIczbe4kHBufKQD87cnwjESzlnNOVPmtuBnDUiYMi8ALnxP5MY5XqrmqYN9LdwITCqJ-wbM9--yncx5TLEFZcEfXdUCrAXHmOW0N0qF" alt="Motorcyclist riding a winding mountain road at dusk" class="w-full h-full object-cover opacity-55">
+          <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/40"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/60"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-gutter-xl py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col items-start gap-gutter-lg">
+            <span data-component-id="badge-warning" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">two_wheeler</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Android Early Access · iOS Coming Soon</span>
+            </span>
+
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tracking-tight">
+              Ride Beyond Routes. Connect Beyond Roads.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-2xl">
+              JourneySync brings solo ride telemetry, live group ride coordination, and rider-first safety together in one calm, purpose-built motorcycle platform. Every ride has a story. Every journey connects riders.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+              <a href="../web-download/WebDownload.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-primary text-on-primary font-label hover:bg-primary-highlight transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">android</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Download for Android</span>
+              </a>
+              <a href="../web-how-it-works/WebHowItWorks.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">See How It Works</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Live App Telemetry Preview Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-xl bg-surface-container/95 backdrop-blur-md border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg shadow-2xl">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Group Ride Active</span>
+                </div>
+                <span data-component-id="badge-success" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Example Preview</span>
+                </span>
+              </div>
+
+              <!-- Stylized Route Telemetry Visual -->
+              <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg relative overflow-hidden">
+                <svg viewBox="0 0 360 150" class="w-full h-36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Example group ride route preview">
+                  <path d="M20 120 C70 115, 95 65, 145 70 C195 75, 225 30, 275 40 C305 46, 325 26, 342 22" stroke="#30312E" stroke-width="6" stroke-linecap="round"></path>
+                  <path d="M20 120 C70 115, 95 65, 145 70 C195 75, 225 30, 275 40" stroke="#D97706" stroke-width="4" stroke-linecap="round"></path>
+                  <circle cx="20" cy="120" r="6" fill="#5DA059"></circle>
+                  <circle cx="145" cy="70" r="6" fill="#F4EFEA"></circle>
+                  <circle cx="275" cy="40" r="8" fill="#FA9129"></circle>
+                  <circle cx="275" cy="40" r="14" stroke="#FA9129" stroke-opacity="0.35" stroke-width="2"></circle>
+                  <circle cx="342" cy="22" r="5" fill="#ACABA8"></circle>
+                </svg>
+                <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant/60">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Route · Pit Stop · Lead Rider</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">GPS Synced</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-md">
+                <div class="rounded-md bg-surface-container-high p-gutter-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Distance</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">142.8 km</span>
+                </div>
+                <div class="rounded-md bg-surface-container-high p-gutter-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Duration</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">02:48:15</span>
+                </div>
+                <div class="rounded-md bg-surface-container-high p-gutter-md">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Crew</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success">5 In Sync</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Brand Introduction -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Why JourneySync</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              The road is better together.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Generic fitness trackers stop at solo stats. Messaging apps bury route pins in endless threads. JourneySync unifies personal ride recording, crew discovery, live group positioning, and emergency readiness into one cohesive riding companion.
+            </p>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+              <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">route</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Built for Two Wheels</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">High-contrast dark surfaces, glove-friendly targets, and clear road hierarchy keep your focus on the tarmac.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+              <span class="material-symbols-outlined text-[24px] text-success" aria-hidden="true">shield_person</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Safety Always Free</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Separated-rider alerts, stale-signal indicators, and emergency SOS are core rider protections, never paywalled.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Core Features Grid -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Core Platform</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Everything a ride demands</h2>
+          </div>
+          <a href="../web-features/WebFeatures.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary-highlight hover:underline inline-flex items-center gap-gutter-xs shrink-0">
+            <span>Explore all features</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">speed</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">GPS Activity Tracking</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Record routes, distance, moving duration, elevation gain, and pace with pause, resume, and clean activity summaries.</p>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Group Ride Coordination</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Create rides with pit stops, pace expectations, and approval controls, or join nearby rides from a unified lobby.</p>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-success">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">share_location</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Live Crew Map</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">See every rider&#39;s live position, heading, and last-updated timestamp, with instant visual flags for separated or stale signals.</p>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-error">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">sos</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Emergency SOS &amp; Assist</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Broadcast high-contrast assistance requests or emergency SOS alerts with exact coordinates to your crew and emergency contacts.</p>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_library</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Shareable Ride Cards</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Turn completed rides into crisp route-and-telemetry cards ready for your JourneySync feed, Instagram, or WhatsApp.</p>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Rider Discovery</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Browse public rides, follow riders in your region, and build a personal logbook of every pass and coastline you have ridden.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Solo Experience -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 rounded-xl overflow-hidden border border-outline-variant bg-surface-container relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHNEdQHGY3A7VSGc_eWtGGgTtaTxid_6MCxzXr2Rm7NazH7ZFYa4JlbZHdCFUL7D_fdtwbMiBmwD9-KL_ZN41Q4SkHcByJbieQJNdsiocAKhdB6RYPM_VAl2I34jzKA8pGgKoMx3r8vmmiOqBiWCyFUaN82bFTy9eMirodiJr48mDbFvM2xW4vaU5EU7rY_TYQlaV3xfhte5pfjHfZ1_JhExBoXyfjPKeQ-KKTSYD9qVEhIDWLjjcVEg" alt="Lone rider carving through an alpine mountain pass" class="w-full h-80 lg:h-[400px] object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Solo Activity Log</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Elevation &amp; Route Trace</span>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">+1,240 m</span>
+            </div>
+          </div>
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Solo Riding</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Every ride deserves to be remembered.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Start a solo session with one tap. JourneySync captures your GPS track, moving time, average speed, and elevation profile without draining your focus. When you roll into your driveway, save the ride to your personal history or share a clean activity card.
+            </p>
+            <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">Pause, resume, and review split telemetry mid-ride</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">Complete chronological logbook with motorcycle tagging</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">Privacy controls for start/end zones and feed visibility</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Group Experience -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 order-2 lg:order-1 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Group Coordination</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Your crew. One journey.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Stop pulling over every twenty minutes to check where the tail rider went. JourneySync gives every group ride a shared lobby, planned pit stops, live rider markers, and instant regroup coordination when traffic or mountain curves split the pack.
+            </p>
+            <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">Invite-only or open rides with host approval queues</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">Distinct markers for active, separated, and stale rider signals</span>
+              </li>
+              <li class="flex items-center gap-gutter-sm text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="body-md">One-tap group announcements and direct rider contact</span>
+              </li>
+            </ul>
+          </div>
+          <div class="lg:col-span-6 order-1 lg:order-2 rounded-xl overflow-hidden border border-outline-variant bg-surface-container relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA3y4NeKVx5m8ZDufcVfrOwCCZm9ZkJUoBcGI8_ZbQcRvMkq8rKJTpMMWEd1x4UrdEtBy7fSV7In9AYP9u5-C4sJ_fpIpRKZQiRi2BqIjORsboewHnSJO7nG_ouyJgYLcQqYplv1kQxNJnaJbiQ3iDUsl88WaYvrJemHinqjLBzly0uoWZ1Ayci-xkI9mOoPSwuHWTz84uXA5TNvXtuiisND_OsqAc2xQjsVzQ-R269Gn5sZ7VsUbTmFw" alt="Group of motorcyclists riding together at sunrise" class="w-full h-80 lg:h-[400px] object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-md">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Live Crew Status</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Formation &amp; Pit Stop Sync</span>
+              </div>
+              <span data-component-id="badge-success" class="shrink-0 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Live Sync</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Safety Section -->
+      <section class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-xl py-20">
+          <div class="rounded-xl bg-surface-container border border-outline-variant p-gutter-xl lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+              <span data-component-id="badge-error" class="shrink-0 self-start inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-error-container text-on-error-container border border-error">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">emergency</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Rider Safety Architecture</span>
+              </span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+                Look out for your crew.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+                Safety on the road depends on clarity under pressure. JourneySync distinguishes live GPS from stale last-known positions, highlights separated riders automatically, and provides a dedicated high-contrast SOS flow that shares your exact location with your group and trusted contacts.
+              </p>
+              <div class="pt-gutter-sm">
+                <a href="../web-safety/WebSafety.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Safety Features</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-1 gap-gutter-md">
+              <div class="rounded-lg bg-surface-container-high border border-outline-variant p-gutter-lg flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-warning shrink-0 mt-0.5" aria-hidden="true">person_alert</span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Separation Detection</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Flags riders who fall behind the group threshold so the lead can slow or regroup.</p>
+                </div>
+              </div>
+              <div class="rounded-lg bg-surface-container-high border border-outline-variant p-gutter-lg flex items-start gap-gutter-md">
+                <span class="material-symbols-outlined text-[22px] text-error shrink-0 mt-0.5" aria-hidden="true">sos</span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">One-Tap SOS Broadcast</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Hold-to-confirm emergency trigger prevents accidental alerts while keeping help seconds away.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. How It Works (4 Steps) -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="text-center max-w-2xl mx-auto mb-section flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Workflow</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">From garage to summit in four steps</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">01</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Plan or Join</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Set a route and pit stops for your crew, browse public rides nearby, or launch a solo session.</p>
+          </div>
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">02</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Sync in Lobby</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Confirm attendance, review meetup coordinates, and verify GPS readiness before rolling out.</p>
+          </div>
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">03</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Ride Connected</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Track live telemetry and crew positions on a clutter-free dark map with built-in safety alerts.</p>
+          </div>
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">04</span>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Save &amp; Share</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Archive your route in your personal logbook and export clean ride cards for your community.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. App Showcase & 9. Community -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20 border-b border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-highlight uppercase tracking-wider">Community &amp; Feed</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Find your people. Find your next road.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Follow riders who share your pace and terrain. Discover new passes from completed activity feeds, bookmark routes for the weekend, and turn online connections into real miles on the road.
+            </p>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-highlight">Activity Feed</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Authentic Ride Stories</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Every post pairs route geometry, elevation, and rider notes without noisy clutter.</p>
+            </div>
+            <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Regional Discovery</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Open Group Rides</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Filter upcoming rides by distance, pace, and meetup time to ride with vetted local hosts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Final CTA -->
+      <section class="max-w-7xl mx-auto px-gutter-xl py-20">
+        <div class="rounded-xl bg-surface-container border border-outline-variant p-gutter-xl lg:p-14 text-center flex flex-col items-center gap-gutter-lg">
+          <h2 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface max-w-2xl">
+            Your next journey starts here.
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-xl">
+            Download JourneySync for Android to start recording solo rides and coordinating group journeys today.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+            <a href="../web-download/WebDownload.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-primary text-on-primary font-label hover:bg-primary-highlight transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Download JourneySync</span>
+            </a>
+            <a href="../web-contact/WebContact.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl py-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Contact Support</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 11. Footer -->
+    <footer class="bg-surface-container-low border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-xl">
+        <div class="lg:col-span-2 flex flex-col gap-gutter-md">
+          <a href="../web-home/WebHomeDesktop.html" class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JourneySync symbol">
+                <circle cx="22" cy="22" r="17" stroke="#30312E" stroke-width="2.5"></circle>
+                <path d="M9 27C12.5 18.5 19.5 14 28 14C31.5 14 34.5 15 36.5 16.5" stroke="#D97706" stroke-width="3" stroke-linecap="round"></path>
+                <path d="M12 32C16.5 26 22.5 23 31 23" stroke="#5DA059" stroke-width="2.5" stroke-linecap="round"></path>
+                <circle cx="28" cy="14" r="3" fill="#FA9129"></circle>
+                <circle cx="12" cy="32" r="2.5" fill="#F4EFEA"></circle>
+              </svg>
+            </div>
+            <span data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">JourneySync</span>
+          </a>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-sm">
+            Every ride has a story. Every journey connects riders. Built for solo activity tracking and live motorcycle group coordination.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface uppercase tracking-wider">Product</h3>
+          <a href="../web-features/WebFeatures.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Features</a>
+          <a href="../web-how-it-works/WebHowItWorks.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">How It Works</a>
+          <a href="../web-safety/WebSafety.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Safety</a>
+          <a href="../web-download/WebDownload.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Download</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface uppercase tracking-wider">Support</h3>
+          <a href="../web-about/WebAbout.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">About</a>
+          <a href="../web-faq/WebFaq.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">FAQ</a>
+          <a href="../web-contact/WebContact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Contact</a>
+          <a href="../web-account-deletion/WebAccountDeletion.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Account Deletion</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface uppercase tracking-wider">Legal</h3>
+          <a href="../web-terms/WebTerms.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Terms of Service</a>
+          <a href="../web-privacy/WebPrivacy.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Privacy Policy</a>
+          <a href="../web-cookies/WebCookies.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Cookie Policy</a>
+          <a href="../web-community-guidelines/WebCommunityGuidelines.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Community Guidelines</a>
+          <a href="../web-safety-guidelines/WebSafetyGuidelines.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-on-surface">Safety Guidelines</a>
+        </div>
+      </div>
+
+      <div class="border-t border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">JourneySync · journeysyncrideapp.in</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ride responsibly. Always prioritize road conditions.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
