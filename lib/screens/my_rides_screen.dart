@@ -235,7 +235,9 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                   ),
                 ),
               ),
-      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.rides),
+      bottomNavigationBar: const AppMainBottomNav(
+        currentTab: AppMainTab.groups,
+      ),
     );
   }
 

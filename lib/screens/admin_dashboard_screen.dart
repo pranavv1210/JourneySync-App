@@ -11,8 +11,23 @@ import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/premium/premium_button.dart';
 import 'login_screen.dart';
+import 'admin_insight_screens.dart';
 
 const String journeySyncAdminEmail = 'journeysync.app@gmail.com';
+
+class _AdminLink extends StatelessWidget {
+  const _AdminLink({required this.label, required this.screen});
+
+  final String label;
+  final Widget screen;
+
+  @override
+  Widget build(BuildContext context) => ActionChip(
+    label: Text(label),
+    avatar: const Icon(Icons.arrow_outward_rounded, size: 16),
+    onPressed: () => Navigator.of(context).push(buildAppRoute(screen)),
+  );
+}
 
 bool isJourneySyncAdminEmail(String email) {
   return email.trim().toLowerCase() == journeySyncAdminEmail;
@@ -132,6 +147,37 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.xl),
               const _IntegrityCard(),
+              const SizedBox(height: AppSpacing.lg),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  _AdminLink(
+                    label: 'Users',
+                    screen: const UserAnalyticsScreen(),
+                  ),
+                  _AdminLink(
+                    label: 'Rides',
+                    screen: const RideAnalyticsScreen(),
+                  ),
+                  _AdminLink(
+                    label: 'Live',
+                    screen: const LiveOperationsScreen(),
+                  ),
+                  _AdminLink(
+                    label: 'Engagement',
+                    screen: const EngagementAnalyticsScreen(),
+                  ),
+                  _AdminLink(
+                    label: 'Moderation',
+                    screen: const ReportsModerationScreen(),
+                  ),
+                  _AdminLink(
+                    label: 'Health',
+                    screen: const SystemHealthScreen(),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               if (_loading)
                 const LinearProgressIndicator(color: AppColors.primary)

@@ -695,14 +695,6 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     return LatLng(lat, lng);
   }
 
-  LatLng _lobbyMapCenter() {
-    final start = _parseLatLng(_startLocationLabel());
-    if (start != null) return start;
-    final end = _parseLatLng(_destinationLabel());
-    if (end != null) return end;
-    return const LatLng(20.5937, 78.9629);
-  }
-
   String _dateLabel() {
     final raw =
         ride?['created_at']?.toString() ??
@@ -1501,12 +1493,19 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
   Widget _lobbyMapPreview() {
     final start = _parseLatLng(_startLocationLabel());
     final end = _parseLatLng(_destinationLabel());
-    final center = start ?? end ?? _lobbyMapCenter();
+    final center = start ?? end;
+
+    if (center == null) {
+      return const ColoredBox(
+        color: AppColors.surfaceAlt,
+        child: Center(child: Text('Route coordinates are not available yet.')),
+      );
+    }
 
     return FlutterMap(
       options: MapOptions(
         initialCenter: center,
-        initialZoom: (start != null || end != null) ? 12.5 : 5,
+        initialZoom: 12.5,
         minZoom: 3,
         maxZoom: 18,
       ),

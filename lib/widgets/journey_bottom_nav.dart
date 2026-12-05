@@ -164,10 +164,22 @@ class _CreateRideButtonState extends State<_CreateRideButton> {
             border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
             boxShadow: AppShadows.primary,
           ),
-          child: const Icon(
-            Icons.near_me_rounded,
-            color: Colors.white,
-            size: 30,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.fiber_manual_record_rounded,
+                color: AppColors.textOnDark,
+                size: 24,
+              ),
+              Text(
+                'Record',
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textOnDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ),

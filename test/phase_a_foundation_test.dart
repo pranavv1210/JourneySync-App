@@ -12,10 +12,13 @@ import 'package:journeysync/widgets/journey_screen.dart';
 
 void main() {
   group('Phase A design foundation', () {
-    test('uses Gilroy only for branded display and telemetry styles', () {
-      expect(AppTypography.displayLarge.fontFamily, AppTypography.fontFamily);
-      expect(AppTypography.numeric.fontFamily, AppTypography.fontFamily);
-      expect(AppTypography.bodyMedium.fontFamily, isNull);
+    test('uses the supplied families for display, body, and telemetry', () {
+      expect(
+        AppTypography.displayLarge.fontFamily,
+        AppTypography.displayFontFamily,
+      );
+      expect(AppTypography.numeric.fontFamily, AppTypography.monoFontFamily);
+      expect(AppTypography.bodyMedium.fontFamily, AppTypography.bodyFontFamily);
       expect(AppTypography.bodyMedium.fontWeight, FontWeight.w400);
       expect(AppTypography.titleMedium.fontWeight, FontWeight.w600);
     });

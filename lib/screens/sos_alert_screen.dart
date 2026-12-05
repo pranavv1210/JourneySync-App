@@ -543,9 +543,16 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
     final current = _currentPosition;
     final center =
         target ??
-        (current != null
-            ? LatLng(current.latitude, current.longitude)
-            : const LatLng(12.9716, 77.5946));
+        (current != null ? LatLng(current.latitude, current.longitude) : null);
+
+    if (center == null) {
+      return const ColoredBox(
+        color: AppColors.surfaceAlt,
+        child: Center(
+          child: Text('Location unavailable. No fallback position is shown.'),
+        ),
+      );
+    }
 
     return FlutterMap(
       mapController: _mapController,

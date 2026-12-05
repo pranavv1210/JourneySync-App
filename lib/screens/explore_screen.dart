@@ -1,485 +1,119 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../services/app_navigation.dart';
-import '../services/weather_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_bottom_sheet.dart';
 import '../widgets/app_main_bottom_nav.dart';
 import '../widgets/journey_screen.dart';
-import '../widgets/premium/glass_card.dart';
-import '../widgets/weather_loading_tile.dart';
-import 'create_ride_screen.dart';
+import 'activity_feed_screen.dart';
+import 'map_screen.dart';
 import 'nearby_essentials_screen.dart';
+import 'nearby_rides_screen.dart';
 
-class ExploreScreen extends StatefulWidget {
+class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
-}
-
-class _ExploreScreenState extends State<ExploreScreen> {
-  final WeatherService _weatherService = WeatherService();
-  WeatherSnapshot? _weather;
-  bool _loadingWeather = true;
-
-  static const List<_Destination> _destinations = [
-    _Destination(
-      name: 'Nandi Hills',
-      subtitle: 'Sunrise bends and breakfast runs',
-      distance: '61 km',
-      image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Sunrise_at_Nandi_Hills.jpg/960px-Sunrise_at_Nandi_Hills.jpg',
-      description:
-          'A classic early-morning ride with flowing roads, hill views, and fast breakfast stops near the top.',
-      mapQuery: 'Nandi Hills Karnataka',
-    ),
-    _Destination(
-      name: 'Mysore',
-      subtitle: 'Fast highway touring',
-      distance: '145 km',
-      image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mysore_Palace_Morning.jpg/960px-Mysore_Palace_Morning.jpg',
-      description:
-          'A smooth day ride with wide highways, food stops, and a relaxed city finish.',
-      mapQuery: 'Mysore Karnataka',
-    ),
-    _Destination(
-      name: 'Skandagiri',
-      subtitle: 'Compact hill escape',
-      distance: '62 km',
-      image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Skandagiri.jpg/960px-Skandagiri.jpg',
-      description:
-          'Short, scenic, and best for early starts when the weather is clear.',
-      mapQuery: 'Skandagiri Karnataka',
-    ),
-    _Destination(
-      name: 'Chikkamagaluru',
-      subtitle: 'Coffee estate touring',
-      distance: '243 km',
-      image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Chikmagalur%2C_India._%287793316622%29.jpg/960px-Chikmagalur%2C_India._%287793316622%29.jpg',
-      description:
-          'A weekend-grade route with estates, mountain air, and winding sections.',
-      mapQuery: 'Chikkamagaluru Karnataka',
-    ),
-    _Destination(
-      name: 'Ooty',
-      subtitle: 'Hairpins and cold air',
-      distance: '270 km',
-      image:
-          'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Ooty_lake.jpg/960px-Ooty_lake.jpg',
-      description:
-          'A longer hill ride with cool weather, elevation changes, and technical climbs.',
-      mapQuery: 'Ooty Tamil Nadu',
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadWeather();
-  }
-
-  Future<void> _loadWeather() async {
-    final weather = await _weatherService.fetchCurrentWeather();
-    if (!mounted) return;
-    setState(() {
-      _weather = weather;
-      _loadingWeather = false;
-    });
-  }
-
-  String get _recommendation {
-    final weather = _weather;
-    if (weather == null) return 'Checking ride conditions';
-    if (weather.rainChance >= 60) return 'Rain expected. Keep rides short.';
-    if (weather.windSpeed > 30) return 'Windy conditions. Ride steady.';
-    if (weather.temperature > 33) return 'Hot day. Hydrate often.';
-    if (weather.alerts.isNotEmpty) return weather.alerts.first;
-    return 'Conditions appear suitable. Check the road before leaving.';
-  }
-
-  Future<void> _openMaps(String query) async {
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}',
-    );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  void _showWeatherDetails() {
-    final weather = _weather;
-    showAppBottomSheet<void>(
-      context,
-      builder: (context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Ride Conditions',
-              style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 14),
-            _detailRow('Weather', weather?.displayText ?? 'Unavailable'),
-            _detailRow('Rain', '${weather?.rainChance ?? 0}%'),
-            _detailRow('Wind', '${weather?.windSpeed.round() ?? 0} km/h'),
-            _detailRow('Visibility', '${weather?.visibility.round() ?? 0} km'),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _detailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
+  Widget build(BuildContext context) {
+    return JourneyScreen(
+      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.maps),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
+          const JourneyHeader(
+            title: 'Maps',
+            subtitle: 'Live roads, nearby rides, and rider essentials',
           ),
-          const Spacer(),
-          Text(
-            value,
-            style: AppTypography.titleSmall.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
+          const SizedBox(height: 24),
+          _DestinationRow(
+            icon: Icons.map_outlined,
+            title: 'Open live map',
+            subtitle: 'Use your current position and discover active rides.',
+            onTap: () => pushAppRoute(context, const MapScreen()),
+          ),
+          _DestinationRow(
+            icon: Icons.groups_outlined,
+            title: 'Nearby group rides',
+            subtitle: 'Browse real public rides available around you.',
+            onTap: () => pushAppRoute(context, const NearbyRidesScreen()),
+          ),
+          _DestinationRow(
+            icon: Icons.local_gas_station_outlined,
+            title: 'Nearby essentials',
+            subtitle: 'Find fuel and services using your live location.',
+            onTap:
+                () => pushAppRoute(
+                  context,
+                  const NearbyEssentialsScreen(type: EssentialType.fuel),
+                ),
+          ),
+          _DestinationRow(
+            icon: Icons.dynamic_feed_outlined,
+            title: 'Activity feed',
+            subtitle: 'See completed rides riders chose to share.',
+            onTap: () => pushAppRoute(context, const ActivityFeedScreen()),
           ),
         ],
       ),
     );
   }
+}
 
-  void _showDestination(_Destination destination) {
-    showAppBottomSheet<void>(
-      context,
-      builder: (context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              child: Image.network(
-                destination.image,
-                height: 150,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    destination.name,
-                    style: AppTypography.headlineSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  destination.distance,
-                  style: AppTypography.titleMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              destination.description,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openMaps(destination.mapQuery),
-                    icon: const Icon(Icons.navigation_rounded),
-                    label: const Text('Navigate'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        buildAppRoute(
-                          CreateRideScreen(
-                            initialRideName: '${destination.name} ride',
-                            initialDestination: destination.mapQuery,
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Create Ride'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
+class _DestinationRow extends StatelessWidget {
+  const _DestinationRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            120 + MediaQuery.viewPaddingOf(context).bottom,
-          ),
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Row(
           children: [
-            const JourneyHeader(
-              surface: true,
-              leading: JourneyBackButton(),
-              title: 'Explore Rides',
-            ),
-            const SizedBox(height: 16),
-            _conditionsCard(),
-            const SizedBox(height: 20),
-            _sectionTitle('Popular Destinations'),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 164,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: _destinations.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder:
-                    (context, index) => _destinationCard(_destinations[index]),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
+              child: Icon(icon, color: AppColors.primaryLight),
             ),
-            const SizedBox(height: 20),
-            _sectionTitle('Nearby Essentials'),
-            const SizedBox(height: 12),
-            _essentialsRow(),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-      bottomNavigationBar: const AppMainBottomNav(
-        currentTab: AppMainTab.explore,
-      ),
-    );
-  }
-
-  Widget _conditionsCard() {
-    final weatherUnavailable =
-        _weather == null ||
-        _weather!.displayText.trim().isEmpty ||
-        _weather!.displayText.toLowerCase().contains('weather unavailable');
-    final showWeatherAnimation = _loadingWeather || weatherUnavailable;
-    return GlassCard(
-      onTap: _showWeatherDetails,
-      padding: const EdgeInsets.all(16),
-      elevated: true,
-      child: Row(
-        children: [
-          showWeatherAnimation
-              ? const WeatherLoadingTile()
-              : const WeatherLoadingTile(animated: false),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  showWeatherAnimation
-                      ? 'Loading conditions'
-                      : 'Current conditions',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  showWeatherAnimation
-                      ? 'Syncing live weather near you'
-                      : _weather?.displayText ?? 'Weather unavailable',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _recommendation,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.textTertiary,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionTitle(String value) {
-    return Text(
-      value,
-      style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
-    );
-  }
-
-  Widget _destinationCard(_Destination destination) {
-    return GestureDetector(
-      onTap: () => _showDestination(destination),
-      child: SizedBox(
-        width: 208,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.network(destination.image, fit: BoxFit.cover),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.08),
-                      Colors.black.withValues(alpha: 0.68),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 14,
-                right: 14,
-                bottom: 14,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      destination.name,
-                      style: AppTypography.titleLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.titleMedium.copyWith(
+                      color: AppColors.textPrimary,
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${destination.distance} - ${destination.subtitle}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.78),
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _essentialsRow() {
-    return Row(
-      children: [
-        _essentialButton(EssentialType.fuel),
-        const SizedBox(width: 12),
-        _essentialButton(EssentialType.cafes),
-        const SizedBox(width: 12),
-        _essentialButton(EssentialType.mechanics),
-      ],
-    );
-  }
-
-  Widget _essentialButton(EssentialType type) {
-    return Expanded(
-      child: GlassCard(
-        onTap:
-            () => Navigator.push(
-              context,
-              buildAppRoute(NearbyEssentialsScreen(type: type)),
-            ),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Column(
-          children: [
-            Icon(type.icon, color: AppColors.primary, size: 24),
-            const SizedBox(height: 8),
-            Text(
-              type == EssentialType.fuel
-                  ? 'Fuel'
-                  : type == EssentialType.cafes
-                  ? 'Cafes'
-                  : 'Mechanics',
-              style: AppTypography.labelMedium.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+                  ),
+                ],
               ),
             ),
+            const Icon(Icons.chevron_right_rounded),
           ],
         ),
       ),
     );
   }
-}
-
-class _Destination {
-  const _Destination({
-    required this.name,
-    required this.subtitle,
-    required this.distance,
-    required this.image,
-    required this.description,
-    required this.mapQuery,
-  });
-
-  final String name;
-  final String subtitle;
-  final String distance;
-  final String image;
-  final String description;
-  final String mapQuery;
 }

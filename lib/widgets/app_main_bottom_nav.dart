@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-import '../screens/explore_screen.dart';
 import '../screens/explore_solo_screen.dart';
+import '../screens/explore_screen.dart';
 import '../screens/my_rides_screen.dart';
 import '../screens/plan_together_screen.dart';
 import '../screens/profile_screen.dart';
@@ -12,7 +12,7 @@ import '../theme/app_theme.dart';
 import 'app_bottom_sheet.dart';
 import 'journey_bottom_nav.dart';
 
-enum AppMainTab { home, explore, rides }
+enum AppMainTab { home, maps, groups, you }
 
 class AppMainBottomNav extends StatelessWidget {
   const AppMainBottomNav({super.key, required this.currentTab});
@@ -28,26 +28,31 @@ class AppMainBottomNav extends StatelessWidget {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
-  void _goExplore(BuildContext context) {
-    if (currentTab == AppMainTab.explore) return;
-    _record('explore');
+  void _goMaps(BuildContext context) {
+    if (currentTab == AppMainTab.maps) return;
+    _record('maps');
     Navigator.of(context).push(
       buildHorizontalAppRoute(
         const ExploreScreen(),
-        forward: currentTab.index < AppMainTab.explore.index,
+        forward: currentTab.index < AppMainTab.maps.index,
       ),
     );
   }
 
-  void _goRides(BuildContext context) {
-    if (currentTab == AppMainTab.rides) return;
-    _record('my_rides');
+  void _goGroups(BuildContext context) {
+    if (currentTab == AppMainTab.groups) return;
+    _record('groups');
     Navigator.of(context).push(
       buildHorizontalAppRoute(
         const MyRidesScreen(),
-        forward: currentTab.index < AppMainTab.rides.index,
+        forward: currentTab.index < AppMainTab.groups.index,
       ),
     );
+  }
+
+  void _goYou(BuildContext context) {
+    if (currentTab == AppMainTab.you) return;
+    Navigator.of(context).push(buildAppRoute(const ProfileScreen()));
   }
 
   Future<void> _showCreateRideSheet(BuildContext context) async {
@@ -106,23 +111,21 @@ class AppMainBottomNav extends StatelessWidget {
         ),
         JourneyBottomNavDestination(
           icon: Icons.explore_outlined,
-          label: 'Explore',
-          active: currentTab == AppMainTab.explore,
-          onTap: () => _goExplore(context),
+          label: 'Maps',
+          active: currentTab == AppMainTab.maps,
+          onTap: () => _goMaps(context),
         ),
         JourneyBottomNavDestination(
           icon: Icons.two_wheeler_rounded,
-          label: 'Rides',
-          active: currentTab == AppMainTab.rides,
-          onTap: () => _goRides(context),
+          label: 'Groups',
+          active: currentTab == AppMainTab.groups,
+          onTap: () => _goGroups(context),
         ),
         JourneyBottomNavDestination(
           icon: Icons.person_outline_rounded,
-          label: 'Profile',
-          onTap:
-              () => Navigator.of(
-                context,
-              ).push(buildAppRoute(const ProfileScreen())),
+          label: 'You',
+          active: currentTab == AppMainTab.you,
+          onTap: () => _goYou(context),
         ),
       ],
     );

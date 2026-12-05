@@ -23,6 +23,7 @@ import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'ride_mode_settings_screen.dart';
 import 'notification_center_screen.dart';
+import 'privacy_activity_visibility_screen.dart';
 import 'subscription_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -216,7 +217,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         icon: Icons.shield_outlined,
                         title: 'Privacy',
                         subtitle: 'Control your data and visibility',
-                        onTap: _showPrivacySheet,
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              buildAppRoute(
+                                const PrivacyActivityVisibilityScreen(),
+                              ),
+                            ),
                       ),
                     ]),
 
@@ -1377,112 +1384,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     controller.dispose();
     return result;
-  }
-
-  void _showPrivacySheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.58,
-          minChildSize: 0.42,
-          maxChildSize: 0.86,
-          builder: (context, controller) {
-            return Material(
-              color: AppColors.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(30),
-              ),
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
-                children: [
-                  Text(
-                    'Privacy Settings',
-                    style: AppTypography.headlineSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'JourneySync keeps ride safety data intentional and visible.',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _privacyPoint(
-                    Icons.location_on_outlined,
-                    'Live location',
-                    'Shared during live ride features. Ride Mode uses local location checks for your stopped reminder or automatic shutoff setting.',
-                  ),
-                  _privacyPoint(
-                    Icons.phone_locked_outlined,
-                    'Ride Mode calls and SMS',
-                    'On supported Android phones, call screening can decline incoming calls. Automatic SMS is enabled only in a Play-reviewed release with explicit SMS approval. Caller numbers are not uploaded.',
-                  ),
-                  _privacyPoint(
-                    Icons.account_circle_outlined,
-                    'Profile photos',
-                    'Stored locally on this phone and not uploaded.',
-                  ),
-                  _privacyPoint(
-                    Icons.security_rounded,
-                    'Sensitive areas',
-                    'Authentication, sessions, Supabase RLS, GPS, Get Help, and media access are treated as security-sensitive surfaces.',
-                  ),
-                  _privacyPoint(
-                    Icons.report_gmailerrorred_rounded,
-                    'Report issues',
-                    'Send private security reports to journeysync.app@gmail.com with reproduction steps and impact.',
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _privacyPoint(IconData icon, String title, String body) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GlassCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: AppColors.primary, size: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    body,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _showInfoDialog(String title, String message) {

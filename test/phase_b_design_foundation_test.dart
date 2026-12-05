@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/theme/app_theme.dart';
 import 'package:journeysync/widgets/app_section_header.dart';
+import 'package:journeysync/widgets/app_main_bottom_nav.dart';
 import 'package:journeysync/widgets/journey_screen.dart';
 import 'package:journeysync/widgets/premium/glass_card.dart';
 
@@ -15,6 +16,36 @@ void main() {
       expect(theme.scaffoldBackgroundColor, AppColors.background);
       expect(AppColors.background.computeLuminance(), lessThan(0.02));
       expect(AppColors.surface.computeLuminance(), lessThan(0.03));
+    });
+
+    test('Stitch color and typography tokens are exact', () {
+      expect(AppColors.primary, const Color(0xFFD97706));
+      expect(AppColors.primaryLight, const Color(0xFFFA9129));
+      expect(AppColors.background, const Color(0xFF10110F));
+      expect(AppColors.surface, const Color(0xFF191B18));
+      expect(AppColors.surfaceAlt, const Color(0xFF222521));
+      expect(AppTypography.displayFontFamily, 'Archivo');
+      expect(AppTypography.bodyFontFamily, 'Commissioner');
+      expect(AppTypography.monoFontFamily, 'Spline Sans Mono');
+    });
+
+    testWidgets('authenticated shell exposes the canonical five destinations', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: const Scaffold(
+            bottomNavigationBar: AppMainBottomNav(currentTab: AppMainTab.home),
+          ),
+        ),
+      );
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Maps'), findsOneWidget);
+      expect(find.text('Record'), findsOneWidget);
+      expect(find.text('Groups'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
     });
 
     testWidgets('standard content surfaces are opaque and do not blur', (

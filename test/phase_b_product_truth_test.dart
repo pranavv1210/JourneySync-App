@@ -18,6 +18,28 @@ void main() {
       expect(essentials, contains('Location is required'));
     });
 
+    test('production map surfaces do not substitute Bengaluru or India', () {
+      for (final path in [
+        'lib/screens/map_screen.dart',
+        'lib/screens/create_ride_screen.dart',
+        'lib/screens/ride_lobby_screen.dart',
+        'lib/screens/sos_alert_screen.dart',
+        'lib/widgets/ride_flow_map_preview.dart',
+      ]) {
+        final contents = source(path);
+        expect(contents, isNot(contains('20.5937')), reason: path);
+        expect(contents, isNot(contains('12.9716')), reason: path);
+        expect(contents, isNot(contains('77.5946')), reason: path);
+      }
+    });
+
+    test('Explore contains no fictional destination catalog', () {
+      final explore = source('lib/screens/explore_screen.dart');
+      expect(explore, isNot(contains('Nandi Hills')));
+      expect(explore, isNot(contains('Mysore')));
+      expect(explore, contains('Activity feed'));
+    });
+
     test('group gap guidance never instructs a rider to speed up', () {
       final rideMode = source('lib/screens/ride_mode_screen.dart');
       expect(rideMode, isNot(contains('Increase speed')));

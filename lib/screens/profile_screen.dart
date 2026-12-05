@@ -15,6 +15,7 @@ import '../widgets/premium/premium_toast.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/app_main_bottom_nav.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -1057,6 +1058,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ],
         ),
       ),
+      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
     );
   }
 

@@ -65,7 +65,6 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
   bool _suppressSearchOnTextChange = false;
   Timer? _searchDebounce;
   int _searchRequestId = 0;
-  static const LatLng _indiaFallback = LatLng(20.5937, 78.9629);
   double maxRiders = 15;
 
   @override
@@ -689,85 +688,100 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                     child: SizedBox(
                       height: 220,
                       width: double.infinity,
-                      child: FlutterMap(
-                        mapController: _mapController,
-                        options: MapOptions(
-                          initialCenter: currentLatLng ?? _indiaFallback,
-                          initialZoom: currentLatLng != null ? 13 : 5,
-                          minZoom: 3,
-                          maxZoom: 18,
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.journeysync.app',
-                          ),
-                          if (currentLatLng != null)
-                            MarkerLayer(
-                              markers: [
-                                Marker(
-                                  point: currentLatLng!,
-                                  width: 44,
-                                  height: 44,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColors.forest,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.person_pin_circle,
-                                      color: Colors.white,
-                                      size: 24,
-                                    ),
+                      child:
+                          currentLatLng == null && destinationLatLng == null
+                              ? const ColoredBox(
+                                color: AppColors.surfaceAlt,
+                                child: Center(
+                                  child: Text(
+                                    'Enable location or select a destination to preview the map.',
+                                    textAlign: TextAlign.center,
                                   ),
                                 ),
-                              ],
-                            ),
-                          if (destinationLatLng != null)
-                            MarkerLayer(
-                              markers: [
-                                Marker(
-                                  point: destinationLatLng!,
-                                  width: 44,
-                                  height: 44,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColors.primary,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.location_on,
-                                      color: Colors.white,
-                                      size: 24,
-                                    ),
-                                  ),
+                              )
+                              : FlutterMap(
+                                mapController: _mapController,
+                                options: MapOptions(
+                                  initialCenter:
+                                      currentLatLng ?? destinationLatLng!,
+                                  initialZoom: 13,
+                                  minZoom: 3,
+                                  maxZoom: 18,
                                 ),
-                              ],
-                            ),
-                          if (currentLatLng != null &&
-                              destinationLatLng != null)
-                            PolylineLayer(
-                              polylines: [
-                                Polyline(
-                                  points: [currentLatLng!, destinationLatLng!],
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.7,
+                                children: [
+                                  TileLayer(
+                                    urlTemplate:
+                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    userAgentPackageName: 'com.journeysync.app',
                                   ),
-                                  strokeWidth: 4,
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
+                                  if (currentLatLng != null)
+                                    MarkerLayer(
+                                      markers: [
+                                        Marker(
+                                          point: currentLatLng!,
+                                          width: 44,
+                                          height: 44,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: AppColors.forest,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 2,
+                                              ),
+                                            ),
+                                            child: const Icon(
+                                              Icons.person_pin_circle,
+                                              color: Colors.white,
+                                              size: 24,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  if (destinationLatLng != null)
+                                    MarkerLayer(
+                                      markers: [
+                                        Marker(
+                                          point: destinationLatLng!,
+                                          width: 44,
+                                          height: 44,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: AppColors.primary,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 2,
+                                              ),
+                                            ),
+                                            child: const Icon(
+                                              Icons.location_on,
+                                              color: Colors.white,
+                                              size: 24,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  if (currentLatLng != null &&
+                                      destinationLatLng != null)
+                                    PolylineLayer(
+                                      polylines: [
+                                        Polyline(
+                                          points: [
+                                            currentLatLng!,
+                                            destinationLatLng!,
+                                          ],
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          strokeWidth: 4,
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
                     ),
                   ),
                   Positioned(

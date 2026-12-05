@@ -3,33 +3,37 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFFD46211);
-  static const Color primaryLight = Color(0xFFE87A2A);
-  static const Color primaryDark = Color(0xFFB04E0A);
+  static const Color primary = Color(0xFFD97706);
+  static const Color primaryLight = Color(0xFFFA9129);
+  static const Color primaryDark = Color(0xFF4D2600);
+  static const Color onPrimaryContainer = Color(0xFFFFDCC3);
 
-  static const Color forest = Color(0xFF6FA88B);
-  static const Color forestLight = Color(0xFF8AC2A5);
-  static const Color forestDark = Color(0xFF0F1F19);
+  static const Color forest = Color(0xFF1B5E20);
+  static const Color forestLight = Color(0xFFC8FFBF);
+  static const Color forestDark = Color(0xFF0C5216);
 
-  static const Color background = Color(0xFF0B0D0C);
-  static const Color surface = Color(0xFF171A18);
-  static const Color surfaceAlt = Color(0xFF222623);
+  static const Color background = Color(0xFF10110F);
+  static const Color surfaceLow = Color(0xFF141613);
+  static const Color surface = Color(0xFF191B18);
+  static const Color surfaceAlt = Color(0xFF222521);
+  static const Color surfaceHighest = Color(0xFF2C302B);
 
   static const Color textPrimary = Color(0xFFF4EFEA);
-  static const Color textSecondary = Color(0xFFB7BBB7);
-  static const Color textTertiary = Color(0xFF7D837E);
-  static const Color textOnDark = Color(0xFFF9F7F3);
+  static const Color textSecondary = Color(0xFFACABA8);
+  static const Color textTertiary = Color(0xFF7B7C78);
+  static const Color textOnDark = Color(0xFF10110F);
 
   static const Color glassBg = Color(0xE6171A18);
   static const Color glassBorder = Color(0x332E3731);
   static const Color glassShadow = Color(0x66000000);
 
-  static const Color success = Color(0xFF2FA865);
-  static const Color warning = Color(0xFFF5A524);
-  static const Color error = Color(0xFFDC2626);
+  static const Color success = Color(0xFF5DA059);
+  static const Color warning = Color(0xFFFA9129);
+  static const Color error = Color(0xFFDE3730);
   static const Color info = Color(0xFF2563EB);
 
-  static const Color divider = Color(0xFF303531);
+  static const Color divider = Color(0xFF30312E);
+  static const Color outline = Color(0xFF5E5E5C);
   static const Color shimmer = Color(0xFF2A2F2B);
   static const Color scrim = Color(0x8A0F1F19);
   static const Color emergency = Color(0xFFB91C1C);
@@ -41,11 +45,10 @@ class AppColors {
 class AppTypography {
   AppTypography._();
 
-  // Gilroy ExtraBold is a brand display face, not a complete text family. Keep
-  // it for the high-impact moments that identify JourneySync and let the
-  // platform sans-serif render body and control text with real weights. This
-  // avoids synthesising every requested weight from the single bundled face.
-  static const String fontFamily = 'Gilroy';
+  static const String displayFontFamily = 'Archivo';
+  static const String bodyFontFamily = 'Commissioner';
+  static const String monoFontFamily = 'Spline Sans Mono';
+  static const String fontFamily = displayFontFamily;
 
   static TextStyle style({
     required double fontSize,
@@ -53,9 +56,15 @@ class AppTypography {
     double height = 1.3,
     double letterSpacing = 0,
     bool branded = false,
+    bool mono = false,
   }) {
     return TextStyle(
-      fontFamily: branded ? fontFamily : null,
+      fontFamily:
+          mono
+              ? monoFontFamily
+              : branded
+              ? displayFontFamily
+              : bodyFontFamily,
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
@@ -90,20 +99,44 @@ class AppTypography {
   );
 
   // Section headings — Gilroy ExtraBold (800).
-  static TextStyle get headlineLarge =>
-      style(fontSize: 23, fontWeight: FontWeight.w700, height: 1.16);
-  static TextStyle get headlineMedium =>
-      style(fontSize: 20, fontWeight: FontWeight.w700, height: 1.22);
-  static TextStyle get headlineSmall =>
-      style(fontSize: 18, fontWeight: FontWeight.w700, height: 1.26);
+  static TextStyle get headlineLarge => style(
+    fontSize: 23,
+    fontWeight: FontWeight.w700,
+    height: 1.16,
+    branded: true,
+  );
+  static TextStyle get headlineMedium => style(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.22,
+    branded: true,
+  );
+  static TextStyle get headlineSmall => style(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 1.26,
+    branded: true,
+  );
 
   // Titles / key destination titles — Gilroy ExtraBold (800).
-  static TextStyle get titleLarge =>
-      style(fontSize: 17, fontWeight: FontWeight.w600, height: 1.35);
-  static TextStyle get titleMedium =>
-      style(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4);
-  static TextStyle get titleSmall =>
-      style(fontSize: 13, fontWeight: FontWeight.w600, height: 1.4);
+  static TextStyle get titleLarge => style(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+    branded: true,
+  );
+  static TextStyle get titleMedium => style(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    branded: true,
+  );
+  static TextStyle get titleSmall => style(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    branded: true,
+  );
 
   // Body copy — stronger Gilroy for consistent Android legibility.
   static TextStyle get bodyLarge =>
@@ -140,17 +173,20 @@ class AppTypography {
       style(fontSize: 20, fontWeight: FontWeight.w600, height: 1.4);
 
   // Large numerical statistics / telemetry — Gilroy ExtraBold (800).
-  static TextStyle get numeric => style(
-    fontSize: 28,
-    fontWeight: FontWeight.w800,
-    height: 1.0,
-    branded: true,
-  );
+  static TextStyle get numeric =>
+      style(fontSize: 28, fontWeight: FontWeight.w800, height: 1.0, mono: true);
   static TextStyle get telemetry => style(
     fontSize: 20,
     fontWeight: FontWeight.w800,
     height: 1.05,
-    branded: true,
+    mono: true,
+  );
+
+  static TextStyle get mono => style(
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    mono: true,
   );
 }
 
@@ -181,12 +217,12 @@ class AppSpacing {
 class AppRadius {
   AppRadius._();
 
-  static const double sm = 6;
-  static const double md = 8;
-  static const double lg = 14;
-  static const double xl = 18;
-  static const double xxl = 22;
-  static const double xxxl = 28;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 24;
+  static const double xxxl = 24;
   static const double pill = 999;
 }
 
@@ -251,10 +287,10 @@ class AppShadows {
 class AppDurations {
   AppDurations._();
 
-  static const Duration fast = Duration(milliseconds: 180);
-  static const Duration normal = Duration(milliseconds: 300);
-  static const Duration slow = Duration(milliseconds: 500);
-  static const Duration pageTransition = Duration(milliseconds: 300);
+  static const Duration fast = Duration(milliseconds: 120);
+  static const Duration normal = Duration(milliseconds: 240);
+  static const Duration slow = Duration(milliseconds: 360);
+  static const Duration pageTransition = Duration(milliseconds: 240);
 }
 
 class AppCurves {

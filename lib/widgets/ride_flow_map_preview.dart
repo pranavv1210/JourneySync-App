@@ -23,8 +23,6 @@ class RideFlowMapPreview extends StatefulWidget {
 
 class _RideFlowMapPreviewState extends State<RideFlowMapPreview> {
   final RideFlowService _rideFlowService = RideFlowService();
-  static const LatLng _fallbackCenter = LatLng(12.9716, 77.5946);
-
   RideFlowLocation? _location;
   bool _loading = true;
 
@@ -45,10 +43,10 @@ class _RideFlowMapPreviewState extends State<RideFlowMapPreview> {
 
   @override
   Widget build(BuildContext context) {
-    final point =
+    final LatLng? point =
         _location?.latitude != null && _location?.longitude != null
             ? LatLng(_location!.latitude!, _location!.longitude!)
-            : _fallbackCenter;
+            : null;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -58,47 +56,60 @@ class _RideFlowMapPreviewState extends State<RideFlowMapPreview> {
         child: Stack(
           children: [
             Positioned.fill(
-              child: FlutterMap(
-                options: MapOptions(
-                  initialCenter: point,
-                  initialZoom: _location == null ? 11 : 14,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
-                  ),
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.journeysync.app',
-                  ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: point,
-                        width: 54,
-                        height: 54,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                            boxShadow: AppShadows.primary,
-                            border: Border.all(
-                              color: AppColors.surface,
-                              width: 3,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.navigation_rounded,
-                            color: AppColors.textOnDark,
-                            size: 24,
+              child:
+                  point == null
+                      ? const ColoredBox(
+                        color: AppColors.surfaceAlt,
+                        child: Center(
+                          child: Icon(
+                            Icons.location_off_outlined,
+                            color: AppColors.textSecondary,
                           ),
                         ),
+                      )
+                      : FlutterMap(
+                        options: MapOptions(
+                          initialCenter: point,
+                          initialZoom: 14,
+                          interactionOptions: const InteractionOptions(
+                            flags:
+                                InteractiveFlag.pinchZoom |
+                                InteractiveFlag.drag,
+                          ),
+                        ),
+                        children: [
+                          TileLayer(
+                            urlTemplate:
+                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'com.journeysync.app',
+                          ),
+                          MarkerLayer(
+                            markers: [
+                              Marker(
+                                point: point,
+                                width: 54,
+                                height: 54,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                    boxShadow: AppShadows.primary,
+                                    border: Border.all(
+                                      color: AppColors.surface,
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.navigation_rounded,
+                                    color: AppColors.textOnDark,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
-              ),
             ),
             Positioned.fill(
               child: DecoratedBox(

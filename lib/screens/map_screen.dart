@@ -32,8 +32,6 @@ class _MapScreenState extends State<MapScreen> {
   List<NearbyRide> nearbyRides = <NearbyRide>[];
   NearbyRide? selectedRide;
 
-  static const LatLng fallbackCenter = LatLng(20.5937, 78.9629);
-
   @override
   void initState() {
     super.initState();
@@ -82,7 +80,7 @@ class _MapScreenState extends State<MapScreen> {
       });
 
       final center = _initialCenter;
-      _mapController.move(center, _initialZoom);
+      if (center != null) _mapController.move(center, _initialZoom);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -112,11 +110,11 @@ class _MapScreenState extends State<MapScreen> {
     return 'Could not load nearby live rides right now.';
   }
 
-  LatLng get _initialCenter {
+  LatLng? get _initialCenter {
     if (currentLocation != null) return currentLocation!;
     final first =
         nearbyRides.isNotEmpty ? _rideStartPoint(nearbyRides.first) : null;
-    return first ?? fallbackCenter;
+    return first;
   }
 
   double get _initialZoom {
@@ -192,6 +190,39 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final selected = selectedRide;
+    final initialCenter = _initialCenter;
+
+    if (!loading && initialCenter == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(title: const Text('Maps')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: EmptyStateCard(
+              icon: Icons.location_off_outlined,
+              title: 'Location unavailable',
+              message:
+                  'Location access is required for this feature. Enable location permissions to continue.',
+              foreground: AppColors.textPrimary,
+              action: TextButton(
+                onPressed: _loadRadarData,
+                child: const Text('Retry'),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (initialCenter == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: RideLoadingIndicator(label: 'Finding your location...'),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -201,7 +232,7 @@ class _MapScreenState extends State<MapScreen> {
             child: FlutterMap(
               mapController: _mapController,
               options: MapOptions(
-                initialCenter: _initialCenter,
+                initialCenter: initialCenter,
                 initialZoom: _initialZoom,
                 minZoom: 3,
                 maxZoom: 18,
