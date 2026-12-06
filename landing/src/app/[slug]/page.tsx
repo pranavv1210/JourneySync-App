@@ -15,7 +15,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = `/${(await params).slug}`;
   const details = metadataForRoute(route);
   if (!details) return {};
-  return { ...details, alternates: { canonical: route } };
+  const duplicateMarketingRoutes = new Set(['/about', '/contact', '/download', '/faq', '/features', '/how-it-works', '/safety']);
+  return {
+    ...details,
+    alternates: { canonical: duplicateMarketingRoutes.has(route) ? '/' : route },
+    robots: duplicateMarketingRoutes.has(route) ? { index: false, follow: true } : undefined,
+  };
 }
 
 export default async function StaticStitchRoute({ params }: Props) {

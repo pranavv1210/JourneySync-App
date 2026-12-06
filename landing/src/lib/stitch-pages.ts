@@ -43,15 +43,91 @@ const exportLinks: Record<string, string> = {
   'web-account-deletion': '/account-deletion',
 };
 
+const homepageLinks: Record<string, string> = {
+  'web-home-mobile': '#home',
+  'web-home': '#home',
+  'web-features': '#features',
+  'web-how-it-works': '#how-it-works',
+  'web-safety': '#safety',
+  'web-about': '#about',
+  'web-faq': '#faq',
+  'web-contact': '#contact',
+  'web-download': '#download',
+};
+
 function referencePath(reference: string) {
   return path.join(process.cwd(), 'src', 'stitch', `${reference}.html`);
 }
 
-function correctExportLinks(html: string) {
+function correctExportLinks(html: string, homepage = false) {
   return html.replace(/href="\.\.\/([^/]+)\/[^\"]+"/gi, (match, folder: string) => {
-    const route = exportLinks[folder.toLowerCase()];
+    const key = folder.toLowerCase();
+    const route = homepage ? homepageLinks[key] ?? exportLinks[key] : exportLinks[key];
     return route ? `href="${route}"` : match;
   });
+}
+
+function mainContent(reference: string) {
+  const source = fs.readFileSync(referencePath(reference), 'utf8');
+  return (source.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '')
+    .replace(/<h1\b/gi, '<h2')
+    .replace(/<\/h1>/gi, '</h2>');
+}
+
+function commentedSection(source: string, number: number) {
+  const pattern = new RegExp(`<!--\\s*${number}\\.[^>]*-->\\s*(<section[\\s\\S]*?<\\/section>)`, 'i');
+  return source.match(pattern)?.[1] ?? '';
+}
+
+function addSectionId(html: string, text: string, id: string, mobile = false) {
+  const marker = html.indexOf(text);
+  if (marker < 0) return html;
+  const start = html.lastIndexOf('<section', marker);
+  if (start < 0) return html;
+  const elementId = mobile ? `${id}-mobile` : id;
+  return `${html.slice(0, start)}<section id="${elementId}" data-section-key="${id}" data-home-section data-reveal${html.slice(start + 8)}`;
+}
+
+function buildHomepage(html: string, reference: string) {
+  const mobile = reference === 'web_homepage_mobile';
+  let result = html
+    .replace(/<header class="/, '<header data-site-header class="js-site-header ')
+    .replace(/<main /, `<main id="${mobile ? 'home-mobile' : 'home'}" data-section-key="home" data-home-section `);
+
+  if (reference === 'web_homepage_desktop') {
+    result = addSectionId(result, 'The road is better together.', 'about');
+    result = addSectionId(result, 'Everything a ride demands', 'features');
+    result = addSectionId(result, 'Every ride deserves to be remembered.', 'solo');
+    result = addSectionId(result, 'Your crew. One journey.', 'group');
+    result = addSectionId(result, 'Look out for your crew.', 'safety');
+    result = addSectionId(result, 'From garage to summit in four steps', 'how-it-works');
+    result = addSectionId(result, 'Find your people. Find your next road.', 'community');
+    result = addSectionId(result, 'Your next journey starts here.', 'download');
+  } else {
+    result = result.replace(/<h1\b/gi, '<h2').replace(/<\/h1>/gi, '</h2>');
+    result = addSectionId(result, 'Built for solo miles and group rides', 'about', true);
+    result = result.replace(
+      'Built for solo miles and group rides',
+      '<span id="features-mobile" data-section-key="features" data-home-section class="section-anchor" aria-hidden="true"></span>Built for solo miles and group rides',
+    );
+    result = addSectionId(result, 'Your crew. One journey.', 'community', true);
+    result = addSectionId(result, 'Your next journey starts here.', 'download', true);
+
+    const desktop = fs.readFileSync(referencePath('web_homepage_desktop'), 'utf8');
+    const selected = [4, 5, 6, 7].map((number) => commentedSection(desktop, number));
+    const ids = ['solo', 'group', 'safety', 'how-it-works'];
+    const mobileDetails = selected.map((section, index) => section.replace('<section', `<section id="${ids[index]}-mobile" data-section-key="${ids[index]}" data-home-section data-reveal`)).join('');
+    result = result.replace(/(<section id="download-mobile")/, `${mobileDetails}$1`);
+  }
+
+  const suffix = mobile ? '-mobile' : '';
+  const faq = `<section id="faq${suffix}" data-section-key="faq" data-home-section data-reveal class="homepage-embedded-section"><div class="homepage-embedded-inner">${mainContent('web_faq_faq')}</div></section>`;
+  const contact = `<section id="contact${suffix}" data-section-key="contact" data-home-section data-reveal class="homepage-embedded-section"><div class="homepage-embedded-inner">${mainContent('web_contact_contact')}</div></section>`;
+  result = result.replace(new RegExp(`(<section id="download${suffix}")`), `${faq}${contact}$1`);
+  return result
+    .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
+    .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')
+    .replace(/(<main[^>]*id="home"[\s\S]*?<img )loading="lazy"/i, '$1fetchpriority="high"');
 }
 
 function removeFabricatedProductValues(html: string) {
@@ -90,10 +166,10 @@ function removeFabricatedProductValues(html: string) {
 }
 
 function insertOfficialLogo(html: string) {
-  return html.replace(
-    /<span[^>]*class="material-symbols-outlined[^>]*"[^>]*>route<\/span>/i,
-    '<img src="/logo.png" alt="JourneySync" width="32" height="32" class="w-8 h-8 rounded-full object-contain" />',
-  );
+  const logo = '<img src="/logo.png" alt="JourneySync" width="32" height="32" class="w-8 h-8 rounded-full object-contain" />';
+  return html
+    .replace(/<span[^>]*class="material-symbols-outlined[^>]*"[^>]*>route<\/span>/gi, logo)
+    .replace(/<svg[^>]*aria-label="JourneySync symbol"[^>]*>[\s\S]*?<\/svg>/gi, logo);
 }
 
 function replaceUnavailableImages(html: string) {
@@ -109,9 +185,14 @@ export function readStitchReference(reference: string) {
   let body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? '';
   body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
   body = body.replace(/\son\w+="[^"]*"/gi, '');
-  body = correctExportLinks(body);
+  const homepage = reference === 'web_homepage_desktop' || reference === 'web_homepage_mobile';
+  body = correctExportLinks(body, homepage);
   body = removeFabricatedProductValues(body);
   body = insertOfficialLogo(body);
+  if (homepage) body = buildHomepage(body, reference);
+  if (reference === 'web_loading_state') {
+    body = body.replace(/<h1\b/gi, '<div').replace(/<\/h1>/gi, '</div>');
+  }
   body = replaceUnavailableImages(body);
   body = body.replace(
     'Message recorded in preview mode. Official inquiries are handled through journeysyncrideapp.in.',

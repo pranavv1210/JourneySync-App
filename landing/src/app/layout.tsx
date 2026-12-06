@@ -6,15 +6,15 @@ import './globals.css';
 export const metadata: Metadata = {
   title: { default: 'JourneySync — Ride Beyond Routes', template: '%s | JourneySync' },
   description:
-    'A beta coordination layer for group motorcycle rides: plan routes, share rider locations with permission, handle stops and help alerts, and keep ride history.',
+    'JourneySync is an India motorcycle app for GPS ride tracking, group ride coordination, motorcycle navigation support, Ride Radar discovery, and rider safety.',
   keywords: [
-    'motorcycle',
-    'group rides',
-    'GPS',
-    'navigation',
+    'group ride app',
+    'motorcycle tracking',
+    'motorcycle navigation',
+    'motorcycle safety',
+    'Ride Radar',
     'JourneySync',
-    'ride coordination',
-    'safety',
+    'India motorcycle app',
   ],
   metadataBase: new URL('https://journeysyncrideapp.in'),
   alternates: { canonical: '/' },
@@ -44,6 +44,12 @@ export const metadata: Metadata = {
     title: 'JourneySync | Group Motorcycle Ride OS',
     description: 'Never lose your riding group again. Join the closed beta.',
     images: ['/map_bg.png'],
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 
