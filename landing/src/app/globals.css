@@ -4,6 +4,7 @@
 @font-face { font-family: "Archivo"; src: url("/fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Commissioner"; src: url("/fonts/Commissioner-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Spline Sans Mono"; src: url("/fonts/SplineSansMono-Variable.ttf") format("truetype"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Material Symbols Outlined"; src: url("/fonts/MaterialSymbolsOutlined.ttf") format("truetype"); font-weight: 100 700; font-style: normal; font-display: block; }
 
 @theme {
   --color-primary: #D97706; --color-on-primary: #10110F; --color-primary-highlight: #FA9129;

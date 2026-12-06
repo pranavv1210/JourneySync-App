@@ -6,7 +6,7 @@ class JourneyScreen extends StatelessWidget {
   const JourneyScreen({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(20, 18, 20, 24),
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 24),
     this.safeArea = true,
     this.scrollable = true,
     this.backgroundColor = AppColors.background,
@@ -28,13 +28,12 @@ class JourneyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget content = LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < AppBreakpoints.compact;
         final resolvedPadding =
-            padding == const EdgeInsets.fromLTRB(20, 18, 20, 24)
-                ? EdgeInsets.fromLTRB(
-                  compact ? AppSpacing.lg : AppSpacing.xl,
+            padding == const EdgeInsets.fromLTRB(16, 16, 16, 24)
+                ? const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
-                  compact ? AppSpacing.lg : AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
                   AppSpacing.xxl,
                 )
                 : padding;
@@ -100,11 +99,11 @@ class JourneyHeader extends StatelessWidget {
         final titleStyle =
             compactTitle
                 ? AppTypography.headlineMedium.copyWith(
-                  color: AppColors.forest,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 )
                 : AppTypography.headlineLarge.copyWith(
-                  color: AppColors.forest,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 );
 
@@ -197,7 +196,7 @@ class JourneyBackButton extends StatelessWidget {
           child: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 20,
-            color: AppColors.forest,
+            color: AppColors.textPrimary,
           ),
         ),
       ),

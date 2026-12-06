@@ -391,7 +391,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         titleTextStyle: AppTypography.headlineSmall.copyWith(
-          color: AppColors.forest,
+          color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
         contentTextStyle: AppTypography.bodyMedium.copyWith(
@@ -467,13 +467,13 @@ class AppTheme {
             fontWeight: FontWeight.w700,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.forest,
+          foregroundColor: AppColors.textPrimary,
           minimumSize: const Size(48, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           textStyle: AppTypography.buttonMedium.copyWith(
@@ -481,7 +481,7 @@ class AppTheme {
           ),
           side: const BorderSide(color: AppColors.divider, width: 1.2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),

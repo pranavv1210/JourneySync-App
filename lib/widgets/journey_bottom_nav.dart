@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -32,41 +30,19 @@ class JourneyBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return RepaintBoundary(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(18, 0, 18, 12 + bottom),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.94),
+          border: const Border(top: BorderSide(color: AppColors.divider)),
+        ),
+        child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  height: 74,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.78),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.64),
-                    ),
-                    boxShadow: AppShadows.glass,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _NavItem(destination: destinations[0]),
-                      _NavItem(destination: destinations[1]),
-                      const SizedBox(width: 78),
-                      _NavItem(destination: destinations[2]),
-                      _NavItem(destination: destinations[3]),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(top: -24, child: _CreateRideButton(onPressed: onCreate)),
+            _NavItem(destination: destinations[0]),
+            _NavItem(destination: destinations[1]),
+            Expanded(child: _CreateRideButton(onPressed: onCreate)),
+            _NavItem(destination: destinations[2]),
+            _NavItem(destination: destinations[3]),
           ],
         ),
       ),
@@ -89,26 +65,15 @@ class _NavItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: AppDurations.fast,
           curve: AppCurves.easeOutCubic,
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-          decoration: BoxDecoration(
-            color:
-                active
-                    ? AppColors.primary.withValues(alpha: 0.12)
-                    : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedScale(
-                scale: active ? 1.08 : 1,
-                duration: AppDurations.fast,
-                child: Icon(
-                  destination.icon,
-                  size: 21,
-                  color: active ? AppColors.primary : AppColors.textTertiary,
-                ),
+              Icon(
+                destination.icon,
+                size: 22,
+                color: active ? AppColors.primary : AppColors.textSecondary,
               ),
               const SizedBox(height: 3),
               Text(
@@ -116,8 +81,8 @@ class _NavItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.labelSmall.copyWith(
-                  color: active ? AppColors.primary : AppColors.textTertiary,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w700,
+                  color: active ? AppColors.primary : AppColors.textSecondary,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],
@@ -151,32 +116,30 @@ class _CreateRideButtonState extends State<_CreateRideButton> {
         scale: _pressed ? 0.94 : 1,
         duration: AppDurations.fast,
         curve: AppCurves.easeOutCubic,
-        child: Container(
-          width: 66,
-          height: 66,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.primaryLight, AppColors.primaryDark],
-            ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
-            boxShadow: AppShadows.primary,
-          ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.fiber_manual_record_rounded,
-                color: AppColors.textOnDark,
-                size: 24,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary,
+                ),
+                child: const Icon(
+                  Icons.radio_button_checked_rounded,
+                  color: AppColors.textOnDark,
+                  size: 22,
+                ),
               ),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 'Record',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textOnDark,
-                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
