@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "journeysync-preview",
+  "account_id": "03f31240b112a5ce123c4897b143d5fd",
   "main": "./cloudflare/worker.ts",
   "compatibility_date": "2026-12-06",
   "compatibility_flags": ["nodejs_compat"],
