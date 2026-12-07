@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { appVersion } from '@/data/site-content';
+import { stitchSources } from '@/generated/stitch-pages.generated';
 
 export const stitchRoutes = {
   '/about': 'web_about_about',
@@ -55,8 +54,10 @@ const homepageLinks: Record<string, string> = {
   'web-download': '#download',
 };
 
-function referencePath(reference: string) {
-  return path.join(process.cwd(), 'src', 'stitch', `${reference}.html`);
+function sourceFor(reference: string) {
+  const source = stitchSources[reference];
+  if (!source) throw new Error(`Unknown Stitch reference: ${reference}`);
+  return source;
 }
 
 function correctExportLinks(html: string, homepage = false) {
@@ -68,7 +69,7 @@ function correctExportLinks(html: string, homepage = false) {
 }
 
 function mainContent(reference: string) {
-  const source = fs.readFileSync(referencePath(reference), 'utf8');
+  const source = sourceFor(reference);
   return (source.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '')
     .replace(/<h1\b/gi, '<h2')
     .replace(/<\/h1>/gi, '</h2>');
@@ -113,7 +114,7 @@ function buildHomepage(html: string, reference: string) {
     result = addSectionId(result, 'Your crew. One journey.', 'community', true);
     result = addSectionId(result, 'Your next journey starts here.', 'download', true);
 
-    const desktop = fs.readFileSync(referencePath('web_homepage_desktop'), 'utf8');
+    const desktop = sourceFor('web_homepage_desktop');
     const selected = [4, 5, 6, 7].map((number) => commentedSection(desktop, number));
     const ids = ['solo', 'group', 'safety', 'how-it-works'];
     const mobileDetails = selected.map((section, index) => section.replace('<section', `<section id="${ids[index]}-mobile" data-section-key="${ids[index]}" data-home-section data-reveal`)).join('');
@@ -180,7 +181,7 @@ function replaceUnavailableImages(html: string) {
 }
 
 export function readStitchReference(reference: string) {
-  const source = fs.readFileSync(referencePath(reference), 'utf8');
+  const source = sourceFor(reference);
   const bodyClass = source.match(/<body class="([^"]*)"/i)?.[1] ?? '';
   let body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? '';
   body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
@@ -204,7 +205,7 @@ export function readStitchReference(reference: string) {
 export function metadataForRoute(route: string) {
   const reference = route === '/' ? 'web_homepage_desktop' : stitchRoutes[route as StitchRoute];
   if (!reference) return null;
-  const source = fs.readFileSync(referencePath(reference), 'utf8');
+  const source = sourceFor(reference);
   const title = source.match(/<title>(.*?)<\/title>/i)?.[1].replace(/&amp;/g, '&');
   const description = source.match(/<meta name="description" content="([^"]*)"/i)?.[1];
   return {

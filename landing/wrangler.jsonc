@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "journeysync-preview",
+  "main": "./cloudflare/worker.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "JOURNEYSYNC_APKS",
+      "bucket_name": "journeysync-preview-apks"
+    }
+  ],
+  "vars": {
+    "DEPLOYMENT_ENV": "preview"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

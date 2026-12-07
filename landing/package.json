@@ -3,20 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/generate-stitch-pages.mjs && next dev",
+    "build": "node scripts/generate-stitch-pages.mjs && next build",
     "start": "next start",
     "lint": "node scripts/verify-text-encoding.mjs && eslint",
     "security:check": "node scripts/verify-security.mjs",
-    "qa:responsive": "node scripts/capture-responsive-qa.mjs"
+    "qa:responsive": "node scripts/capture-responsive-qa.mjs",
+    "stitch:generate": "node scripts/generate-stitch-pages.mjs",
+    "cf:build": "opennextjs-cloudflare build && node scripts/prepare-cloudflare-assets.mjs",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy:preview": "npm run cf:build && wrangler deploy",
+    "cf:check": "npm run cf:build && npm run cf:typecheck && wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "cf:typecheck": "tsc --project tsconfig.cloudflare.json",
+    "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "cf:seed-apk:local": "wrangler r2 object put journeysync-preview-apks/journeysync.apk --local --file public/journeysync.apk --content-type application/vnd.android.package-archive"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@supabase/supabase-js": "^2.112.3",
     "@types/canvas-confetti": "^1.9.0",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^13.1.0",
     "lucide-react": "^1.31.0",
-    "next": "16.3.1",
+    "next": "16.4.5",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -26,8 +35,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.171.0"
   }
 }

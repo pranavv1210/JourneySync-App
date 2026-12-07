@@ -69,3 +69,10 @@ keys/
 *.zip
 /brag-output-2026-09-19-072029
 
+# Cloudflare/OpenNext local and generated state
+/landing/.open-next/
+/landing/.wrangler/
+/landing/.dev.vars*
+!/landing/.dev.vars.example
+/landing/src/generated/
+

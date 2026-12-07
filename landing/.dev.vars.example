@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local Cloudflare preview only.
+# Never commit the copied file or real values.
+CONTACT_WEBHOOK_URL=https://preview-webhook.invalid/
+NEXT_PUBLIC_SUPABASE_URL=https://preview-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=preview-publishable-key
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
+NEXT_PUBLIC_BING_SITE_VERIFICATION=
