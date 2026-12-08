@@ -79,6 +79,11 @@ install on 2026-12-08:
 - Local `workerd` endpoint verification: passed for all 23 routes, contact API
   method/validation/unconfigured behavior, security headers, APK HEAD and range
   behavior, and the complete APK byte count and SHA-256 digest.
+- GitHub Actions `Cloudflare Preview Validation` run
+  `47967492245` passed on Linux for commit `eefb7f8`, including locked install,
+  lint, security verification, the normal Next.js build, and the OpenNext
+  Worker build/type-check/deployment dry-run. The deploy job was correctly
+  skipped because this was a branch push, not an approved manual deployment.
 
 OpenNext emitted its documented warning that native Windows is not its preferred
 host; the build and local workerd runtime nevertheless passed. CI or the remote
