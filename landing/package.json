@@ -9,6 +9,7 @@
     "lint": "node scripts/verify-text-encoding.mjs && eslint",
     "security:check": "node scripts/verify-security.mjs",
     "qa:responsive": "node scripts/capture-responsive-qa.mjs",
+    "qa:cloudflare": "node scripts/verify-cloudflare-preview.mjs",
     "stitch:generate": "node scripts/generate-stitch-pages.mjs",
     "cf:build": "opennextjs-cloudflare build && node scripts/prepare-cloudflare-assets.mjs",
     "cf:preview": "npm run cf:build && wrangler dev",

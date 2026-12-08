@@ -33,7 +33,8 @@ authentication or a secret manager, never pasted into chat.
 
 ## Verification evidence
 
-Local checks completed on 2026-12-07:
+Local checks completed on 2026-12-07 and repeated from a clean dependency
+install on 2026-12-08:
 
 - `npm run lint`: passed after generated OpenNext/Wrangler/Stitch output was
   excluded from lint traversal.
@@ -54,6 +55,30 @@ Local checks completed on 2026-12-07:
   206 with exactly 100 bytes; full streamed download matched the source at
   70,912,982 bytes and SHA-256
   `64D21EDD6CF253FAAAED1ECB99DCDA6FFE60B2477AB86CCACB368D7214F2EA2B`.
+- `npm run qa:cloudflare` now makes those route, API, security-header, range,
+  full-length, and SHA-256 checks repeatable against any supplied preview URL.
+- The existing responsive browser suite was run against local `workerd`: the
+  initial cold 1920 px request captured Next's loading shell before navigation
+  settled; the immediate warm rerun completed 171/171 route-width checks with
+  no overflow, broken images, link, interaction, or reduced-motion failures.
+- `npm ci`: passed; 642 packages audited. Four moderate advisories remain in
+  the OpenNext build-time minification chain. The only automated remediation
+  offered is a breaking OpenNext downgrade, so no forced dependency change was
+  made.
+- `npm run lint`: passed.
+- `npm run security:check`: passed.
+- `npm run build`: passed with Next.js 16.4.5; 25 static/SSG pages and the
+  dynamic `/api/contact` route were generated successfully.
+- `npm run cf:check`: passed with OpenNext 1.20.20 and Wrangler 4.171.0; Worker
+  type checking passed, 47 static assets were read, and the deployment dry-run
+  completed with no remote write.
+- `dart format --output=none --set-exit-if-changed lib test`: passed; 130 files
+  checked and zero changed.
+- `flutter analyze`: passed with no issues.
+- `flutter test`: passed; all 55 tests succeeded.
+- Local `workerd` endpoint verification: passed for all 23 routes, contact API
+  method/validation/unconfigured behavior, security headers, APK HEAD and range
+  behavior, and the complete APK byte count and SHA-256 digest.
 
 OpenNext emitted its documented warning that native Windows is not its preferred
 host; the build and local workerd runtime nevertheless passed. CI or the remote
@@ -70,3 +95,34 @@ preview should build on Linux before approval.
   configured Worker, R2, and standard observability.
 - Do not merge to `main`, attach production domains, change DNS, replace the
   production APK, or remove Vercel without separate explicit approval.
+
+## Preview CI and credential locations
+
+`.github/workflows/cloudflare-preview.yml` validates every push to the migration
+branch without credentials or deployment. Remote deployment is manual-only and
+requires the `deploy_preview` workflow input. APK upload is independently gated
+by `upload_preview_apk` and never runs on a branch push.
+
+Configure these in GitHub repository Settings -> Secrets and variables ->
+Actions, not in source files or chat:
+
+- Secret `CLOUDFLARE_API_TOKEN`: newly issued, least-privilege preview token.
+- Variable `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account identifier.
+- Variable `NEXT_PUBLIC_SUPABASE_URL`: existing public Supabase project URL.
+- Secret `NEXT_PUBLIC_SUPABASE_ANON_KEY`: existing public anon/publishable key;
+  never use a service-role key.
+- Optional variables `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` and
+  `NEXT_PUBLIC_BING_SITE_VERIFICATION`.
+- Worker secret `CONTACT_WEBHOOK_URL`: configure through Cloudflare/Wrangler
+  after the preview Worker exists; use a dedicated preview destination.
+
+The R2 bucket `journeysync-preview-apks` must be created in the approved
+Cloudflare account before the manual deploy job is used. This machine is not
+authenticated to Cloudflare, so no remote bucket, object, or Worker was created.
+
+## DNSSEC status
+
+The owner reports that GoDaddy now has a DS record with key tag `2371`,
+algorithm `13`, and digest type `2`, while Cloudflare reports pending. No DNS or
+DNSSEC action was performed. Treat validation as pending until Cloudflare shows
+Active and independent DS/DNSKEY validation succeeds.

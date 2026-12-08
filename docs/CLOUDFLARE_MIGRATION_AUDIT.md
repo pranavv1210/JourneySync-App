@@ -5,6 +5,12 @@ Audit date: 2026-12-06 (Asia/Calcutta)
 Production changes made: none
 Cloudflare/Vercel/Supabase changes made: none
 
+DNSSEC update received 2026-12-07: a DS record was added at GoDaddy with key
+tag `2371`, algorithm `13`, and digest type `2`. Cloudflare subsequently showed
+DNSSEC as pending. The digest value was not supplied or recorded here. DNSSEC
+must continue to be treated as pending; this migration phase does not authorize
+changes to the DS record, nameservers, or Cloudflare DNSSEC configuration.
+
 ## Executive recommendation
 
 Prepare an independent **Cloudflare Workers** preview using the
