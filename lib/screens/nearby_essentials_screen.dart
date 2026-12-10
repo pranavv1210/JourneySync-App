@@ -212,7 +212,7 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                     20,
                     24 + MediaQuery.viewPaddingOf(context).bottom,
                   ),
-                  itemCount: _places.length + 1,
+                  itemCount: _places.length + 2,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -222,7 +222,47 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                         title: widget.type.title,
                       );
                     }
-                    final place = _places[index - 1];
+                    if (index == 1) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: EssentialType.values.map((type) {
+                            final selected = type == widget.type;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                avatar: Icon(type.icon, size: 16),
+                                label: Text(type.title),
+                                selected: selected,
+                                showCheckmark: false,
+                                onSelected: (_) {
+                                  if (selected) return;
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          NearbyEssentialsScreen(type: type),
+                                    ),
+                                  );
+                                },
+                                selectedColor: AppColors.primary,
+                                backgroundColor: AppColors.surface,
+                                side: BorderSide(
+                                  color: selected
+                                      ? AppColors.primary
+                                      : AppColors.divider,
+                                ),
+                                labelStyle: AppTypography.labelMedium.copyWith(
+                                  color: selected
+                                      ? AppColors.textOnDark
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            );
+                          }).toList(growable: false),
+                        ),
+                      );
+                    }
+                    final place = _places[index - 2];
                     return GlassCard(
                       padding: const EdgeInsets.all(16),
                       child: Row(
