@@ -226,39 +226,46 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                       return SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
-                          children: EssentialType.values.map((type) {
-                            final selected = type == widget.type;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                avatar: Icon(type.icon, size: 16),
-                                label: Text(type.title),
-                                selected: selected,
-                                showCheckmark: false,
-                                onSelected: (_) {
-                                  if (selected) return;
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          NearbyEssentialsScreen(type: type),
+                          children: EssentialType.values
+                              .map((type) {
+                                final selected = type == widget.type;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    avatar: Icon(type.icon, size: 16),
+                                    label: Text(type.title),
+                                    selected: selected,
+                                    showCheckmark: false,
+                                    onSelected: (_) {
+                                      if (selected) return;
+                                      Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute<void>(
+                                          builder:
+                                              (_) => NearbyEssentialsScreen(
+                                                type: type,
+                                              ),
+                                        ),
+                                      );
+                                    },
+                                    selectedColor: AppColors.primary,
+                                    backgroundColor: AppColors.surface,
+                                    side: BorderSide(
+                                      color:
+                                          selected
+                                              ? AppColors.primary
+                                              : AppColors.divider,
                                     ),
-                                  );
-                                },
-                                selectedColor: AppColors.primary,
-                                backgroundColor: AppColors.surface,
-                                side: BorderSide(
-                                  color: selected
-                                      ? AppColors.primary
-                                      : AppColors.divider,
-                                ),
-                                labelStyle: AppTypography.labelMedium.copyWith(
-                                  color: selected
-                                      ? AppColors.textOnDark
-                                      : AppColors.textSecondary,
-                                ),
-                              ),
-                            );
-                          }).toList(growable: false),
+                                    labelStyle: AppTypography.labelMedium
+                                        .copyWith(
+                                          color:
+                                              selected
+                                                  ? AppColors.textOnDark
+                                                  : AppColors.textSecondary,
+                                        ),
+                                  ),
+                                );
+                              })
+                              .toList(growable: false),
                         ),
                       );
                     }

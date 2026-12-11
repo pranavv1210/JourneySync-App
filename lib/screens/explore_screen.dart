@@ -52,22 +52,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
         icon: Icons.local_gas_station_outlined,
         title: 'Nearby essentials',
         subtitle: 'Find fuel and useful stops near your location.',
-        onTap: () => pushAppRoute(
-          context,
-          const NearbyEssentialsScreen(type: EssentialType.fuel),
-        ),
+        onTap:
+            () => pushAppRoute(
+              context,
+              const NearbyEssentialsScreen(type: EssentialType.fuel),
+            ),
       ),
       _ExploreDestination(
         icon: Icons.dynamic_feed_outlined,
-        title: 'Rider activity',
+        title: 'Activity feed',
         subtitle: 'Browse rides riders have chosen to share.',
         onTap: () => pushAppRoute(context, const ActivityFeedScreen()),
       ),
     ];
     final filtered = destinations
-        .where((item) =>
-            item.title.toLowerCase().contains(_query) ||
-            item.subtitle.toLowerCase().contains(_query))
+        .where(
+          (item) =>
+              item.title.toLowerCase().contains(_query) ||
+              item.subtitle.toLowerCase().contains(_query),
+        )
         .toList(growable: false);
 
     return JourneyScreen(
@@ -102,23 +105,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
           const SizedBox(height: 20),
           TextField(
             controller: _searchController,
-            onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+            onChanged:
+                (value) => setState(() => _query = value.trim().toLowerCase()),
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textPrimary,
             ),
             decoration: InputDecoration(
               hintText: 'Search rides, routes, or essentials',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                      icon: const Icon(Icons.close),
-                    ),
+              suffixIcon:
+                  _query.isEmpty
+                      ? null
+                      : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
               filled: true,
               fillColor: AppColors.surfaceAlt,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -153,10 +158,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   icon: Icons.local_gas_station_outlined,
                   label: 'Essentials',
                   color: AppColors.success,
-                  onTap: () => pushAppRoute(
-                    context,
-                    const NearbyEssentialsScreen(type: EssentialType.fuel),
-                  ),
+                  onTap:
+                      () => pushAppRoute(
+                        context,
+                        const NearbyEssentialsScreen(type: EssentialType.fuel),
+                      ),
                 ),
               ),
             ],
