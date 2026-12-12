@@ -38,10 +38,10 @@ function buildEmailHtml(
   const ctaUrl = isIos ? iosBetaUrl : downloadPageUrl;
   const ctaLabel = isIos ? 'Open iOS Beta Status' : 'Open Beta Download Page';
   const platformCopy = isIos
-    ? 'You selected iOS. JourneySync iOS testing will be distributed through TestFlight once the Apple build is ready. We saved your iOS interest and will send TestFlight access when it opens.'
+    ? 'You selected iOS. JourneySync for iOS is still in development. We saved your interest and will send TestFlight access when it is ready. In the meantime, you can try the Android beta from the download page below.'
     : 'You selected Android. Open the beta download page below, then tap Download APK. This keeps the app download on JourneySync\'s own domain instead of an email tracking redirect.';
   const fallbackCopy = isIos
-    ? 'You can also check the JourneySync landing page for the latest Android download and iOS TestFlight status.'
+    ? 'The download page has the latest signed Android beta and will also show the current iOS TestFlight status.'
     : 'If the APK download or installation gets stuck in Gmail, open the JourneySync landing page in Chrome and use the Download Android Beta button near the bottom of the page.';
 
   return `<!doctype html>
@@ -98,7 +98,7 @@ function buildEmailText(
     "Thanks for joining the JourneySync beta. You're helping shape a group riding app built around live coordination, Ride Radar, shared ride context, and safety-first workflows.",
     '',
     isIos
-      ? 'You selected iOS. TestFlight access will be sent when the iOS beta opens:'
+      ? 'You selected iOS. JourneySync for iOS is still in development. TestFlight access will be sent when the iOS beta opens. In the meantime, you can try the Android beta here:'
       : 'You selected Android. Open the beta download page, then tap Download APK:',
     isIos ? iosBetaUrl : downloadPageUrl,
     '',

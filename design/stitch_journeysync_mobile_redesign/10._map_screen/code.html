@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JourneySync — Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Genuine Dark Geographical Road Map -->
+    <div class="absolute inset-0 bg-surface" aria-label="Interactive JourneySync road map">
+      <svg viewBox="0 0 390 884" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Elevation & Terrain Zones -->
+        <path d="M-20 -10H410V360C320 330 240 410 140 370C60 338 10 380 -20 365V-10Z" fill="#141613"></path>
+        <path d="M-20 120C70 95 150 155 245 125C320 100 365 135 410 115" stroke="#1E211D" stroke-width="1"></path>
+        <path d="M-20 220C80 190 175 260 270 225C340 200 375 230 410 215" stroke="#1E211D" stroke-width="1"></path>
+        <path d="M-20 320C95 290 190 355 295 315C350 295 385 320 410 310" stroke="#1E211D" stroke-width="1"></path>
+        <!-- Water / Creek Feature -->
+        <path d="M-20 435C55 415 110 465 185 450C260 435 325 480 410 460" stroke="#162229" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M-20 755C70 735 130 780 215 765C295 750 345 785 410 770V894H-20V755Z" fill="#131B20"></path>
+
+        <!-- Local Street Grid -->
+        <path d="M0 540H390M0 610H390M0 680H390M75 490V750M135 490V750M255 490V750M320 490V750" stroke="#191B18" stroke-width="1.5"></path>
+
+        <!-- Secondary Arterials (Casing + Fill) -->
+        <path d="M-10 495L160 515L395 470" stroke="#10110F" stroke-width="8"></path>
+        <path d="M-10 495L160 515L395 470" stroke="#222521" stroke-width="5"></path>
+        <path d="M90 0L125 360L160 515L140 884" stroke="#10110F" stroke-width="8"></path>
+        <path d="M90 0L125 360L160 515L140 884" stroke="#222521" stroke-width="5"></path>
+
+        <!-- Primary Highway / State Route (STRR & NH-44) -->
+        <path d="M-10 645C95 620 210 640 400 585" stroke="#10110F" stroke-width="12"></path>
+        <path d="M-10 645C95 620 210 640 400 585" stroke="#2C302B" stroke-width="7"></path>
+        <path d="M195 884L195 625C195 555 180 490 215 415C245 350 205 290 240 220C270 160 320 120 345 45" stroke="#10110F" stroke-width="12"></path>
+        <path d="M195 884L195 625C195 555 180 490 215 415C245 350 205 290 240 220C270 160 320 120 345 45" stroke="#2C302B" stroke-width="7"></path>
+
+        <!-- Highway Interchange Loop -->
+        <circle cx="195" cy="625" r="14" stroke="#2C302B" stroke-width="3.5" fill="#10110F"></circle>
+
+        <!-- Geographical & Road Labels -->
+        <rect x="26" y="618" width="44" height="18" rx="4" fill="#191B18" stroke="#30312E" stroke-width="1"></rect>
+        <text x="48" y="630" text-anchor="middle" fill="#ACABA8" font-family="Spline Sans Mono, monospace" font-size="9" font-weight="500">STRR</text>
+
+        <rect x="228" y="346" width="44" height="18" rx="4" fill="#191B18" stroke="#30312E" stroke-width="1"></rect>
+        <text x="250" y="358" text-anchor="middle" fill="#ACABA8" font-family="Spline Sans Mono, monospace" font-size="9" font-weight="500">NH-44</text>
+
+        <text x="72" y="184" fill="#5E5E5C" font-family="Commissioner, sans-serif" font-size="10" font-weight="500" letter-spacing="1.2">NANDI HILLS · 1,478 M</text>
+        <text x="38" y="424" fill="#5E5E5C" font-family="Commissioner, sans-serif" font-size="9" font-style="italic">Arkavathi Stream</text>
+        <text x="24" y="534" fill="#5E5E5C" font-family="Commissioner, sans-serif" font-size="9">Devanahalli Bypass</text>
+
+        <!-- Planned / Recorded Route Polyline -->
+        <path d="M195 625C195 555 180 490 215 415C245 350 205 290 240 220" stroke="#4D2600" stroke-width="9" stroke-linecap="round"></path>
+        <path d="M195 625C195 555 180 490 215 415C245 350 205 290 240 220" stroke="#D97706" stroke-width="4" stroke-linecap="round"></path>
+
+        <!-- Start Marker -->
+        <circle cx="195" cy="625" r="7" fill="#5DA059" stroke="#10110F" stroke-width="2"></circle>
+        <!-- Destination / Finish Marker -->
+        <circle cx="240" cy="220" r="8" fill="#FA9129" stroke="#10110F" stroke-width="2.5"></circle>
+        <text x="254" y="224" fill="#F4EFEA" font-family="Commissioner, sans-serif" font-size="10" font-weight="600">Nandi Hill Rd</text>
+
+        <!-- Nearby Fuel Essential Marker -->
+        <g transform="translate(152, 512)">
+          <circle cx="0" cy="0" r="10" fill="#191B18" stroke="#5DA059" stroke-width="1.5"></circle>
+          <text x="0" y="3.5" text-anchor="middle" fill="#5DA059" font-family="Spline Sans Mono, monospace" font-size="9" font-weight="700">F</text>
+        </g>
+
+        <!-- Nearby Group Rider Marker (Live) -->
+        <g transform="translate(215, 415)">
+          <circle cx="0" cy="0" r="9" fill="#0C5216" stroke="#5DA059" stroke-width="2"></circle>
+          <circle cx="0" cy="0" r="3" fill="#C8FFBF"></circle>
+        </g>
+
+        <!-- Current Rider GPS Position & Bearing Cone -->
+        <g transform="translate(192, 502) rotate(12)">
+          <path d="M0 0L-18 -36A38 38 0 0 1 18 -36Z" fill="#D97706" fill-opacity="0.22"></path>
+          <circle cx="0" cy="0" r="16" fill="#D97706" fill-opacity="0.16" stroke="#D97706" stroke-opacity="0.4" stroke-width="1"></circle>
+          <path d="M0 -10L8 8L0 4.5L-8 8L0 -10Z" fill="#FA9129" stroke="#10110F" stroke-width="1.5"></path>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top Compact Search, GPS Accuracy & Preview Label -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg flex flex-col gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="flex-1 bg-surface-container/90 backdrop-blur-md border border-outline-variant rounded-full px-gutter-md min-h-[44px] flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-surface-variant text-[18px]" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search road, pass, or fuel" aria-label="Search map" class="w-full bg-transparent border-none p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Nearby essentials" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_gas_station</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">gps_fixed</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">GPS ±4 m</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-sm py-gutter-xs rounded-full bg-surface-container/85 backdrop-blur-md border border-outline-variant">
+          Design example · Map preview
+        </span>
+      </div>
+    </header>
+
+    <!-- Floating Map Controls (Layers, Route Overview, Zoom In/Out, Recenter) -->
+    <aside class="relative z-10 self-end px-page-margin flex flex-col gap-gutter-sm my-auto" aria-label="Map controls">
+      <button data-component-id="button-map-control" data-component-type="button" data-component-variant="map-control" type="button" aria-label="Map layers" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high/75 backdrop-blur-xl text-on-surface border border-warm-ivory/15 shadow-lg">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">layers</span>
+      </button>
+      <button data-component-id="button-map-control" data-component-type="button" data-component-variant="map-control" type="button" aria-label="Route overview" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high/75 backdrop-blur-xl text-on-surface border border-warm-ivory/15 shadow-lg">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">route</span>
+      </button>
+      <button data-component-id="button-map-control" data-component-type="button" data-component-variant="map-control" type="button" aria-label="Zoom in" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high/75 backdrop-blur-xl text-on-surface border border-warm-ivory/15 shadow-lg">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      </button>
+      <button data-component-id="button-map-control" data-component-type="button" data-component-variant="map-control" type="button" aria-label="Zoom out" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high/75 backdrop-blur-xl text-on-surface border border-warm-ivory/15 shadow-lg">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">remove</span>
+      </button>
+      <button data-component-id="button-map-control" data-component-type="button" data-component-variant="map-control" type="button" aria-label="Recenter on GPS" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-high/80 backdrop-blur-xl text-primary border border-primary shadow-lg">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">my_location</span>
+      </button>
+    </aside>
+
+    <!-- Compact Selected Waypoint Overlay (Liquid Glass) -->
+    <section class="relative z-10 px-page-margin pb-24" aria-label="Selected route summary">
+      <div class="bg-surface-container-high/75 backdrop-blur-xl border border-warm-ivory/15 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md shadow-xl">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nandi Hills Turnoff</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18.4 km · +480 m · NH-44</p>
+        </div>
+        <button type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-lg rounded-full bg-primary text-on-primary font-label">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Navigate</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Persistent 5-Tab Floating Liquid Glass Dock (Maps Active) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 inset-x-4 z-30 max-w-[358px] mx-auto rounded-full bg-surface-container/90 backdrop-blur-xl border border-warm-ivory/15 px-gutter-sm py-gutter-xs shadow-2xl">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs rounded-full bg-primary/15 text-primary-highlight">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Maps</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-on-surface">
+            <span class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg border border-warm-ivory/20">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">radio_button_checked</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Record</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Groups</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">You</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

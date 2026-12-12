@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JourneySync — Group Ride Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md border-b border-outline-variant">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Ride details</h1>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Share ride" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface border border-outline-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Route Map & Title -->
+      <section class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+        <div class="w-full h-40 bg-surface-container-low">
+          <svg viewBox="0 0 360 160" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Group ride route preview">
+            <path d="M0 110H360M0 50H360M110 0V160M250 0V160" stroke="#191B18" stroke-width="1"></path>
+            <path d="M40 128C90 118 118 62 178 62C238 62 256 96 320 44" stroke="#D97706" stroke-width="4" stroke-linecap="round"></path>
+            <circle cx="40" cy="128" r="5" fill="#5DA059" stroke="#10110F" stroke-width="2"></circle>
+            <circle cx="320" cy="44" r="5" fill="#FA9129" stroke="#10110F" stroke-width="2"></circle>
+          </svg>
+        </div>
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Kanakapura &amp; Mekedatu Loop</h2>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Open</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Host: Vikram Rao (Example) · 4/10 riders joined</p>
+        </div>
+      </section>
+
+      <!-- Ride Logistics -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Departure</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Sun · 08:00 AM</span>
+        </div>
+        <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Meeting point</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Neptune&#39;s Net</span>
+        </div>
+        <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Planned distance</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">112.0 km</span>
+        </div>
+      </section>
+
+      <!-- Request to Join CTA -->
+      <footer class="mt-auto pt-gutter-md">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center w-full min-h-[52px] px-gutter-xl rounded bg-primary text-on-primary font-label hover:bg-primary-highlight">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Request to join ride</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+
+</body></html>

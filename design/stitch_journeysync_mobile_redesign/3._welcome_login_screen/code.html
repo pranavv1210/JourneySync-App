@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>JourneySync — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] flex flex-col justify-between px-page-margin py-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Brand Header -->
+    <header class="flex items-center gap-gutter-sm pt-gutter-md">
+      <svg width="28" height="28" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="22" cy="22" r="17" stroke="#30312E" stroke-width="3"></circle>
+        <path d="M9 27C12.5 18.5 19.5 14 28 14C31.5 14 34.5 15 36.5 16.5" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"></path>
+        <path d="M12 32C16.5 26 22.5 23 31 23" stroke="#5DA059" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">JourneySync</span>
+    </header>
+
+    <!-- Visual Route Composition & Value Statement -->
+    <section class="flex flex-col gap-gutter-xl my-auto">
+      <div class="w-full h-48 rounded-xl bg-surface-container border border-outline-variant overflow-hidden flex items-center justify-center">
+        <svg viewBox="0 0 360 192" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M0 140C90 120 150 165 240 135C300 115 330 80 360 90" stroke="#222521" stroke-width="2"></path>
+          <path d="M0 70C100 50 180 100 280 65C320 50 345 30 360 35" stroke="#222521" stroke-width="2"></path>
+          <path d="M40 156C92 146 116 86 176 82C236 78 258 112 316 48" stroke="#D97706" stroke-width="4" stroke-linecap="round"></path>
+          <circle cx="176" cy="82" r="6" fill="#5DA059" stroke="#10110F" stroke-width="2"></circle>
+          <circle cx="242" cy="96" r="5" fill="#5DA059" stroke="#10110F" stroke-width="2"></circle>
+          <circle cx="316" cy="48" r="7" fill="#FA9129" stroke="#10110F" stroke-width="2"></circle>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">
+          Track every mile. Ride together safely.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Personal activity telemetry and live motorcycle group-ride coordination in one calm dark interface.
+        </p>
+      </div>
+    </section>
+
+    <!-- Google-First Sign In -->
+    <footer class="flex flex-col gap-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm w-full min-h-[52px] px-gutter-xl rounded bg-primary text-on-primary font-label hover:bg-primary-highlight">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue with Google</span>
+      </button>
+
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">
+        By continuing, you agree to our <a href="#" class="text-on-surface underline">Terms</a> and <a href="#" class="text-on-surface underline">Privacy Policy</a>.
+      </p>
+    </footer>
+  </main>
+
+
+</body></html>

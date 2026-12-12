@@ -11,7 +11,13 @@ import { trackBetaEvent } from '@/lib/tracking';
 const DEVICE_ID_KEY = 'journeysync_beta_device_id';
 const REGISTERED_KEY = 'journeysync_beta_registered';
 
-type Status = 'idle' | 'submitting' | 'success' | 'duplicate_email' | 'duplicate_device';
+type Status =
+  | 'idle'
+  | 'submitting'
+  | 'success'
+  | 'ios_waitlist'
+  | 'duplicate_email'
+  | 'duplicate_device';
 
 function getDeviceId() {
   if (typeof window === 'undefined') return '';
@@ -218,15 +224,10 @@ export function JoinBetaModal({
     }
 
     window.localStorage.setItem(REGISTERED_KEY, 'true');
-    setStatus('success');
+    setStatus(platform === 'ios' ? 'ios_waitlist' : 'success');
     trackBetaEvent('beta_success');
     void sendWelcomeEmail(normalizedEmail, platform);
-    fireSuccessConfetti();
-
-    setTimeout(() => {
-      onClose();
-      trackBetaEvent('beta_modal_close_after_success');
-    }, 2800);
+    if (platform === 'android') fireSuccessConfetti();
   };
 
   const statusTitle =
@@ -234,14 +235,33 @@ export function JoinBetaModal({
       ? 'Already registered'
       : status === 'duplicate_device'
       ? 'Device already registered'
+      : status === 'ios_waitlist'
+      ? 'iOS is in development'
       : "You're on the beta";
 
   const statusMessage =
     status === 'duplicate_email'
-      ? 'This email is already on the JourneySync beta list. Use the download page to get the latest APK.'
+      ? platform === 'ios'
+        ? 'This email is already registered. JourneySync for iOS is still in development; you can try the Android beta in the meantime.'
+        : 'This email is already on the JourneySync beta list. Download the latest signed Android build below.'
       : status === 'duplicate_device'
-      ? 'This device already joined the beta. Open the download page to install the latest Android build.'
-      : 'Thanks for joining. Check your inbox for beta updates and Android access guidance.';
+      ? platform === 'ios'
+        ? 'This device is already registered. JourneySync for iOS is still in development; you can try the Android beta in the meantime.'
+        : 'This device already joined the beta. Download the latest signed Android build below.'
+      : status === 'ios_waitlist'
+      ? 'We saved your email for iOS updates. JourneySync for iOS is still in development; you can try the Android beta in the meantime.'
+      : 'Registration complete. Download the latest signed Android beta below.';
+
+  const showsResult =
+    status === 'success' ||
+    status === 'ios_waitlist' ||
+    status === 'duplicate_email' ||
+    status === 'duplicate_device';
+
+  const resultCta =
+    platform === 'ios' || status === 'ios_waitlist'
+      ? 'Try the Android beta'
+      : 'Download Android beta';
 
   return (
     <AppModal
@@ -256,7 +276,7 @@ export function JoinBetaModal({
       <div className="relative">
         <div className="pointer-events-none absolute -top-10 left-1/2 h-24 w-24 -translate-x-1/2 rounded-full bg-orange-300/40 blur-3xl" />
         <AnimatePresence mode="wait">
-          {(status === 'success' || status === 'duplicate_email' || status === 'duplicate_device') && (
+          {showsResult && (
             <motion.section
               key={status}
               initial={{ opacity: 0, y: 8 }}
@@ -276,12 +296,12 @@ export function JoinBetaModal({
                 href="/beta/download"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#d46211] px-6 text-sm font-bold text-white transition hover:bg-[#b6520e]"
               >
-                Open download page
+                {resultCta}
               </Link>
             </motion.section>
           )}
 
-          {status !== 'success' && status !== 'duplicate_email' && status !== 'duplicate_device' && (
+          {!showsResult && (
             <motion.form
               key="form"
               initial={{ opacity: 0, y: 8 }}

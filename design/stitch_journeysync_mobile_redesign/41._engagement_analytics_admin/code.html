@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JourneySync Admin — Engagement Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col md:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden md:flex md:w-64 md:shrink-0 flex-col justify-between bg-surface-container border-r border-outline-variant p-gutter-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">JourneySync Ops</span>
+        </div>
+        <nav aria-label="Admin sections" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">Overview</a>
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">User Analytics</a>
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">Ride Analytics</a>
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">Live Operations</a>
+          <a href="#" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">Engagement</a>
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">Reports &amp; Moderation</a>
+          <a href="#" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container-high">System Health</a>
+        </nav>
+      </div>
+      <div class="pt-gutter-md border-t border-outline-variant">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Owner account</p>
+        <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface truncate">journeysync.app@gmail.com</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col">
+      <header class="border-b border-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Engagement Analytics</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Feature adoption, activity sharing &amp; retention trends (Design preview)</p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant shrink-0">Owner only</span>
+      </header>
+
+      <main class="flex-1 p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl">
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Recording adoption</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">78.4%</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Group ride adoption</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">41.2%</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg">
+            <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Activity card shares</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">1,940</span>
+          </div>
+        </section>
+
+        <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Retention cohorts</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Day 1</span>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">68%</span>
+            </div>
+            <div>
+              <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Day 7</span>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">46%</span>
+            </div>
+            <div>
+              <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Day 30</span>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">32%</span>
+            </div>
+            <div>
+              <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Day 90</span>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">24%</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

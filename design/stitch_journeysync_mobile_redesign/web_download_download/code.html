@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download — JourneySync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D97706',
+        'on-primary': '#10110F',
+        'primary-highlight': '#FA9129',
+        'primary-container': '#4D2600',
+        'on-primary-container': '#FFDCC3',
+        'secondary': '#1B5E20',
+        'on-secondary': '#F4EFEA',
+        'secondary-container': '#0C5216',
+        'on-secondary-container': '#C8FFBF',
+        'warm-ivory': '#F4EFEA',
+        'surface': '#10110F',
+        'on-surface': '#F4EFEA',
+        'on-surface-variant': '#ACABA8',
+        'surface-container-low': '#141613',
+        'surface-container': '#191B18',
+        'surface-container-high': '#222521',
+        'surface-container-highest': '#2C302B',
+        'outline': '#5E5E5C',
+        'outline-variant': '#30312E',
+        'success': '#5DA059',
+        'on-success': '#10110F',
+        'warning': '#FA9129',
+        'on-warning': '#10110F',
+        'error': '#DE3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <a href="#early-access-signup" class="w-full bg-primary-container border-b border-primary/50 px-gutter-xl py-gutter-sm text-center hover:bg-primary-container/80 transition-colors duration-state-change flex items-center justify-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-[16px] text-primary-highlight" aria-hidden="true">campaign</span>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container">Early access is open — Get notified when JourneySync is ready.</span>
+    </a>
+
+    <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-xl">
+        <a href="../web-home/WebHomeDesktop.html" class="flex items-center gap-gutter-md shrink-0">
+          <div class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+            <svg width="26" height="26" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JourneySync symbol">
+              <circle cx="22" cy="22" r="17" stroke="#30312E" stroke-width="2.5"></circle>
+              <path d="M9 27C12.5 18.5 19.5 14 28 14C31.5 14 34.5 15 36.5 16.5" stroke="#D97706" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M12 32C16.5 26 22.5 23 31 23" stroke="#5DA059" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="28" cy="14" r="3" fill="#FA9129"></circle>
+              <circle cx="12" cy="32" r="2.5" fill="#F4EFEA"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">JourneySync</span>
+        </a>
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../web-features/WebFeatures.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Features</a>
+          <a href="../web-how-it-works/WebHowItWorks.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">How It Works</a>
+          <a href="../web-safety/WebSafety.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Safety</a>
+          <a href="../web-about/WebAbout.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">About</a>
+          <a href="../web-faq/WebFaq.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">FAQ</a>
+          <a href="../web-contact/WebContact.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto px-gutter-xl py-16 w-full flex flex-col gap-gutter-xl justify-center">
+      <div class="rounded-xl bg-surface-container border border-outline-variant p-gutter-xl lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div id="early-access-signup" class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <span data-component-id="badge-success" class="shrink-0 self-start inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container border border-secondary">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Android Early Access · iOS Waitlist</span>
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Get JourneySync for your next ride.</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+            Select your platform below to receive the Android build link or iOS availability updates. Direct APK downloads are published here only when a verified release artifact is live.
+          </p>
+
+          <form id="downloadEarlyAccess" novalidate class="flex flex-col gap-gutter-md pt-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Select mobile platform">
+              <button type="button" data-dl-platform="android" onclick="setDlPlatform(&#39;android&#39;)" class="dl-platform-btn min-h-[48px] px-gutter-md py-gutter-sm rounded-md border border-primary bg-primary-container text-on-primary-container flex items-center justify-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">android</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Android</span>
+              </button>
+              <button type="button" data-dl-platform="ios" onclick="setDlPlatform(&#39;ios&#39;)" class="dl-platform-btn min-h-[48px] px-gutter-md py-gutter-sm rounded-md border border-outline-variant bg-surface-container-high text-on-surface flex items-center justify-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">phone_iphone</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">iOS (Coming Soon)</span>
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-gutter-sm">
+              <input id="dlEmail" type="email" required placeholder="rider@example.com" aria-label="Email address for early access" class="flex-1 min-h-[48px] px-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded bg-primary text-on-primary font-label hover:bg-primary-highlight shrink-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Join early access</span>
+              </button>
+            </div>
+            <p id="dlFeedback" data-design-text-token="body-sm" class="hidden font-body text-body-sm"></p>
+          </form>
+
+          <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Direct APK Artifact</span>
+            <span data-component-id="badge-neutral" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Published on Release</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+          <div class="w-40 h-40 rounded-lg bg-warm-ivory p-3 flex items-center justify-center">
+            <svg viewBox="0 0 21 21" class="w-full h-full" shape-rendering="crispEdges" aria-label="QR code for https://journeysyncrideapp.in/">
+              <rect width="21" height="21" fill="#F4EFEA"></rect>
+              <path d="M1 1h7v7H1zM2 2v5h5V2zM3 3h3v3H3zM13 1h7v7h-7zM14 2v5h5V2zM15 3h3v3h-3zM1 13h7v7H1zM2 14v5h5v-5zM3 15h3v3H3zM9 2h1v1H9zM11 2h1v2h-1zM9 5h2v1H9zM9 7h1v2H9zM2 9h2v1H2zM5 9h3v1H5zM9 10h2v2H9zM13 9h2v1h-2zM17 9h3v1h-3zM12 12h2v2h-2zM15 13h2v1h-2zM18 12h2v3h-2zM9 14h2v2H9zM13 16h3v2h-3zM17 17h3v3h-3zM10 18h2v2h-2z" fill="#10110F"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Scan on your phone</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-highlight">journeysyncrideapp.in</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-surface-container-low border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">JourneySync · journeysyncrideapp.in</span>
+        <a href="../web-privacy/WebPrivacy.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Privacy Policy</a>
+      </div>
+    </footer>
+  </div>
+  <script>
+    let dlPlatform = 'android';
+    function setDlPlatform(p) {
+      dlPlatform = p;
+      document.querySelectorAll('.dl-platform-btn').forEach(btn => {
+        const active = btn.dataset.dlPlatform === p;
+        btn.className = active
+          ? 'dl-platform-btn min-h-[48px] px-gutter-md py-gutter-sm rounded-md border border-primary bg-primary-container text-on-primary-container flex items-center justify-center gap-gutter-sm'
+          : 'dl-platform-btn min-h-[48px] px-gutter-md py-gutter-sm rounded-md border border-outline-variant bg-surface-container-high text-on-surface flex items-center justify-center gap-gutter-sm';
+      });
+    }
+    document.getElementById('downloadEarlyAccess')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('dlEmail')?.value?.trim() || '';
+      const fb = document.getElementById('dlFeedback');
+      if (!fb) return;
+      fb.classList.remove('hidden', 'text-error', 'text-warning');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        fb.classList.add('text-error');
+        fb.textContent = 'Enter a valid email address.';
+        return;
+      }
+      fb.classList.add('text-warning');
+      fb.textContent = dlPlatform === 'android'
+        ? 'Static preview: connect this form to the JourneySync email endpoint to deliver the Android link.'
+        : 'Static preview: connect this form to the JourneySync waitlist endpoint for iOS updates.';
+    });
+  </script>
+
+
+</body></html>
