@@ -1,12 +1,74 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../models/ride_record.dart';
+import '../services/social_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
+import '../widgets/ride_map_thumbnail.dart';
 import '../widgets/journey_screen.dart';
 
-class ActivityDetailScreen extends StatelessWidget {
-  const ActivityDetailScreen({super.key, required this.activity});
+class ActivityDetailScreen extends StatefulWidget {
+  const ActivityDetailScreen({
+    super.key,
+    required this.activity,
+    this.openComments = false,
+  });
 
   final Map<String, dynamic> activity;
+  final bool openComments;
+
+  @override
+  State<ActivityDetailScreen> createState() => _ActivityDetailScreenState();
+}
+
+class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
+  final SocialService _service = SocialService();
+  final TextEditingController _commentController = TextEditingController();
+  bool _commentsOpened = false;
+
+  Map<String, dynamic> get activity => widget.activity;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.openComments && !_commentsOpened) {
+      _commentsOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showComments());
+    }
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  String get _rideId => (activity['ride_id'] ?? '').toString();
+
+  Future<void> _share() => SharePlus.instance.share(
+    ShareParams(
+      text: '${(activity['title'] ?? 'Ride')}\nShared from JourneySync',
+      subject: (activity['title'] ?? 'Ride').toString(),
+    ),
+  );
+
+  Future<void> _showComments() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder:
+          (sheetContext) => _CommentsSheet(
+            rideId: _rideId,
+            service: _service,
+            controller: _commentController,
+          ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +80,41 @@ class ActivityDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           JourneyHeader(
-            title: (activity['title'] ?? 'Ride').toString(),
+            title: 'Activity detail',
             subtitle: (activity['rider_name'] ?? 'Rider').toString(),
+            leading: const JourneyBackButton(),
+            trailing: IconButton(
+              tooltip: 'Share activity',
+              onPressed: _share,
+              icon: const Icon(Icons.ios_share_rounded),
+            ),
           ),
           const SizedBox(height: 20),
+          Text(
+            (activity['title'] ?? 'Ride').toString(),
+            style: AppTypography.headlineMedium,
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 192,
+            child: RideMapThumbnail(
+              ride: RideRecord(
+                id: _rideId,
+                creatorId: (activity['rider_id'] ?? '').toString(),
+                title: (activity['title'] ?? 'Ride').toString(),
+                startLocation: '',
+                endLocation: (activity['end_location'] ?? '').toString(),
+                createdAt: DateTime.tryParse(
+                  (activity['completed_at'] ?? '').toString(),
+                ),
+                status: 'completed',
+              ),
+              size: 192,
+              radius: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -63,6 +156,13 @@ class ActivityDetailScreen extends StatelessWidget {
                   : 'The rider chose not to publish this route.',
             ),
           ),
+          const SizedBox(height: 16),
+          AppButton(
+            label: 'Comments',
+            icon: Icons.chat_bubble_outline_rounded,
+            variant: AppButtonVariant.outline,
+            onPressed: _showComments,
+          ),
         ],
       ),
     );
@@ -74,6 +174,127 @@ class ActivityDetailScreen extends StatelessWidget {
     final minutes = duration.inMinutes.remainder(60);
     return hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
   }
+}
+
+class _CommentsSheet extends StatefulWidget {
+  const _CommentsSheet({
+    required this.rideId,
+    required this.service,
+    required this.controller,
+  });
+  final String rideId;
+  final SocialService service;
+  final TextEditingController controller;
+
+  @override
+  State<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends State<_CommentsSheet> {
+  late Future<List<Map<String, dynamic>>> _future = widget.service
+      .fetchActivityComments(widget.rideId);
+  bool _sending = false;
+
+  Future<void> _send() async {
+    if (_sending || widget.controller.text.trim().isEmpty) return;
+    setState(() => _sending = true);
+    try {
+      await widget.service.addActivityComment(
+        widget.rideId,
+        widget.controller.text,
+      );
+      widget.controller.clear();
+      setState(
+        () => _future = widget.service.fetchActivityComments(widget.rideId),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Comment could not be synced.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        MediaQuery.viewInsetsOf(context).bottom + 16,
+      ),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .62,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Comments', style: AppTypography.headlineMedium),
+            const SizedBox(height: 16),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final rows = snapshot.data!;
+                  if (rows.isEmpty) {
+                    return const Center(
+                      child: Text('Start the conversation about this ride.'),
+                    );
+                  }
+                  return ListView.builder(
+                    itemCount: rows.length,
+                    itemBuilder: (context, index) {
+                      final row = rows[index];
+                      final profile = row['profiles'] as Map<String, dynamic>?;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text((profile?['name'] ?? 'Rider').toString()),
+                        subtitle: Text((row['body'] ?? '').toString()),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: widget.controller,
+                    maxLength: 500,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Add a comment',
+                      counterText: '',
+                    ),
+                    onSubmitted: (_) => _send(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: 'Post comment',
+                  onPressed: _sending ? null : _send,
+                  icon:
+                      _sending
+                          ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                          : const Icon(Icons.send_rounded),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Metric extends StatelessWidget {

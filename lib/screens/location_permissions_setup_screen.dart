@@ -74,14 +74,14 @@ class _LocationPermissionsSetupScreenState
           ),
           const SizedBox(height: 24),
           AppButton(
-            label: _busy ? 'Requesting...' : 'Enable permissions',
+            label: _busy ? 'Requesting...' : 'Allow',
             onPressed: _busy ? null : _request,
             icon: Icons.shield_outlined,
           ),
           if (_location != null) ...[
             const SizedBox(height: 12),
             AppButton(
-              label: 'Continue',
+              label: 'Enable location & finish',
               variant: AppButtonVariant.outline,
               onPressed:
                   widget.onComplete ?? () => Navigator.of(context).maybePop(),

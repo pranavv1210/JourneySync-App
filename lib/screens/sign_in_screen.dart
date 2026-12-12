@@ -58,7 +58,7 @@ class _SignInScreenState extends State<SignInScreen> {
           _buildPrivacyAgreement(),
           const SizedBox(height: AppSpacing.lg),
           AppButton(
-            label: _loading ? 'Signing in...' : 'Continue with Google',
+            label: _loading ? 'Signing in...' : 'Sign in with Google',
             customIcon:
                 _loading
                     ? null

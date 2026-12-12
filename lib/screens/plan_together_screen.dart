@@ -223,7 +223,7 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
           ),
           const SizedBox(height: AppSpacing.xxl),
           PremiumButton(
-            label: _saving ? 'Creating plan...' : 'Create Ride Plan',
+            label: _saving ? 'Opening lobby...' : 'Finalize & open lobby',
             icon: Icons.calendar_month_rounded,
             loading: _saving,
             disabled: _saving,

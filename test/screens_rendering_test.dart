@@ -6,6 +6,7 @@ import 'package:journeysync/services/app_config.dart';
 import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/screens/home_screen.dart';
 import 'package:journeysync/screens/ride_mode_settings_screen.dart';
+import 'package:journeysync/screens/active_ride_settings_screen.dart';
 import 'package:journeysync/screens/create_account_screen.dart';
 import 'package:journeysync/screens/explore_solo_screen.dart';
 import 'package:journeysync/screens/plan_together_screen.dart';
@@ -132,6 +133,20 @@ void main() {
         expect(find.byType(Scaffold), findsWidgets);
         expect(tester.takeException(), isNull);
       }
+    });
+
+    testWidgets('active ride settings fits a compact phone', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        const MaterialApp(home: ActiveRideSettingsScreen(rideId: 'test-ride')),
+      );
+      await tester.pump();
+
+      expect(find.text('Pause recording'), findsOneWidget);
+      expect(find.text('End & leave group ride'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('rider profile setup follows the supplied Stitch copy', (

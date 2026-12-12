@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 import '../theme/app_theme.dart';
 import '../services/ride_analytics_engine.dart';
 import '../services/ride_service.dart';
@@ -1027,6 +1028,44 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
 
             _buildProfileHero(context),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        final updated = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EditProfileScreen(),
+                          ),
+                        );
+                        if (updated == true) unawaited(_loadProfileData());
+                      },
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Edit profile'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          () => SharePlus.instance.share(
+                            ShareParams(
+                              subject: 'JourneySync rider profile',
+                              text:
+                                  'Ride with $userName on JourneySync · $totalRides rides · ${totalDistance.toStringAsFixed(0)} km.',
+                            ),
+                          ),
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share profile'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
             // Tab Bar
             TabBar(

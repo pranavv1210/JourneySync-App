@@ -22,6 +22,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
   final RideFlowService _rideFlowService = RideFlowService();
   final TextEditingController _destinationController = TextEditingController();
   bool _publicRide = true;
+  bool _groupRide = false;
   bool _starting = false;
 
   @override
@@ -47,10 +48,10 @@ class _RideNowScreenState extends State<RideNowScreen> {
         title: title,
         startLocation: origin.coordinateLabel,
         endLocation: destination.isEmpty ? 'Open ride' : destination,
-        rideVisibility: _publicRide ? 'public' : 'private',
-        rideMode: 'instant',
+        rideVisibility: _groupRide && _publicRide ? 'public' : 'private',
+        rideMode: _groupRide ? 'group' : 'solo',
         status: 'active',
-        maxRiders: _publicRide ? 8 : 1,
+        maxRiders: _groupRide ? 8 : 1,
       );
       await _rideFlowService.startRide(ride.id);
       await _rideFlowService.saveSimpleRoute(
@@ -111,6 +112,32 @@ class _RideNowScreenState extends State<RideNowScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
+          Row(
+            children: [
+              Expanded(
+                child: _rideTypeCard(
+                  label: 'Solo ride',
+                  icon: Icons.person_rounded,
+                  selected: !_groupRide,
+                  onTap: () => setState(() => _groupRide = false),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _rideTypeCard(
+                  label: 'Group ride',
+                  icon: Icons.groups_rounded,
+                  selected: _groupRide,
+                  onTap:
+                      () => setState(() {
+                        _groupRide = true;
+                        _publicRide = true;
+                      }),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
           const RideFlowMapPreview(
             title: 'Live start point',
             subtitle: 'Your ride starts from your current location.',
@@ -137,19 +164,53 @@ class _RideNowScreenState extends State<RideNowScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                _visibilityToggle(),
+                if (_groupRide) _visibilityToggle(),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
           PremiumButton(
-            label: _starting ? 'Starting ride...' : 'Start Ride Now',
+            label: _starting ? 'Starting recording...' : 'Start recording',
             icon: Icons.flash_on_rounded,
             loading: _starting,
             disabled: _starting,
             onPressed: _startRide,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _rideTypeCard({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: selected ? AppColors.primaryDark : AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 92),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.divider,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: selected ? AppColors.primaryLight : null),
+              const SizedBox(height: 8),
+              Text(label, style: AppTypography.labelLarge),
+            ],
+          ),
+        ),
       ),
     );
   }

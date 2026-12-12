@@ -139,7 +139,8 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
           ),
           const SizedBox(height: AppSpacing.xxl),
           PremiumButton(
-            label: _starting ? 'Starting solo ride...' : 'Start Solo Ride',
+            label:
+                _starting ? 'Starting navigation...' : 'Start solo navigation',
             icon: Icons.navigation_rounded,
             loading: _starting,
             disabled: _starting,

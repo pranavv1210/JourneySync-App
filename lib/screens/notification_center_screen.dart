@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../coordinators/notification_coordinator.dart';
 import '../models/app_notification.dart';
@@ -8,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/app_toast.dart';
 
 /// Notification center for persistent in-app ride alerts.
 ///
@@ -360,6 +362,28 @@ class _NotificationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  if (notification.category ==
+                          AppNotificationCategory.invitation &&
+                      notification.rideId != null) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => _respondToInvite(context, false),
+                            child: const Text('Decline'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => _respondToInvite(context, true),
+                            child: const Text('Accept'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   Row(
                     children: [
                       Text(
@@ -398,6 +422,61 @@ class _NotificationCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _respondToInvite(BuildContext context, bool accept) async {
+    final rideId = notification.rideId;
+    if (rideId == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final profileId = (prefs.getString('userId') ?? '').trim();
+      if (profileId.isEmpty) throw StateError('Profile unavailable');
+      final client = Supabase.instance.client;
+      final existing =
+          await client
+              .from('ride_members')
+              .select('id')
+              .eq('ride_id', rideId)
+              .eq('member_id', profileId)
+              .maybeSingle();
+      if (accept) {
+        if (existing == null) {
+          await client.from('ride_members').insert({
+            'ride_id': rideId,
+            'member_id': profileId,
+            'status': 'approved',
+          });
+        } else {
+          await client
+              .from('ride_members')
+              .update({'status': 'approved'})
+              .eq('id', existing['id']);
+        }
+      } else if (existing != null) {
+        await client.from('ride_members').delete().eq('id', existing['id']);
+      }
+      await NotificationCoordinator.instance.markRead(notification.id);
+      if (!context.mounted) return;
+      showAppToast(
+        context,
+        accept ? 'Ride invitation accepted.' : 'Ride invitation declined.',
+        type: accept ? AppToastType.success : AppToastType.info,
+      );
+      if (accept) {
+        await NotificationNavigationService.open({
+          ...notification.data,
+          'ride_id': rideId,
+          'category': 'invitation',
+        });
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      showAppToast(
+        context,
+        'Could not update this invitation.',
+        type: AppToastType.error,
+      );
+    }
   }
 
   String _relativeTime(DateTime value) {

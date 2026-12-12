@@ -6,6 +6,7 @@ import '../widgets/app_empty_state.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/app_button.dart';
 
 enum AdminInsightKind {
   users('User analytics', Icons.groups_outlined),
@@ -57,9 +58,45 @@ class AdminInsightScreen extends StatefulWidget {
 
 class _AdminInsightScreenState extends State<AdminInsightScreen> {
   final SocialService _service = SocialService();
-  late Future<Map<String, dynamic>> _future = _service.fetchAdminMetrics();
+  late Future<Map<String, dynamic>> _future = _load();
+  List<Map<String, dynamic>> _reports = const [];
 
-  void _retry() => setState(() => _future = _service.fetchAdminMetrics());
+  Future<Map<String, dynamic>> _load() async {
+    final metrics = await _service.fetchAdminMetrics();
+    if (widget.kind == AdminInsightKind.moderation) {
+      _reports = await _service.fetchModerationReports();
+    }
+    return metrics;
+  }
+
+  void _retry() => setState(() => _future = _load());
+
+  Future<void> _moderate(Map<String, dynamic> report, String status) async {
+    final id = (report['id'] ?? '').toString();
+    if (id.isEmpty) return;
+    try {
+      await _service.moderateReport(id, status);
+      if (!mounted) return;
+      setState(() {
+        _reports = _reports.where((row) => row['id'] != id).toList();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'unlisted' ? 'Ride unlisted.' : 'Report dismissed.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Moderation action could not be saved.'),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +106,13 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
         children: [
           JourneyHeader(
             title: widget.kind.title,
-            subtitle: 'Owner-only live data',
+            subtitle: 'Owner-only · verified live data',
+            leading: const JourneyBackButton(),
+            trailing: IconButton(
+              tooltip: 'Refresh data',
+              onPressed: _retry,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
           ),
           const SizedBox(height: 24),
           FutureBuilder<Map<String, dynamic>>(
@@ -87,31 +130,64 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
                   onRetry: _retry,
                 );
               }
+              if (widget.kind == AdminInsightKind.moderation) {
+                return _buildModeration();
+              }
               final rows = _metricsFor(widget.kind, snapshot.data ?? const {});
               if (rows.isEmpty) {
-                return const AppEmptyState(
-                  title: 'No analytics data available yet',
+                return AppEmptyState(
+                  title:
+                      widget.kind == AdminInsightKind.health
+                          ? 'Health probe unavailable'
+                          : 'No analytics data yet',
                   message:
-                      'This view will populate from verified backend records.',
-                  icon: Icons.query_stats_outlined,
+                      'Refresh after the backend has produced verified records.',
+                  icon: widget.kind.icon,
+                  actionLabel: 'Refresh',
+                  onAction: _retry,
                 );
               }
-              return Column(
-                children:
-                    rows
-                        .map(
-                          (entry) => ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(entry.$1),
-                            trailing: Text(
-                              entry.$2,
-                              style: AppTypography.telemetry.copyWith(
-                                color: AppColors.primaryLight,
-                              ),
-                            ),
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount:
+                      MediaQuery.sizeOf(context).width >= 600 ? 3 : 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.35,
+                ),
+                itemCount: rows.length,
+                itemBuilder: (context, index) {
+                  final entry = rows[index];
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(widget.kind.icon, color: AppColors.primaryLight),
+                        Text(
+                          entry.$2,
+                          style: AppTypography.telemetry.copyWith(
+                            color: AppColors.textPrimary,
                           ),
-                        )
-                        .toList(),
+                        ),
+                        Text(
+                          entry.$1,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -142,7 +218,79 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
         ('Notifications · 7 days', value('notifications_7d')),
         ('Completed rides', value('completed_rides')),
       ],
-      AdminInsightKind.moderation || AdminInsightKind.health => const [],
+      AdminInsightKind.health => [
+        ('Backend API', 'Reachable'),
+        ('Database', 'Responding'),
+        ('Metrics generated', (data['generated_at'] ?? 'Now').toString()),
+      ],
+      AdminInsightKind.moderation => const [],
     };
+  }
+
+  Widget _buildModeration() {
+    if (_reports.isEmpty) {
+      return AppEmptyState(
+        title: 'Moderation queue is clear',
+        message:
+            'New rider and public-ride reports will appear here within seconds.',
+        icon: Icons.verified_user_outlined,
+        actionLabel: 'Refresh queue',
+        onAction: _retry,
+      );
+    }
+    return Column(
+      children:
+          _reports.map((report) {
+            final rideId = (report['ride_id'] ?? '').toString();
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Needs review',
+                    style: AppTypography.labelMedium.copyWith(
+                      color: AppColors.warning,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    (report['reason'] ?? 'Safety report').toString(),
+                    style: AppTypography.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: 'Dismiss',
+                          size: AppButtonSize.small,
+                          variant: AppButtonVariant.outline,
+                          onPressed: () => _moderate(report, 'dismissed'),
+                        ),
+                      ),
+                      if (rideId.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: AppButton(
+                            label: 'Unlist ride',
+                            size: AppButtonSize.small,
+                            onPressed: () => _moderate(report, 'unlisted'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+    );
   }
 }

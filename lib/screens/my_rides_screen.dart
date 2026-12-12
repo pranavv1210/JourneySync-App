@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../coordinators/active_ride_coordinator.dart';
 import '../models/ride_record.dart';
@@ -31,22 +34,55 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   List<RideRecord> _rides = const <RideRecord>[];
   double _totalDistanceKm = 0;
   String _loadError = '';
+  String _currentUserId = '';
+  int _selectedTab = 0;
+  final List<RealtimeChannel> _channels = <RealtimeChannel>[];
+  Timer? _reloadDebounce;
 
   @override
   void initState() {
     super.initState();
     _loadRides();
+    for (final table in const ['rides', 'ride_members']) {
+      final channel = Supabase.instance.client.channel('my-rides:$table');
+      channel
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: table,
+            callback: (_) {
+              _reloadDebounce?.cancel();
+              _reloadDebounce = Timer(const Duration(milliseconds: 350), () {
+                if (mounted) unawaited(_loadRides(showLoading: false));
+              });
+            },
+          )
+          .subscribe();
+      _channels.add(channel);
+    }
   }
 
-  Future<void> _loadRides() async {
-    setState(() {
-      _loading = true;
-      _loadError = '';
-    });
+  @override
+  void dispose() {
+    _reloadDebounce?.cancel();
+    for (final channel in _channels) {
+      unawaited(channel.unsubscribe());
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadRides({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _loading = true;
+        _loadError = '';
+      });
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = (prefs.getString('userId') ?? '').trim();
       if (userId.isEmpty) return;
+      _currentUserId = userId;
       final rides = await _rideService.fetchRecentRides(userId, limit: 80);
       final historyIds =
           rides
@@ -78,7 +114,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && showLoading) setState(() => _loading = false);
     }
   }
 
@@ -98,6 +134,14 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
       _rides.where((ride) => ride.isCompleted).toList(growable: false);
 
   double get _totalDistance => _totalDistanceKm;
+
+  List<RideRecord> get _visibleRides => switch (_selectedTab) {
+    1 => _rides
+        .where((ride) => ride.creatorId == _currentUserId && !ride.isCompleted)
+        .toList(growable: false),
+    2 => _history,
+    _ => [..._activeRides, ..._upcomingRides],
+  };
 
   Future<void> _openRide(RideRecord ride) async {
     if (ride.isActive) {
@@ -191,46 +235,65 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                       120 + MediaQuery.viewPaddingOf(context).bottom,
                     ),
                     children: [
-                      const JourneyHeader(
+                      JourneyHeader(
                         surface: true,
-                        leading: JourneyBackButton(),
+                        leading: const JourneyBackButton(),
                         title: 'My Rides',
+                        trailing: IconButton.outlined(
+                          tooltip: 'Create new ride',
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              buildAppRoute(const CreateRideScreen()),
+                            );
+                            await _loadRides();
+                          },
+                          icon: const Icon(Icons.add_rounded),
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      _statsCard(),
+                      Row(
+                        children: [
+                          _rideTab(0, 'Upcoming'),
+                          const SizedBox(width: 8),
+                          _rideTab(1, 'Hosted'),
+                          const SizedBox(width: 8),
+                          _rideTab(2, 'Completed'),
+                        ],
+                      ),
                       const SizedBox(height: 18),
-                      _section(
-                        'Active Ride',
-                        activeSnapshot.hasActiveRide
-                            ? [
-                              _resumeCard(
-                                'Active ride',
-                                activeSnapshot.status.name.toUpperCase(),
-                                activeSnapshot.rideId,
-                              ),
-                            ]
-                            : _activeRides.map(_rideCard).toList(),
-                        emptyTitle: 'No active ride',
-                        emptyMessage:
-                            'Live rides you are tracking will appear here.',
-                        icon: Icons.navigation_rounded,
-                      ),
-                      _section(
-                        'Upcoming Rides',
-                        _upcomingRides.take(4).map(_rideCard).toList(),
-                        emptyTitle: 'No upcoming rides',
-                        emptyMessage:
-                            'Scheduled and joined rides will appear here.',
-                        icon: Icons.event_available_rounded,
-                      ),
-                      _section(
-                        'Ride History',
-                        _history.take(5).map(_rideCard).toList(),
-                        emptyTitle: 'No completed rides',
-                        emptyMessage:
-                            'Finished rides and summaries will appear here.',
-                        icon: Icons.history_rounded,
-                      ),
+                      if (_selectedTab == 0 && activeSnapshot.hasActiveRide)
+                        _resumeCard(
+                          'Active ride',
+                          activeSnapshot.status.name.toUpperCase(),
+                          activeSnapshot.rideId,
+                        ),
+                      if (_visibleRides.isEmpty)
+                        EmptyStateCard(
+                          title:
+                              _selectedTab == 2
+                                  ? 'Start your ride story'
+                                  : 'Plan your first journey',
+                          message:
+                              _selectedTab == 2
+                                  ? 'Your finished rides and route summaries will collect here.'
+                                  : 'Create a ride and invite your crew when you are ready.',
+                          icon: Icons.route_rounded,
+                          foreground: AppColors.primary,
+                          action: AppButton(
+                            label: 'Create your first ride',
+                            expand: false,
+                            onPressed: () async {
+                              await Navigator.push(
+                                context,
+                                buildAppRoute(const CreateRideScreen()),
+                              );
+                              await _loadRides();
+                            },
+                          ),
+                        )
+                      else
+                        ..._visibleRides.map(_rideCard),
                     ],
                   ),
                 ),
@@ -241,6 +304,40 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
     );
   }
 
+  Widget _rideTab(int index, String label) {
+    final selected = _selectedTab == index;
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          onTap: () => setState(() => _selectedTab = index),
+          borderRadius: BorderRadius.circular(8),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            constraints: const BoxConstraints(minHeight: 40),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.surfaceAlt : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: selected ? AppColors.outline : AppColors.divider,
+              ),
+            ),
+            child: Text(
+              label,
+              style: AppTypography.labelMedium.copyWith(
+                color:
+                    selected ? AppColors.textPrimary : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ignore: unused_element
   Widget _statsCard() {
     return GlassCard(
       padding: const EdgeInsets.all(14),
@@ -315,6 +412,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _section(
     String title,
     List<Widget> children, {
@@ -396,66 +494,88 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
       child: GlassCard(
         onTap: () => _openRide(ride),
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(
-                ride.isCompleted
-                    ? Icons.flag_rounded
-                    : ride.isActive
-                    ? Icons.navigation_rounded
-                    : Icons.event_rounded,
-                color: AppColors.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
+            Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    destination,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                  child: Icon(
+                    ride.isCompleted
+                        ? Icons.flag_rounded
+                        : ride.isActive
+                        ? Icons.navigation_rounded
+                        : Icons.event_rounded,
+                    color: AppColors.primary,
                   ),
-                ],
-              ),
-            ),
-            if (ride.isCompleted)
-              Semantics(
-                button: true,
-                label: 'Repeat ${title.trim()}',
-                child: IconButton(
-                  tooltip: 'Repeat ride',
-                  onPressed: () => _repeatRide(ride),
-                  icon: const Icon(Icons.replay_rounded),
-                  color: AppColors.primary,
                 ),
-              )
-            else
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textTertiary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        destination,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (ride.isCompleted)
+                  Semantics(
+                    button: true,
+                    label: 'Repeat ${title.trim()}',
+                    child: IconButton(
+                      tooltip: 'Repeat ride',
+                      onPressed: () => _repeatRide(ride),
+                      icon: const Icon(Icons.replay_rounded),
+                      color: AppColors.primary,
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textTertiary,
+                  ),
+              ],
+            ),
+            if (!ride.isCompleted) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child:
+                    ride.creatorId == _currentUserId
+                        ? FilledButton(
+                          onPressed: () => _openRide(ride),
+                          child: Text(
+                            ride.isActive ? 'Manage ride' : 'Open lobby',
+                          ),
+                        )
+                        : OutlinedButton(
+                          onPressed: () => _openRide(ride),
+                          child: const Text('Open lobby'),
+                        ),
               ),
+            ],
           ],
         ),
       ),

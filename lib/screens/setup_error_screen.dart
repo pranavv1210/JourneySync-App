@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../services/app_navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
+import 'splash_screen.dart';
 
 class SetupErrorScreen extends StatelessWidget {
   const SetupErrorScreen({super.key, required this.errorMessage});
@@ -23,7 +26,7 @@ class SetupErrorScreen extends StatelessWidget {
             const JourneyHeader(
               surface: true,
               eyebrow: 'Configuration',
-              title: 'App setup required',
+              title: 'Unable to initialize',
               subtitle:
                   'Required app configuration is missing or invalid. Update the build-time configuration and rebuild.',
             ),
@@ -56,10 +59,24 @@ class SetupErrorScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             AppButton(
-              label: 'Close',
-              icon: Icons.close_rounded,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => Navigator.maybePop(context),
+              label: 'Retry initialization',
+              icon: Icons.refresh_rounded,
+              onPressed:
+                  () => Navigator.of(
+                    context,
+                  ).pushReplacement(buildAppRoute(const SplashScreen())),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Contact support',
+              icon: Icons.support_agent_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed:
+                  () => launchUrl(
+                    Uri.parse(
+                      'mailto:journeysync.app@gmail.com?subject=JourneySync%20setup%20error',
+                    ),
+                  ),
             ),
           ],
         ),

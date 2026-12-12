@@ -16,6 +16,7 @@ import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../services/app_navigation.dart';
 import '../services/ride_analytics_engine.dart';
+import '../services/social_service.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'create_ride_screen.dart';
@@ -40,6 +41,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
   String userId = '';
   List<_SummaryParticipant> participants = <_SummaryParticipant>[];
   RideAnalyticsSnapshot? analytics;
+  bool _publishing = false;
 
   /// Marks the share poster so it can be rasterised to a PNG. Only the subtree
   /// under this key is captured, so the dialog's buttons stay out of the image.
@@ -954,7 +956,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: _repeatRide,
+            onPressed: _publishing ? null : _publishActivity,
             style: ElevatedButton.styleFrom(
               backgroundColor: primary,
               foregroundColor: Colors.white,
@@ -963,9 +965,9 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            icon: const Icon(Icons.replay_rounded),
+            icon: const Icon(Icons.check_circle_outline_rounded),
             label: const Text(
-              'Repeat this ride',
+              'Save & publish activity',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -989,7 +991,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
             ),
             icon: const Icon(Icons.ios_share_rounded),
             label: const Text(
-              'Share Ride Progress',
+              'Share ride card',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -1035,6 +1037,37 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
     );
   }
 
+  Future<void> _publishActivity() async {
+    if (_publishing) return;
+    setState(() => _publishing = true);
+    try {
+      await supabase
+          .from('rides')
+          .update({'ride_visibility': 'public'})
+          .eq('id', widget.rideId);
+      await SocialService().saveMyPrivacySettings(
+        publicActivities: true,
+        showRoute: true,
+      );
+      if (!mounted) return;
+      showAppToast(
+        context,
+        'Activity published to the community feed.',
+        type: AppToastType.success,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        'Could not publish activity. Try again.',
+        type: AppToastType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  // ignore: unused_element
   Future<void> _repeatRide() async {
     final maxRiders = int.tryParse((ride?['max_riders'] ?? '').toString());
     await Navigator.push(

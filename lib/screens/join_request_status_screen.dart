@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
@@ -27,6 +28,34 @@ class JoinRequestStatusScreen extends StatelessWidget {
         .eq('ride_id', rideId)
         .eq('member_id', profile['id'])
         .maybeSingle();
+  }
+
+  Future<void> _withdraw(BuildContext context) async {
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    final profile =
+        await client
+            .from('profiles')
+            .select('id')
+            .eq('auth_user_id', user.id)
+            .maybeSingle();
+    final profileId = (profile?['id'] ?? '').toString();
+    if (profileId.isEmpty) return;
+    try {
+      await client
+          .from('ride_members')
+          .delete()
+          .eq('ride_id', rideId)
+          .eq('member_id', profileId);
+      if (context.mounted) Navigator.pop(context, true);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Request could not be withdrawn.')),
+        );
+      }
+    }
   }
 
   @override
@@ -63,16 +92,38 @@ class JoinRequestStatusScreen extends StatelessWidget {
               'declined' || 'rejected' => AppColors.error,
               _ => AppColors.warning,
             };
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.how_to_reg_outlined, color: color),
-              title: Text(
-                label,
-                style: AppTypography.headlineSmall.copyWith(color: color),
-              ),
-              subtitle: const Text(
-                'This value is read from the ride membership record.',
-              ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.divider),
+                  ),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.how_to_reg_outlined, color: color),
+                    title: Text(
+                      label,
+                      style: AppTypography.headlineSmall.copyWith(color: color),
+                    ),
+                    subtitle: const Text(
+                      'This status updates from the live ride membership record.',
+                    ),
+                  ),
+                ),
+                if (status == 'pending' || status == 'requested') ...[
+                  const SizedBox(height: 16),
+                  AppButton(
+                    label: 'Withdraw request',
+                    icon: Icons.close_rounded,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () => _withdraw(context),
+                  ),
+                ],
+              ],
             );
           },
         ),

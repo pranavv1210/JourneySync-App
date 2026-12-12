@@ -398,7 +398,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                               const SizedBox(height: 32),
                               PremiumButton(
-                                label: _saving ? 'Saving...' : 'Save Changes',
+                                label: _saving ? 'Saving...' : 'Save changes',
                                 onPressed:
                                     _saving || !_hasUnsavedChanges
                                         ? null
@@ -539,7 +539,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               right: AppSpacing.lg,
               bottom: AppSpacing.lg,
               child: Text(
-                'Profile photo',
+                'Change profile photo',
                 style: AppTypography.headlineSmall.copyWith(
                   color: AppColors.textOnDark,
                   fontWeight: FontWeight.w700,

@@ -492,6 +492,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     }
 
     final profiles = await _fetchUserProfiles(ids.toList());
+    final liveIds = await _fetchLiveCrewIds();
     final members =
         ids.map((id) {
           final profile = profiles[id];
@@ -510,6 +511,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
                         : (id == currentUserId ? userAvatarUrl : ''))
                     .toString(),
             isHost: id == hostId,
+            isLive: liveIds.contains(id),
           );
         }).toList();
 
@@ -522,6 +524,10 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
   }
 
   Future<int> _fetchLiveCrewCount() async {
+    return (await _fetchLiveCrewIds()).length;
+  }
+
+  Future<Set<String>> _fetchLiveCrewIds() async {
     try {
       final rows = await supabase
           .from('live_locations')
@@ -541,9 +547,9 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
           liveIds.add(id);
         }
       }
-      return liveIds.length;
+      return liveIds;
     } catch (_) {
-      return 0;
+      return <String>{};
     }
   }
 
@@ -941,6 +947,212 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     );
   }
 
+  Future<void> _showGroupChat() async {
+    final controller = TextEditingController();
+    var messages = <Map<String, dynamic>>[];
+    var sending = false;
+    var loaded = false;
+
+    Future<void> refresh(StateSetter setSheetState) async {
+      try {
+        final rows = await supabase
+            .from('ride_messages')
+            .select('id,user_id,message,created_at')
+            .eq('ride_id', widget.rideId)
+            .order('created_at');
+        setSheetState(() {
+          messages = List<Map<String, dynamic>>.from(rows);
+          loaded = true;
+        });
+      } catch (error) {
+        if (mounted) {
+          showAppToast(
+            context,
+            'Could not load group messages.',
+            type: AppToastType.error,
+          );
+        }
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            if (!loaded) {
+              loaded = true;
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => refresh(setSheetState),
+              );
+            }
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                12,
+                16,
+                MediaQuery.viewInsetsOf(context).bottom + 16,
+              ),
+              child: SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: MediaQuery.sizeOf(context).height * .68,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.outline,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Text('Group chat', style: AppTypography.titleLarge),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: 'Refresh messages',
+                            onPressed: () => refresh(setSheetState),
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child:
+                            messages.isEmpty
+                                ? Center(
+                                  child: Text(
+                                    'Start the conversation with your riders.',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                )
+                                : ListView.separated(
+                                  itemCount: messages.length,
+                                  separatorBuilder:
+                                      (_, __) => const SizedBox(height: 8),
+                                  itemBuilder: (context, index) {
+                                    final item = messages[index];
+                                    final mine =
+                                        item['user_id']?.toString() ==
+                                        currentUserId;
+                                    return Align(
+                                      alignment:
+                                          mine
+                                              ? Alignment.centerRight
+                                              : Alignment.centerLeft,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 300,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              mine
+                                                  ? AppColors.primaryDark
+                                                  : AppColors.surfaceAlt,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color:
+                                                mine
+                                                    ? AppColors.primary
+                                                    : AppColors.divider,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          item['message']?.toString() ?? '',
+                                          style: AppTypography.bodyMedium,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: controller,
+                              minLines: 1,
+                              maxLines: 3,
+                              textInputAction: TextInputAction.send,
+                              decoration: const InputDecoration(
+                                hintText: 'Message all riders',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton.filled(
+                            tooltip: 'Send message',
+                            onPressed:
+                                sending
+                                    ? null
+                                    : () async {
+                                      final text = controller.text.trim();
+                                      if (text.isEmpty) return;
+                                      setSheetState(() => sending = true);
+                                      try {
+                                        await supabase
+                                            .from('ride_messages')
+                                            .insert({
+                                              'ride_id': widget.rideId,
+                                              'user_id': currentUserId,
+                                              'message': text,
+                                            });
+                                        controller.clear();
+                                        await refresh(setSheetState);
+                                      } catch (_) {
+                                        if (sheetContext.mounted) {
+                                          showAppToast(
+                                            sheetContext,
+                                            'Message was not sent. Try again.',
+                                            type: AppToastType.error,
+                                          );
+                                        }
+                                      } finally {
+                                        setSheetState(() => sending = false);
+                                      }
+                                    },
+                            icon:
+                                sending
+                                    ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                    : const Icon(Icons.send_rounded),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
   ButtonStyle _inviteButtonStyle({
     required Color foreground,
     required Color background,
@@ -1248,12 +1460,6 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primary = AppColors.primary;
-    const primaryDark = AppColors.primaryDark;
-    const background = AppColors.background;
-    const forest = AppColors.forest;
-    const sand = AppColors.surfaceAlt;
-
     if (loading) {
       return const Scaffold(
         backgroundColor: AppColors.background,
@@ -1261,37 +1467,99 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
       );
     }
 
+    final readyCount = liveCrewCount.clamp(0, crew.length);
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _topBar(primary),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.divider)),
+              ),
+              child: Row(
+                children: [
+                  const JourneyBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Ride lobby',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.titleLarge,
+                    ),
+                  ),
+                  IconButton.outlined(
+                    tooltip: 'Group chat',
+                    onPressed: _showGroupChat,
+                    icon: const Icon(Icons.chat_bubble_outline_rounded),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _rideDetailsCard(primary, forest, sand),
-                    const SizedBox(height: 16),
-                    // The access code card used to sit here, duplicating what
-                    // Invite already shows. Invite is now the single place the
-                    // code is revealed, copied, and shared.
-                    if (_isCurrentUserHost()) ...[
-                      _rideActionPanel(primary, primaryDark),
-                      const SizedBox(height: 16),
-                      _joinRequests(primary),
-                      const SizedBox(height: 16),
-                    ] else ...[
-                      _waitingForHostCard(primary),
-                      const SizedBox(height: 16),
+                    _stitchOverview(readyCount),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Text(
+                          'Riders (${crew.length})',
+                          style: AppTypography.titleMedium,
+                        ),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: _showInviteActions,
+                          icon: const Icon(Icons.person_add_alt_1_rounded),
+                          label: const Text('Invite'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (crew.isEmpty)
+                      _emptyCrewCard()
+                    else
+                      ...crew.map(_stitchRiderRow),
+                    if (_isCurrentUserHost() && pendingRequests.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      _joinRequests(AppColors.primary),
                     ],
-                    _participants(primary, forest),
-                    const SizedBox(height: 16),
-                    _briefing(forest),
+                    const SizedBox(height: 24),
+                    _briefing(AppColors.textPrimary),
                   ],
                 ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                children: [
+                  if (_isCurrentUserHost())
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        onPressed: _startRide,
+                        icon: const Icon(Icons.navigation_rounded),
+                        label: const Text('Start group ride'),
+                      ),
+                    )
+                  else
+                    _waitingForHostCard(AppColors.primary),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: _showGroupChat,
+                      icon: const Icon(Icons.campaign_outlined),
+                      label: const Text('Message all riders'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -1300,6 +1568,178 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     );
   }
 
+  Widget _stitchOverview(int readyCount) {
+    return InkWell(
+      onTap: _showRouteDetails,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_rideTitle(), style: AppTypography.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Start: ${_startLocationLabel()} · ${_destinationLabel()}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.forestDark,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: AppColors.forest),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 14,
+                    color: AppColors.forestLight,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$readyCount/${crew.length} Ready',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.forestLight,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stitchRiderRow(_LobbyMember member) {
+    final isCurrent = member.id == currentUserId;
+    final ready = member.isLive;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: member.isHost ? AppColors.primary : AppColors.divider,
+        ),
+      ),
+      child: Row(
+        children: [
+          _avatar(
+            url: member.avatarUrl,
+            name: isCurrent ? 'You' : member.name,
+            radius: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        isCurrent ? '${member.name} (You)' : member.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleMedium,
+                      ),
+                    ),
+                    if (member.isHost) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryDark,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'Host',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Text(
+                  ready ? 'At starting point' : 'En route',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            ready ? Icons.check_circle_rounded : Icons.schedule_rounded,
+            size: 20,
+            color: ready ? AppColors.success : AppColors.warning,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyCrewCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.groups_2_outlined, size: 32),
+          const SizedBox(height: 8),
+          Text('Build your riding crew', style: AppTypography.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Invite your first rider to get this journey moving.',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _showInviteActions,
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            label: const Text('Invite your first rider'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ignore: unused_element
   Widget _topBar(Color primary) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -1339,6 +1779,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _rideDetailsCard(Color primary, Color forest, Color sand) {
     return Container(
       decoration: BoxDecoration(
@@ -1732,6 +2173,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _participants(Color primary, Color forest) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2044,6 +2486,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _rideActionPanel(Color primary, Color primaryDark) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -2266,6 +2709,7 @@ class _LobbyMember {
     required this.bike,
     required this.avatarUrl,
     required this.isHost,
+    required this.isLive,
   });
 
   final String id;
@@ -2273,6 +2717,7 @@ class _LobbyMember {
   final String bike;
   final String avatarUrl;
   final bool isHost;
+  final bool isLive;
 }
 
 class _LobbyRequest {

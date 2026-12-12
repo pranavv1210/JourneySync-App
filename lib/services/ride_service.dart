@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'supabase_service.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/ride_member.dart';
@@ -18,10 +21,27 @@ class RideService {
     String creatorId, {
     int limit = 5,
   }) async {
-    final rows = await _supabaseService.fetchRecentRidesByCreator(
-      creatorId: creatorId,
-      limit: limit,
-    );
+    final key = 'offline:recentRides:$creatorId';
+    List<Map<String, dynamic>> rows;
+    try {
+      rows = await _supabaseService.fetchRecentRidesByCreator(
+        creatorId: creatorId,
+        limit: limit,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, jsonEncode(rows));
+    } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = prefs.getString(key);
+      if (encoded == null || encoded.isEmpty) rethrow;
+      final decoded = jsonDecode(encoded);
+      if (decoded is! List) rethrow;
+      rows = decoded
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .take(limit)
+          .toList(growable: false);
+    }
     final rides =
         rows.map(_toRideRecord).where((ride) => !ride.archived).toList();
     return _attachParticipantCounts(rides);
@@ -31,13 +51,30 @@ class RideService {
     String currentUserId, {
     int limit = 50,
   }) async {
-    final rows = await _supabaseService.fetchNearbyRides(
-      // Deliberately empty: the host's own rides are wanted on the radar so a
-      // freshly created ride confirms itself immediately. searchNearbyRides
-      // tags them instead of dropping them.
-      excludeCreatorId: '',
-      limit: limit,
-    );
+    final key = 'offline:nearbyRides:$currentUserId';
+    List<Map<String, dynamic>> rows;
+    try {
+      rows = await _supabaseService.fetchNearbyRides(
+        // Deliberately empty: the host's own rides are wanted on the radar so a
+        // freshly created ride confirms itself immediately. searchNearbyRides
+        // tags them instead of dropping them.
+        excludeCreatorId: '',
+        limit: limit,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, jsonEncode(rows));
+    } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = prefs.getString(key);
+      if (encoded == null || encoded.isEmpty) rethrow;
+      final decoded = jsonDecode(encoded);
+      if (decoded is! List) rethrow;
+      rows = decoded
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .take(limit)
+          .toList(growable: false);
+    }
     return rows.map(_toRideRecord).toList();
   }
 
@@ -128,9 +165,12 @@ class RideService {
     }
 
     final rideIds = filtered.map((r) => r.id).toList();
-    final participants = await _supabaseService.fetchParticipantsByRideIds(
-      rideIds,
-    );
+    List<Map<String, dynamic>> participants;
+    try {
+      participants = await _supabaseService.fetchParticipantsByRideIds(rideIds);
+    } catch (_) {
+      participants = <Map<String, dynamic>>[];
+    }
     final participantCounts = _countByRideId(participants);
 
     final joinedRows = await _supabaseService.fetchParticipantsByUser(
@@ -425,9 +465,12 @@ class RideService {
   ) async {
     if (rides.isEmpty) return rides;
     final rideIds = rides.map((ride) => ride.id).toList();
-    final participants = await _supabaseService.fetchParticipantsByRideIds(
-      rideIds,
-    );
+    List<Map<String, dynamic>> participants;
+    try {
+      participants = await _supabaseService.fetchParticipantsByRideIds(rideIds);
+    } catch (_) {
+      return rides;
+    }
     final counts = _countByRideId(participants);
 
     return rides

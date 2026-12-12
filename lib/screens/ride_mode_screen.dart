@@ -39,6 +39,7 @@ import '../theme/app_theme.dart';
 import '../models/presence_info.dart';
 import '../models/ride_route.dart';
 import 'ride_summary_screen.dart';
+import 'active_ride_settings_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // RideModeScreen — Production-Grade Live Rider Tracking
@@ -996,8 +997,8 @@ class _RideModeScreenState extends State<RideModeScreen>
                   'be recorded and the emergency call options will open. '
                   'Riders who come online will see it. JourneySync does not '
                   'contact emergency services automatically.',
-      confirmLabel: 'Send help alert',
-      cancelLabel: 'Cancel',
+      confirmLabel: 'Send SOS alert to group',
+      cancelLabel: 'Cancel and return to ride',
       destructive: true,
     );
     if (confirmed != true) return;
@@ -1050,7 +1051,7 @@ class _RideModeScreenState extends State<RideModeScreen>
                         mode: LaunchMode.externalApplication,
                       ),
                   icon: const Icon(Icons.call_rounded),
-                  label: const Text('Call India emergency services — 112'),
+                  label: const Text('Call emergency services'),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -2202,43 +2203,62 @@ class _RideModeScreenState extends State<RideModeScreen>
           ),
 
           // Live riders count + tracking dot
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: _HUDPill(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _trackingPulse,
-                      builder:
-                          (context, _) => Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.lerp(
-                                const Color(0xFF4CAF50),
-                                const Color(0xFF81C784),
-                                _trackingPulse.value,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton.filledTonal(
+                tooltip: 'Ride settings',
+                onPressed: () async {
+                  final result = await Navigator.push<String>(
+                    context,
+                    buildAppRoute(
+                      ActiveRideSettingsScreen(rideId: widget.rideId),
+                    ),
+                  );
+                  if (result == 'ended' && mounted) {
+                    await _handleRemoteRideCompleted();
+                  }
+                },
+                icon: const Icon(Icons.tune_rounded),
+              ),
+              const SizedBox(width: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: _HUDPill(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _trackingPulse,
+                        builder:
+                            (context, _) => Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color.lerp(
+                                  const Color(0xFF4CAF50),
+                                  const Color(0xFF81C784),
+                                  _trackingPulse.value,
+                                ),
                               ),
                             ),
-                          ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$liveCount LIVE',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E7D32),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Text(
+                        '$liveCount LIVE',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2E7D32),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
