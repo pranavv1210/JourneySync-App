@@ -48,13 +48,16 @@ img, svg, video { max-width: 100%; }
 .material-symbols-outlined { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; }
 .stitch-page { min-height: 100svh; overflow-x: clip; background: #10110F; }
 .stitch-home-mobile { display: none; }
+.stitch-home-desktop { padding-top: 80px; }
 #formFeedback:empty { display: none; }
 
 [data-home-section], .section-anchor { scroll-margin-top: 88px; }
 .section-anchor { display: block; position: relative; top: -88px; visibility: hidden; }
 .js-site-header {
-  position: sticky !important;
+  position: fixed !important;
   top: 0;
+  left: 50%;
+  right: auto;
   z-index: 60;
   width: 100%;
   margin-inline: auto;
@@ -62,13 +65,13 @@ img, svg, video { max-width: 100%; }
   border: 1px solid transparent !important;
   backdrop-filter: blur(12px) saturate(120%);
   -webkit-backdrop-filter: blur(12px) saturate(120%);
-  transform: translateZ(0);
+  transform: translateX(-50%) translateZ(0);
   transition: top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), border-radius 420ms cubic-bezier(.22,1,.36,1), background-color 240ms ease, border-color 240ms ease, box-shadow 420ms cubic-bezier(.22,1,.36,1), backdrop-filter 240ms ease;
 }
 .js-site-header.is-scrolled {
   top: 12px;
   width: min(1180px, calc(100% - 32px));
-  border-radius: 22px;
+  border-radius: 30px;
   background: linear-gradient(135deg, rgb(34 37 33 / .84), rgb(16 17 15 / .72)) !important;
   border-color: rgb(255 255 255 / .13) !important;
   box-shadow: 0 18px 55px rgb(0 0 0 / .42), inset 0 1px 0 rgb(255 255 255 / .1), inset 0 -1px 0 rgb(217 119 6 / .12);
@@ -124,17 +127,22 @@ body.menu-open { overflow: hidden; }
 .homepage-embedded-inner { width: min(1280px, 100%); margin-inline: auto; }
 .homepage-embedded-inner > header:first-child { margin-bottom: 32px; }
 .homepage-embedded-inner form { scroll-margin-top: 104px; }
-.stitch-download-qr {
-  width: min(760px, calc(100% - 48px)); margin: 36px auto 0; padding: 24px;
-  display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 28px;
-  border: 1px solid #30312E; border-radius: 24px; background: #191B18;
+.stitch-download-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) 244px; align-items: center; gap: clamp(36px, 6vw, 88px);
+  padding: clamp(32px, 5vw, 64px) !important; text-align: left !important; border-radius: 32px !important;
+  background: radial-gradient(circle at 88% 16%, rgb(217 119 6 / .12), transparent 30%), linear-gradient(135deg, #191B18, #141613) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 28px 70px rgb(0 0 0 / .22);
 }
-.stitch-download-qr > a { display: block; padding: 10px; border-radius: 16px; background: #F4EFEA; }
-.stitch-download-qr img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.stitch-download-qr > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.stitch-download-qr strong { color: #F4EFEA; font: 700 24px/30px "Archivo", sans-serif; }
-.stitch-download-qr span { color: #ACABA8; font: 400 15px/23px "Commissioner", sans-serif; }
-.stitch-download-qr [data-component-type="button"] { min-height: 48px; padding: 12px 20px; border-radius: 12px; background: #D97706; color: #10110F; font-weight: 700; }
+.stitch-download-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 18px; }
+.stitch-download-copy h2 { margin: 0; max-width: 680px; text-wrap: balance; }
+.stitch-download-copy p { margin: 0; max-width: 620px; }
+.stitch-download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
+.stitch-download-actions [data-component-type="button"] { min-height: 52px; border-radius: 16px; padding-inline: 24px; }
+.stitch-download-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stitch-download-qr > a { display: block; width: 220px; padding: 10px; border-radius: 22px; background: #F4EFEA; box-shadow: 0 18px 44px rgb(0 0 0 / .32); }
+.stitch-download-qr img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.stitch-download-qr strong { color: #F4EFEA; font: 700 18px/24px "Archivo", sans-serif; }
+.stitch-download-qr span { color: #ACABA8; font: 400 13px/19px "Commissioner", sans-serif; text-align: center; }
 
 @keyframes hero-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -142,14 +150,19 @@ body.menu-open { overflow: hidden; }
 
 @media (max-width: 767px) {
   .stitch-home-desktop { display: none; }
-  .stitch-home-mobile { display: block; }
+  .stitch-home-mobile { display: block; padding-top: 64px; }
   [data-home-section], .section-anchor { scroll-margin-top: 72px; }
   .homepage-embedded-section { padding: 48px 16px; }
+  .stitch-download-card { grid-template-columns: 1fr; padding: 28px 20px !important; border-radius: 24px !important; text-align: center !important; }
+  .stitch-download-copy { align-items: center; }
+  .stitch-download-actions { justify-content: center; width: 100%; }
+  .stitch-download-actions [data-component-type="button"] { width: 100%; }
   .stitch-download-qr { display: none; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
   .motion-ready .stitch-page [data-reveal] { transform: translateY(14px); transition-duration: 480ms; }
-  .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 18px; height: 56px; padding-inline: 12px; }
+  .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 26px; height: 56px; padding-inline: 12px; }
   .js-site-header.is-scrolled > div { gap: 6px; }
+  .stitch-home-mobile #mobileDrawer { position: fixed; z-index: 59; top: 72px; left: 10px; right: 10px; border: 1px solid #30312E; border-radius: 22px; box-shadow: 0 22px 50px rgb(0 0 0 / .48); }
 }
 
 .app-modal-overlay { z-index: 100000; perspective: 1200px; }

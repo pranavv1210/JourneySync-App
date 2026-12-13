@@ -317,8 +317,8 @@ export function JoinBetaModal({
               </p>
 
               <fieldset className="space-y-3" aria-label="Select platform">
-                <legend className="text-xs font-bold uppercase tracking-[0.14em] text-[#ACABA8]">
-                  Platform
+                <legend className="font-label text-sm font-semibold text-[#F4EFEA]">
+                  Choose your platform
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {[
@@ -328,7 +328,7 @@ export function JoinBetaModal({
                     <button
                       key={item.key}
                       type="button"
-                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition ${
+                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-3 font-label text-sm font-semibold transition ${
                         platform === item.key
                           ? 'border-[#FA9129] bg-[#4D2600]/75 text-[#FFDCC3] shadow-[0_0_24px_rgba(217,119,6,0.16)]'
                           : 'border-white/10 bg-white/[0.055] text-[#F4EFEA] hover:border-white/20 hover:bg-white/[0.09]'
@@ -363,7 +363,7 @@ export function JoinBetaModal({
                       setError('');
                       markStarted();
                     }}
-                    className="w-full rounded-xl border border-white/12 bg-black/20 py-3 pl-10 pr-4 text-sm text-[#F4EFEA] outline-none transition placeholder:text-[#777975] focus:border-[#FA9129] focus:ring-2 focus:ring-[#D97706]/20"
+                    className="w-full rounded-2xl border border-white/12 bg-black/20 py-3.5 pl-10 pr-4 font-body text-sm text-[#F4EFEA] outline-none transition placeholder:text-[#777975] focus:border-[#FA9129] focus:ring-2 focus:ring-[#D97706]/20"
                     placeholder="you@example.com"
                     aria-invalid={Boolean(error)}
                     required
@@ -380,7 +380,7 @@ export function JoinBetaModal({
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#d46211] px-4 text-sm font-bold text-white transition hover:bg-[#b6520e] disabled:cursor-not-allowed disabled:bg-orange-300"
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D97706] px-4 font-label text-sm font-bold text-[#10110F] transition hover:bg-[#FA9129] disabled:cursor-not-allowed disabled:bg-[#704317] disabled:text-[#ACABA8]"
               >
                 {status === 'submitting' ? (
                   <>

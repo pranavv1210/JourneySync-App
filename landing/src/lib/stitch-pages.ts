@@ -98,12 +98,13 @@ function addSectionId(html: string, text: string, id: string, mobile = false) {
 function addDesktopDownloadQr(html: string) {
   const marker = html.indexOf('Your next journey starts here.');
   if (marker < 0) return html;
+  const sectionStart = html.lastIndexOf('<section', marker);
   const end = html.indexOf('</section>', marker);
-  if (end < 0) return html;
+  if (sectionStart < 0 || end < 0) return html;
   const apkUrl = `https://journeysyncrideapp.in/journeysync.apk?v=${appVersion.slice(1)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=${encodeURIComponent(apkUrl)}`;
-  const qr = `<aside class="stitch-download-qr" aria-label="Download JourneySync for Android"><a href="${apkUrl}" download><img src="${qrUrl}" width="240" height="240" alt="QR code to download the JourneySync Android APK" /></a><div><strong>Scan to download</strong><span>Open your phone camera and scan this code to download JourneySync ${appVersion} for Android.</span><a href="${apkUrl}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary">Download Android APK</a></div></aside>`;
-  return `${html.slice(0, end)}${qr}${html.slice(end)}`;
+  const replacement = `<section class="max-w-7xl mx-auto px-gutter-xl py-20"><div class="stitch-download-card border border-outline-variant"><div class="stitch-download-copy"><h2 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Your next journey starts here.</h2><p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Download JourneySync for Android to record solo rides, coordinate group journeys, and keep your crew connected.</p><div class="stitch-download-actions"><a href="${apkUrl}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label hover:bg-primary-highlight"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Download JourneySync</span></a></div></div><aside class="stitch-download-qr" aria-label="Scan to download JourneySync for Android"><a href="${apkUrl}" download><img src="${qrUrl}" width="220" height="220" alt="QR code to download the JourneySync Android APK" /></a><strong>Scan to download</strong><span>JourneySync ${appVersion} for Android</span></aside></div></section>`;
+  return `${html.slice(0, sectionStart)}${replacement}${html.slice(end + '</section>'.length)}`;
 }
 
 function buildHomepage(html: string, reference: string) {

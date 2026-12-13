@@ -122,13 +122,13 @@ export function AppModal({
             transition={{ duration: shouldReduceMotion ? 0 : 0.28, ease: 'easeOut' }}
           >
             {title && (
-              <header className={`app-modal-header sticky top-0 flex items-center gap-3 rounded-t-2xl border-b border-neutral-100 ${headerClassName}`}>
+              <header className={`app-modal-header sticky top-0 flex items-center gap-3 rounded-t-2xl border-b border-neutral-100 px-5 py-4 sm:px-6 sm:py-5 ${headerClassName}`}>
                 {Icon && (
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-orange-50 text-[#d97706]">
                     <Icon size={17} />
                   </span>
                 )}
-                <h2 id={labelledBy} className="min-w-0 truncate text-lg font-extrabold sm:text-xl">
+                <h2 id={labelledBy} className="min-w-0 truncate font-display text-xl font-bold tracking-[-0.02em] sm:text-[22px]">
                   {title}
                 </h2>
                 <button
@@ -142,7 +142,7 @@ export function AppModal({
               </header>
             )}
 
-            <div className={`app-modal-scroll overflow-y-auto ${contentClassName}`}>
+            <div className={`app-modal-scroll overflow-y-auto p-5 sm:p-6 ${contentClassName}`}>
               {children}
             </div>
           </motion.article>
