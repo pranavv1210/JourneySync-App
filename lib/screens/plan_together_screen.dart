@@ -128,7 +128,7 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
             surface: true,
             leading: JourneyBackButton(),
             eyebrow: 'Group planner',
-            title: 'Plan Together',
+            title: 'Plan together',
             subtitle:
                 'Schedule a future group ride, invite riders, and keep details editable until it starts.',
           ),
@@ -204,6 +204,17 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
                   Icons.flag_rounded,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Proposed stops',
+                    style: AppTypography.titleSmall.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 _field(
                   _stopsController,
                   'Optional stops',

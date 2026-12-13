@@ -180,7 +180,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 24),
 
                     // Settings Sections
-                    _buildSection('Account', [
+                    _buildSection('Account & Riding', [
                       _buildSettingTile(
                         icon: Icons.workspace_premium_outlined,
                         title: 'JourneySync plans',
@@ -264,7 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                     const SizedBox(height: 24),
 
-                    _buildSection('Support', [
+                    _buildSection('Safety & Support', [
                       _buildSettingTile(
                         icon: Icons.star_outline_rounded,
                         title: 'Give Feedback',

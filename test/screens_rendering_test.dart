@@ -81,7 +81,7 @@ void main() {
       expect(scaffoldFinder, findsOneWidget);
       expect(
         loaderFinder.evaluate().isNotEmpty ||
-            find.text("Let's ride, Rider").evaluate().isNotEmpty,
+            find.textContaining('Good ').evaluate().isNotEmpty,
         isTrue,
       );
     });
@@ -99,7 +99,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Ride Mode'), findsOneWidget);
+      expect(find.text('Ride settings'), findsOneWidget);
       expect(find.text('PERMISSION STATUS'), findsOneWidget);
       expect(find.text('Call rejection'), findsOneWidget);
       await tester.scrollUntilVisible(

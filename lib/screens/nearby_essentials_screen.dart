@@ -157,7 +157,8 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                     JourneyHeader(
                       surface: true,
                       leading: const JourneyBackButton(),
-                      title: widget.type.title,
+                      eyebrow: widget.type.title,
+                      title: 'Nearby essentials',
                     ),
                     Expanded(
                       child: EmptyStateCard(
@@ -184,7 +185,8 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                     JourneyHeader(
                       surface: true,
                       leading: const JourneyBackButton(),
-                      title: widget.type.title,
+                      eyebrow: widget.type.title,
+                      title: 'Nearby essentials',
                     ),
                     Expanded(
                       child: EmptyStateCard(
@@ -219,7 +221,8 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                       return JourneyHeader(
                         surface: true,
                         leading: const JourneyBackButton(),
-                        title: widget.type.title,
+                        eyebrow: widget.type.title,
+                        title: 'Nearby essentials',
                       );
                     }
                     if (index == 1) {

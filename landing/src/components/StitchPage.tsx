@@ -1,5 +1,6 @@
 import { readStitchReference } from '@/lib/stitch-pages';
 import { StitchInteractions } from '@/components/StitchInteractions';
+import { StitchBetaBridge } from '@/components/StitchBetaBridge';
 
 export function StitchPage({
   reference,
@@ -13,6 +14,7 @@ export function StitchPage({
     <div className={`stitch-page ${page.bodyClass} ${className}`}>
       <div dangerouslySetInnerHTML={{ __html: page.body }} />
       <StitchInteractions />
+      <StitchBetaBridge />
     </div>
   );
 }

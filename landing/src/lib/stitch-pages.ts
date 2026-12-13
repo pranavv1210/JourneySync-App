@@ -184,6 +184,13 @@ export function readStitchReference(reference: string) {
   const source = sourceFor(reference);
   const bodyClass = source.match(/<body class="([^"]*)"/i)?.[1] ?? '';
   let body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? '';
+  body = body
+    .replace(/onclick="openEarlyAccessModal\(\)"/gi, 'data-open-beta')
+    .replace(/onclick="closeEarlyAccessModal\(\)"/gi, 'data-close-beta')
+    .replace(
+      /href="[^"]*web-download[^"]*#early-access-signup"/gi,
+      'href="#early-access-signup" data-open-beta',
+    );
   body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
   body = body.replace(/\son\w+="[^"]*"/gi, '');
   const homepage = reference === 'web_homepage_desktop' || reference === 'web_homepage_mobile';

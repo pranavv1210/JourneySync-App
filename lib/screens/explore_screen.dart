@@ -169,7 +169,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
           const SizedBox(height: 28),
           Text(
-            _query.isEmpty ? 'Discover JourneySync' : 'Search results',
+            _query.isEmpty ? 'Popular routes nearby' : 'Search results',
             style: AppTypography.titleMedium.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,

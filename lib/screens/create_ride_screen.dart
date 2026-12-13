@@ -430,7 +430,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       child: JourneyHeader(
         surface: true,
         leading: JourneyBackButton(),
-        title: 'Create Ride',
+        title: 'Create group ride',
       ),
     );
   }

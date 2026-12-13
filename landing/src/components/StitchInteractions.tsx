@@ -81,6 +81,11 @@ export function StitchInteractions() {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
+      if (target.closest('[data-open-beta]')) {
+        event.preventDefault();
+        window.dispatchEvent(new Event('journeysync:open-beta'));
+        return;
+      }
       if (target.closest('#menuToggle')) {
         event.preventDefault();
         setMenu(!drawer?.classList.contains('is-open'));

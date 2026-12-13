@@ -31,12 +31,22 @@ void main() {
       ],
       'lib/screens/sign_in_screen.dart': ['Sign in with Google'],
       'lib/screens/explore_solo_screen.dart': ['Start solo navigation'],
+      'lib/screens/home_screen.dart': [
+        'This week',
+        'Upcoming group ride',
+        'Recent activity',
+        'Record ride',
+      ],
+      'lib/screens/explore_screen.dart': ['Popular routes nearby'],
+      'lib/screens/create_ride_screen.dart': ['Create group ride'],
       'lib/screens/plan_together_screen.dart': ['Finalize & open lobby'],
       'lib/screens/ride_lobby_screen.dart': [
         'Start group ride',
         'Message all riders',
       ],
       'lib/screens/ride_now_screen.dart': [
+        'Select ride type',
+        'Readiness',
         'Solo ride',
         'Group ride',
         'Start recording',

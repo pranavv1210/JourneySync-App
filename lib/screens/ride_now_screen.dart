@@ -83,7 +83,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
             surface: true,
             leading: JourneyBackButton(),
             eyebrow: 'Fast start',
-            title: 'Ride Now',
+            title: 'Ride now',
             subtitle:
                 'Start immediately. Make it public if nearby riders can join.',
           ),
@@ -112,6 +112,14 @@ class _RideNowScreenState extends State<RideNowScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
+          Text(
+            'Select ride type',
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -169,6 +177,14 @@ class _RideNowScreenState extends State<RideNowScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
+          Text(
+            'Readiness',
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           PremiumButton(
             label: _starting ? 'Starting recording...' : 'Start recording',
             icon: Icons.flash_on_rounded,
