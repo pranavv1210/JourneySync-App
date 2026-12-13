@@ -167,6 +167,11 @@ function buildHomepage(html: string, reference: string) {
     /JourneySync (?:\u00C2\u00B7|\u00B7) journeysyncrideapp\.in/g,
     'Made with \u2764\uFE0F for riders \u00B7 JourneySync',
   );
+  const apkPath = `/journeysync.apk?v=${appVersion.slice(1)}`;
+  result = result.replace(
+    /<a href="#download"([^>]*data-component-type="button"[^>]*)>/gi,
+    `<a href="${apkPath}" download$1>`,
+  );
   return result
     .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
     .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')
@@ -217,8 +222,28 @@ function insertOfficialLogo(html: string) {
 
 function replaceUnavailableImages(html: string) {
   return html.replace(
-    /https:\/\/lh3\.googleusercontent\.com\/aida\/[^"]+/g,
-    '/map_bg.png',
+    /<img\b[^>]*src="https:\/\/lh3\.googleusercontent\.com\/aida\/[^"]+"[^>]*>/gi,
+    (tag) => {
+      const alt = tag.match(/alt="([^"]*)"/i)?.[1].toLowerCase() ?? '';
+      const asset =
+        alt.includes('group') || alt.includes('motorcyclists')
+          ? '/ride-group-sunrise.webp'
+          : alt.includes('lone') || alt.includes('mountain pass')
+            ? '/ride-safety-navigation.webp'
+            : '/ride-hero-western-ghats.webp';
+      return tag.replace(
+        /https:\/\/lh3\.googleusercontent\.com\/aida\/[^"]+/i,
+        asset,
+      );
+    },
+  );
+}
+
+function makeDownloadPageFunctional(html: string) {
+  const apkPath = `/journeysync.apk?v=${appVersion.slice(1)}`;
+  return html.replace(
+    /<form id="downloadEarlyAccess"[\s\S]*?<\/form>/i,
+    `<div id="downloadEarlyAccess" class="flex flex-col gap-gutter-md pt-gutter-sm"><a href="${apkPath}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex min-h-[52px] items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-xl py-gutter-md font-label text-on-primary hover:bg-primary-highlight"><span class="material-symbols-outlined" aria-hidden="true">download</span><span>Download signed Android APK</span></a><p class="font-body text-body-sm text-on-surface-variant">Version ${appVersion}. If Android asks for permission, allow installation from your browser and open the completed download.</p></div>`,
   );
 }
 
@@ -241,6 +266,9 @@ export function readStitchReference(reference: string) {
   body = removeFabricatedProductValues(body);
   body = insertOfficialLogo(body);
   if (homepage) body = buildHomepage(body, reference);
+  if (reference === 'web_download_download') {
+    body = makeDownloadPageFunctional(body);
+  }
   if (reference === 'web_loading_state') {
     body = body.replace(/<h1\b/gi, '<div').replace(/<\/h1>/gi, '</div>');
   }
