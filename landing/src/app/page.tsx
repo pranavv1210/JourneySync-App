@@ -42,9 +42,22 @@ const structuredData = {
 };
 
 export default function HomePage() {
+  const earlyAccessBootstrap = `(() => {
+    if (window.__journeySyncBetaBootstrap) return;
+    window.__journeySyncBetaBootstrap = true;
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-open-beta]') : null;
+      if (!target) return;
+      event.preventDefault();
+      window.__journeySyncBetaRequested = true;
+      window.dispatchEvent(new Event('journeysync:open-beta'));
+    }, true);
+  })();`;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
+      <script dangerouslySetInnerHTML={{ __html: earlyAccessBootstrap }} />
       <span className="sr-only">{appVersion}</span>
       <StitchPage reference="web_homepage_desktop" className="stitch-home-desktop" />
       <StitchPage reference="web_homepage_mobile" className="stitch-home-mobile" interactive={false} />
