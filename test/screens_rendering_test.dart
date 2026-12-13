@@ -13,6 +13,7 @@ import 'package:journeysync/screens/plan_together_screen.dart';
 import 'package:journeysync/widgets/brand_signature.dart';
 import 'package:journeysync/widgets/premium/premium_button.dart';
 import 'package:journeysync/widgets/ride_loading_indicator.dart';
+import 'package:journeysync/widgets/journey_bottom_nav.dart';
 
 void main() {
   testWidgets('JourneySync brand signature remains readable on mobile', (
@@ -51,6 +52,41 @@ void main() {
   });
 
   group('Screen Rendering Tests', () {
+    testWidgets('bottom navigation stays docked on tall phones', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: const Text('Home content'),
+            bottomNavigationBar: JourneyBottomNav(
+              onCreate: () {},
+              destinations: List.generate(
+                4,
+                (index) => JourneyBottomNavDestination(
+                  icon: Icons.home_rounded,
+                  label: 'Tab $index',
+                  onTap: () {},
+                  active: index == 0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final nav = tester.getRect(find.byType(JourneyBottomNav));
+      expect(nav.height, lessThan(120));
+      expect(nav.bottom, closeTo(960, 1));
+      expect(find.text('Home content'), findsOneWidget);
+    });
+
     testWidgets('LoginScreen renders header, title, and buttons successfully', (
       WidgetTester tester,
     ) async {

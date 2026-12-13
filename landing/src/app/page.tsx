@@ -47,7 +47,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <span className="sr-only">{appVersion}</span>
       <StitchPage reference="web_homepage_desktop" className="stitch-home-desktop" />
-      <StitchPage reference="web_homepage_mobile" className="stitch-home-mobile" />
+      <StitchPage reference="web_homepage_mobile" className="stitch-home-mobile" interactive={false} />
     </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import Link from 'next/link';
 import { AppModal } from './AppModal';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -142,8 +141,9 @@ export function JoinBetaModal({
     trackBetaEvent('beta_form_started');
   };
 
-  const fireSuccessConfetti = () => {
+  const fireSuccessConfetti = async () => {
     if (shouldReduceMotion) return;
+    const { default: confetti } = await import('canvas-confetti');
     confetti({
       particleCount: 50,
       spread: 50,
@@ -227,7 +227,7 @@ export function JoinBetaModal({
     setStatus(platform === 'ios' ? 'ios_waitlist' : 'success');
     trackBetaEvent('beta_success');
     void sendWelcomeEmail(normalizedEmail, platform);
-    if (platform === 'android') fireSuccessConfetti();
+    if (platform === 'android') void fireSuccessConfetti();
   };
 
   const statusTitle =
@@ -286,7 +286,7 @@ export function JoinBetaModal({
               className="space-y-5 py-4 text-center"
             >
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-orange-200 bg-orange-50 text-orange-600">
-                <span className="material-icons-round text-2xl">check_circle</span>
+                <span className="material-symbols-outlined text-2xl">check_circle</span>
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-extrabold tracking-tight">{statusTitle}</h3>
@@ -338,7 +338,7 @@ export function JoinBetaModal({
                       }}
                       aria-pressed={platform === item.key}
                     >
-                      <span className="material-icons-round text-base">{item.icon}</span>
+                      <span className="material-symbols-outlined text-base">{item.icon}</span>
                       {item.label}
                     </button>
                   ))}
@@ -348,7 +348,7 @@ export function JoinBetaModal({
               <label className="block space-y-2 text-sm font-medium text-neutral-800" htmlFor="beta-email">
                 Email
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 material-icons-round text-base">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 material-symbols-outlined text-base">
                     mail
                   </span>
                   <input
@@ -389,7 +389,7 @@ export function JoinBetaModal({
                 ) : (
                   <>
                     Join beta
-                    <span className="material-icons-round text-base">arrow_forward</span>
+                    <span className="material-symbols-outlined text-base">arrow_forward</span>
                   </>
                 )}
               </button>

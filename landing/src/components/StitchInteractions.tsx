@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 function scrollToHash(hash: string, updateHistory = true) {
   const id = decodeURIComponent(hash.replace(/^#/, '')) || 'home';
@@ -19,8 +18,6 @@ function scrollToHash(hash: string, updateHistory = true) {
 }
 
 export function StitchInteractions() {
-  const router = useRouter();
-
   useEffect(() => {
     document.documentElement.classList.add('motion-ready');
     const drawer = document.getElementById('mobileDrawer');
@@ -50,7 +47,9 @@ export function StitchInteractions() {
         observer.unobserve(entry.target);
       }
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => revealObserver.observe(element));
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
+      if (element.offsetParent !== null) revealObserver.observe(element);
+    });
 
     let frame = 0;
     const onScroll = () => {
@@ -103,10 +102,6 @@ export function StitchInteractions() {
         if (scrollToHash(href)) setMenu(false);
         return;
       }
-      if (href?.startsWith('/') && !href.startsWith('/journeysync.apk')) {
-        event.preventDefault();
-        router.push(href);
-      }
     };
 
     const onPopState = () => { if (location.hash) scrollToHash(location.hash, false); };
@@ -142,7 +137,7 @@ export function StitchInteractions() {
       removeEventListener('scroll', onScroll); removeEventListener('popstate', onPopState);
       if (frame) cancelAnimationFrame(frame); revealObserver.disconnect(); document.body.classList.remove('menu-open');
     };
-  }, [router]);
+  }, []);
 
   return null;
 }

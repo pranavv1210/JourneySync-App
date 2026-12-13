@@ -119,6 +119,7 @@ class _CreateRideButtonState extends State<_CreateRideButton> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(

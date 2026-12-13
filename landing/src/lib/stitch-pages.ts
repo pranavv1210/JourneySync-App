@@ -145,6 +145,28 @@ function buildHomepage(html: string, reference: string) {
   result = result
     .replace(/(<a href="#download"[^>]*>)\s*Contact Support\s*(<\/a>)/gi, '$1Download Android$2')
     .replace(/(<a href="#download"[^>]*>)\s*Contact\s*(<\/a>)/gi, '$1Download$2');
+  if (mobile) {
+    const footer = result.indexOf('<footer');
+    const terms = footer < 0 ? -1 : result.indexOf('<a href="/terms"', footer);
+    if (terms > footer) {
+      const careers = '<a href="/careers" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Careers</a>';
+      result = `${result.slice(0, terms)}${careers}${result.slice(terms)}`;
+    }
+  } else {
+    const support = result.indexOf('>Support</h3>');
+    const supportEnd = support < 0 ? -1 : result.indexOf('</div>', support);
+    if (support >= 0 && supportEnd > support) {
+      const block = result.slice(support, supportEnd).replace(
+        /<a href="#download"([^>]*)>Download<\/a>/i,
+        '<a href="/careers"$1>Careers</a>',
+      );
+      result = `${result.slice(0, support)}${block}${result.slice(supportEnd)}`;
+    }
+  }
+  result = result.replace(
+    /JourneySync (?:\u00C2\u00B7|\u00B7) journeysyncrideapp\.in/g,
+    'Made with \u2764\uFE0F for riders \u00B7 JourneySync',
+  );
   return result
     .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
     .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')
