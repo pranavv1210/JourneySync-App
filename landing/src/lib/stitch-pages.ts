@@ -107,6 +107,41 @@ function addDesktopDownloadQr(html: string) {
   return `${html.slice(0, sectionStart)}${replacement}${html.slice(end + '</section>'.length)}`;
 }
 
+function moveAnnouncementAboveHeader(html: string) {
+  const marker = html.indexOf('Early access is open');
+  const headerStart = html.indexOf('<header data-site-header');
+  if (marker < 0 || headerStart < 0) return html;
+
+  const bannerStart = html.lastIndexOf('<a ', marker);
+  const bannerEnd = html.indexOf('</a>', marker);
+  if (bannerStart < 0 || bannerEnd < 0) return html;
+
+  const banner = html
+    .slice(bannerStart, bannerEnd + 4)
+    .replace('<a ', '<a data-announcement-banner ');
+  const withoutBanner = `${html.slice(0, bannerStart)}${html.slice(bannerEnd + 4)}`;
+  const insertion = withoutBanner.indexOf('<header data-site-header');
+  return `${withoutBanner.slice(0, insertion)}${banner}${withoutBanner.slice(insertion)}`;
+}
+
+function orderHomepageNavigation(html: string) {
+  const order = ['#about', '#features', '#safety', '#how-it-works', '#faq', '#download'];
+  return html.replace(
+    /(<nav\b[^>]*(?:Primary navigation|mobileDrawer)[^>]*>)([\s\S]*?)(<\/nav>)/gi,
+    (match, opening: string, content: string, closing: string) => {
+      const links = content.match(/<a\b[\s\S]*?<\/a>/gi);
+      if (!links?.length) return match;
+      const byHref = new Map(
+        links.map((link) => [link.match(/href="([^"]+)"/i)?.[1], link]),
+      );
+      const ordered = order.map((href) => byHref.get(href)).filter(Boolean);
+      return ordered.length === order.length
+        ? `${opening}${ordered.join('')}${closing}`
+        : match;
+    },
+  );
+}
+
 function buildHomepage(html: string, reference: string) {
   const mobile = reference === 'web_homepage_mobile';
   let result = html
@@ -173,6 +208,8 @@ function buildHomepage(html: string, reference: string) {
     /<a href="#download"([^>]*data-component-type="button"[^>]*)>/gi,
     `<a href="${apkPath}" download$1>`,
   );
+  result = moveAnnouncementAboveHeader(result);
+  result = orderHomepageNavigation(result);
   return result
     .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
     .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')

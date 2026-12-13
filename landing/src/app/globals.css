@@ -55,7 +55,7 @@ img, svg, video { max-width: 100%; }
 .section-anchor { display: block; position: relative; top: -88px; visibility: hidden; }
 .js-site-header {
   position: fixed !important;
-  top: 0;
+  top: 40px;
   left: 50%;
   right: auto;
   z-index: 60;
@@ -79,6 +79,7 @@ img, svg, video { max-width: 100%; }
   -webkit-backdrop-filter: blur(22px) saturate(155%);
   overflow: hidden;
 }
+.js-site-header [data-open-beta] { border-radius: 22px !important; }
 .js-site-header::before {
   content: "";
   position: absolute;
@@ -161,6 +162,8 @@ body.menu-open { overflow: hidden; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
   .motion-ready .stitch-page [data-reveal] { transform: translateY(14px); transition-duration: 480ms; }
   .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 26px; height: 56px; padding-inline: 12px; }
+  .js-site-header:not(.is-scrolled) { top: 48px; }
+  .js-site-header [data-open-beta] { border-radius: 18px !important; }
   .js-site-header.is-scrolled > div { gap: 6px; }
   .stitch-home-mobile #mobileDrawer { position: fixed; z-index: 59; top: 72px; left: 10px; right: 10px; border: 1px solid #30312E; border-radius: 22px; box-shadow: 0 22px 50px rgb(0 0 0 / .48); }
 }

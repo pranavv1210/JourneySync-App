@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
+import { Apple } from 'lucide-react';
 import { AppModal } from './AppModal';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackBetaEvent } from '@/lib/tracking';
@@ -322,8 +323,16 @@ export function JoinBetaModal({
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { key: 'android', label: 'Android', icon: 'android' },
-                    { key: 'ios', label: 'iOS', icon: 'phone_iphone' },
+                    {
+                      key: 'android',
+                      label: 'Android',
+                      icon: <span className="material-symbols-outlined text-[19px]">android</span>,
+                    },
+                    {
+                      key: 'ios',
+                      label: 'iOS',
+                      icon: <Apple size={19} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />,
+                    },
                   ].map((item) => (
                     <button
                       key={item.key}
@@ -339,7 +348,7 @@ export function JoinBetaModal({
                       }}
                       aria-pressed={platform === item.key}
                     >
-                      <span className="material-symbols-outlined text-base">{item.icon}</span>
+                      {item.icon}
                       {item.label}
                     </button>
                   ))}
