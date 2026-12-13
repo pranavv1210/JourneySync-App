@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = `/${(await params).slug}`;
   const details = metadataForRoute(route);
   if (!details) return {};
-  const duplicateMarketingRoutes = new Set(['/about', '/contact', '/download', '/faq', '/features', '/how-it-works', '/safety']);
+  const duplicateMarketingRoutes = new Set(['/about', '/download', '/faq', '/features', '/how-it-works', '/safety']);
   return {
     ...details,
     alternates: { canonical: duplicateMarketingRoutes.has(route) ? '/' : route },

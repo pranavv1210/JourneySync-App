@@ -6,7 +6,7 @@ const port = process.env.CHROME_DEBUG_PORT ?? '9222';
 const baseUrl = process.env.QA_BASE_URL ?? 'http://127.0.0.1:3000';
 const outputDir = process.env.QA_OUTPUT_DIR ?? path.join(os.tmpdir(), 'journeysync-responsive-qa');
 const widths = [1920, 1440, 1366, 1024, 768, 430, 390, 375, 360];
-const routes = ['/', '/contact', '/how-it-works', '/about', '/download', '/terms', '/features', '/safety', '/faq', '/privacy', '/cookies', '/community-guidelines', '/safety-guidelines', '/account-deletion', '/404', '/500', '/maintenance', '/offline', '/403'];
+const routes = ['/', '/how-it-works', '/about', '/download', '/terms', '/features', '/safety', '/faq', '/privacy', '/cookies', '/community-guidelines', '/safety-guidelines', '/account-deletion', '/404', '/500', '/maintenance', '/offline', '/403'];
 const target = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json())).find((item) => item.type === 'page');
 if (!target?.webSocketDebuggerUrl) throw new Error('No Chromium page target is available.');
 const socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -34,7 +34,7 @@ for (const route of routes) {
   }
 }
 
-const sectionKeys = ['home', 'features', 'how-it-works', 'safety', 'about', 'faq', 'contact', 'download'];
+const sectionKeys = ['home', 'features', 'how-it-works', 'safety', 'about', 'faq', 'download'];
 const interactionResults = [];
 for (const width of [1440, 390]) {
   await send('Emulation.setDeviceMetricsOverride', { width, height: width === 1440 ? 900 : 844, deviceScaleFactor: 1, mobile: width < 768 });

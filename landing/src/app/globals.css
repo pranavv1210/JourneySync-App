@@ -101,6 +101,17 @@ body.menu-open { overflow: hidden; }
 .homepage-embedded-inner { width: min(1280px, 100%); margin-inline: auto; }
 .homepage-embedded-inner > header:first-child { margin-bottom: 32px; }
 .homepage-embedded-inner form { scroll-margin-top: 104px; }
+.stitch-download-qr {
+  width: min(760px, calc(100% - 48px)); margin: 36px auto 0; padding: 24px;
+  display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 28px;
+  border: 1px solid #30312E; border-radius: 24px; background: #191B18;
+}
+.stitch-download-qr > a { display: block; padding: 10px; border-radius: 16px; background: #F4EFEA; }
+.stitch-download-qr img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.stitch-download-qr > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.stitch-download-qr strong { color: #F4EFEA; font: 700 24px/30px "Archivo", sans-serif; }
+.stitch-download-qr span { color: #ACABA8; font: 400 15px/23px "Commissioner", sans-serif; }
+.stitch-download-qr [data-component-type="button"] { min-height: 48px; padding: 12px 20px; border-radius: 12px; background: #D97706; color: #10110F; font-weight: 700; }
 
 @keyframes hero-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -111,6 +122,7 @@ body.menu-open { overflow: hidden; }
   .stitch-home-mobile { display: block; }
   [data-home-section], .section-anchor { scroll-margin-top: 72px; }
   .homepage-embedded-section { padding: 48px 16px; }
+  .stitch-download-qr { display: none; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
   .motion-ready .stitch-page [data-reveal] { transform: translateY(14px); transition-duration: 480ms; }
 }

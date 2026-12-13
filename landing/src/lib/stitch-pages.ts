@@ -5,7 +5,6 @@ export const stitchRoutes = {
   '/about': 'web_about_about',
   '/account-deletion': 'web_account_deletion_account_deletion',
   '/community-guidelines': 'web_community_guidelines_community_guidelines',
-  '/contact': 'web_contact_contact',
   '/cookies': 'web_cookie_policy_cookies',
   '/download': 'web_download_download',
   '/faq': 'web_faq_faq',
@@ -33,7 +32,7 @@ const exportLinks: Record<string, string> = {
   'web-safety': '/safety',
   'web-about': '/about',
   'web-faq': '/faq',
-  'web-contact': '/contact',
+  'web-contact': '/download',
   'web-download': '/download',
   'web-terms': '/terms',
   'web-privacy': '/privacy',
@@ -50,7 +49,7 @@ const homepageLinks: Record<string, string> = {
   'web-safety': '#safety',
   'web-about': '#about',
   'web-faq': '#faq',
-  'web-contact': '#contact',
+  'web-contact': '#download',
   'web-download': '#download',
 };
 
@@ -66,6 +65,13 @@ function correctExportLinks(html: string, homepage = false) {
     const route = homepage ? homepageLinks[key] ?? exportLinks[key] : exportLinks[key];
     return route ? `href="${route}"` : match;
   });
+}
+
+function replaceContactNavigation(html: string) {
+  return html.replace(
+    /(<a\b[^>]*href="\.\.\/web-contact\/[^\"]+"[^>]*>)[\s\S]*?<\/a>/gi,
+    '$1Download</a>',
+  );
 }
 
 function mainContent(reference: string) {
@@ -87,6 +93,17 @@ function addSectionId(html: string, text: string, id: string, mobile = false) {
   if (start < 0) return html;
   const elementId = mobile ? `${id}-mobile` : id;
   return `${html.slice(0, start)}<section id="${elementId}" data-section-key="${id}" data-home-section data-reveal${html.slice(start + 8)}`;
+}
+
+function addDesktopDownloadQr(html: string) {
+  const marker = html.indexOf('Your next journey starts here.');
+  if (marker < 0) return html;
+  const end = html.indexOf('</section>', marker);
+  if (end < 0) return html;
+  const apkUrl = `https://journeysyncrideapp.in/journeysync.apk?v=${appVersion.slice(1)}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=${encodeURIComponent(apkUrl)}`;
+  const qr = `<aside class="stitch-download-qr" aria-label="Download JourneySync for Android"><a href="${apkUrl}" download><img src="${qrUrl}" width="240" height="240" alt="QR code to download the JourneySync Android APK" /></a><div><strong>Scan to download</strong><span>Open your phone camera and scan this code to download JourneySync ${appVersion} for Android.</span><a href="${apkUrl}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary">Download Android APK</a></div></aside>`;
+  return `${html.slice(0, end)}${qr}${html.slice(end)}`;
 }
 
 function buildHomepage(html: string, reference: string) {
@@ -123,8 +140,11 @@ function buildHomepage(html: string, reference: string) {
 
   const suffix = mobile ? '-mobile' : '';
   const faq = `<section id="faq${suffix}" data-section-key="faq" data-home-section data-reveal class="homepage-embedded-section"><div class="homepage-embedded-inner">${mainContent('web_faq_faq')}</div></section>`;
-  const contact = `<section id="contact${suffix}" data-section-key="contact" data-home-section data-reveal class="homepage-embedded-section"><div class="homepage-embedded-inner">${mainContent('web_contact_contact')}</div></section>`;
-  result = result.replace(new RegExp(`(<section id="download${suffix}")`), `${faq}${contact}$1`);
+  result = result.replace(new RegExp(`(<section id="download${suffix}")`), `${faq}$1`);
+  if (!mobile) result = addDesktopDownloadQr(result);
+  result = result
+    .replace(/(<a href="#download"[^>]*>)\s*Contact Support\s*(<\/a>)/gi, '$1Download Android$2')
+    .replace(/(<a href="#download"[^>]*>)\s*Contact\s*(<\/a>)/gi, '$1Download$2');
   return result
     .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
     .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')
@@ -193,6 +213,7 @@ export function readStitchReference(reference: string) {
     );
   body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
   body = body.replace(/\son\w+="[^"]*"/gi, '');
+  body = replaceContactNavigation(body);
   const homepage = reference === 'web_homepage_desktop' || reference === 'web_homepage_mobile';
   body = correctExportLinks(body, homepage);
   body = removeFabricatedProductValues(body);

@@ -38,6 +38,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [
+      {
+        source: '/contact',
+        destination: '/download',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -24,7 +24,7 @@ export type ComparisonRow = {
 export type FaqItem = { question: string; answer: string };
 export type BuiltByBullet = { text: string; icon: string };
 
-export const appVersion = 'v1.17.1';
+export const appVersion = 'v1.17.2';
 export const apkDownloadPath = `/journeysync.apk?v=${appVersion.slice(1)}`;
 export const siteUrl = 'https://journeysyncrideapp.in';
 
@@ -246,7 +246,7 @@ export const footerGroups = [
       { label: 'About Us', infoKey: 'about' },
       { label: 'Careers', infoKey: 'careers' },
       { label: 'Blog', infoKey: 'blog' },
-      { label: 'Contact', infoKey: 'contact' },
+      { label: 'Download', href: apkDownloadPath },
     ],
   },
   {
