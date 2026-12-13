@@ -270,8 +270,9 @@ export function JoinBetaModal({
       title="Join the JourneySync beta"
       labelledBy="join-beta-title"
       size="md"
-      panelClassName="border-white/60 bg-[linear-gradient(140deg,rgba(255,255,255,0.96),rgba(255,248,241,0.9))] text-neutral-950 shadow-[0_30px_80px_rgba(0,0,0,0.28)]"
-      headerClassName="bg-white/90 text-neutral-950"
+      maxWidth="32rem"
+      panelClassName="border-white/12 bg-[linear-gradient(145deg,rgba(34,37,33,0.94),rgba(16,17,15,0.9))] text-[#F4EFEA] backdrop-blur-2xl"
+      headerClassName="border-white/10 bg-[#191B18]/72 text-[#F4EFEA]"
     >
       <div className="relative">
         <div className="pointer-events-none absolute -top-10 left-1/2 h-24 w-24 -translate-x-1/2 rounded-full bg-orange-300/40 blur-3xl" />
@@ -290,7 +291,7 @@ export function JoinBetaModal({
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-extrabold tracking-tight">{statusTitle}</h3>
-                <p className="text-sm leading-relaxed text-neutral-600">{statusMessage}</p>
+                <p className="text-sm leading-relaxed text-[#ACABA8]">{statusMessage}</p>
               </div>
               <Link
                 href="/beta/download"
@@ -311,12 +312,12 @@ export function JoinBetaModal({
               className="space-y-5"
               onSubmit={handleSubmit}
             >
-              <p className="text-sm leading-relaxed text-neutral-600">
+              <p className="text-sm leading-relaxed text-[#ACABA8]">
                 Choose your platform, enter your email, and we will guide you to the latest beta build and updates.
               </p>
 
               <fieldset className="space-y-3" aria-label="Select platform">
-                <legend className="text-xs font-bold uppercase tracking-[0.14em] text-neutral-500">
+                <legend className="text-xs font-bold uppercase tracking-[0.14em] text-[#ACABA8]">
                   Platform
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -329,8 +330,8 @@ export function JoinBetaModal({
                       type="button"
                       className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition ${
                         platform === item.key
-                          ? 'border-orange-300 bg-orange-50 text-orange-700'
-                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+                          ? 'border-[#FA9129] bg-[#4D2600]/75 text-[#FFDCC3] shadow-[0_0_24px_rgba(217,119,6,0.16)]'
+                          : 'border-white/10 bg-white/[0.055] text-[#F4EFEA] hover:border-white/20 hover:bg-white/[0.09]'
                       }`}
                       onClick={() => {
                         setPlatform(item.key);
@@ -345,10 +346,10 @@ export function JoinBetaModal({
                 </div>
               </fieldset>
 
-              <label className="block space-y-2 text-sm font-medium text-neutral-800" htmlFor="beta-email">
+              <label className="block space-y-2 text-sm font-medium text-[#F4EFEA]" htmlFor="beta-email">
                 Email
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 material-symbols-outlined text-base">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#ACABA8] material-symbols-outlined text-base">
                     mail
                   </span>
                   <input
@@ -362,7 +363,7 @@ export function JoinBetaModal({
                       setError('');
                       markStarted();
                     }}
-                    className="w-full rounded-xl border border-neutral-300 bg-white py-3 pl-10 pr-4 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-orange-300 focus:ring-2 focus:ring-orange-100"
+                    className="w-full rounded-xl border border-white/12 bg-black/20 py-3 pl-10 pr-4 text-sm text-[#F4EFEA] outline-none transition placeholder:text-[#777975] focus:border-[#FA9129] focus:ring-2 focus:ring-[#D97706]/20"
                     placeholder="you@example.com"
                     aria-invalid={Boolean(error)}
                     required
@@ -394,7 +395,7 @@ export function JoinBetaModal({
                 )}
               </button>
 
-              <p className="text-center text-xs leading-relaxed text-neutral-500">
+              <p className="text-center text-xs leading-relaxed text-[#8E908C]">
                 By joining beta, you agree to receive JourneySync beta updates and release guidance.
               </p>
             </motion.form>

@@ -56,16 +56,39 @@ img, svg, video { max-width: 100%; }
   position: sticky !important;
   top: 0;
   z-index: 60;
-  background: color-mix(in srgb, #10110F 70%, transparent) !important;
-  border-color: transparent !important;
-  transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, backdrop-filter 240ms ease;
+  width: 100%;
+  margin-inline: auto;
+  background: color-mix(in srgb, #10110F 68%, transparent) !important;
+  border: 1px solid transparent !important;
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  transform: translateZ(0);
+  transition: top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), border-radius 420ms cubic-bezier(.22,1,.36,1), background-color 240ms ease, border-color 240ms ease, box-shadow 420ms cubic-bezier(.22,1,.36,1), backdrop-filter 240ms ease;
 }
 .js-site-header.is-scrolled {
-  background: color-mix(in srgb, #10110F 92%, transparent) !important;
-  border-color: #30312E !important;
-  box-shadow: 0 12px 32px rgb(0 0 0 / .22);
-  backdrop-filter: blur(14px) saturate(125%);
+  top: 12px;
+  width: min(1180px, calc(100% - 32px));
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgb(34 37 33 / .84), rgb(16 17 15 / .72)) !important;
+  border-color: rgb(255 255 255 / .13) !important;
+  box-shadow: 0 18px 55px rgb(0 0 0 / .42), inset 0 1px 0 rgb(255 255 255 / .1), inset 0 -1px 0 rgb(217 119 6 / .12);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  overflow: hidden;
 }
+.js-site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 8%, rgb(255 255 255 / .08) 38%, transparent 62%);
+  transform: translateX(-70%);
+  transition: opacity 280ms ease, transform 700ms cubic-bezier(.22,1,.36,1);
+}
+.js-site-header.is-scrolled::before { opacity: 1; transform: translateX(70%); }
+.js-site-header > div { transition: height 420ms cubic-bezier(.22,1,.36,1), padding 420ms cubic-bezier(.22,1,.36,1); }
+.stitch-home-desktop .js-site-header.is-scrolled > div { height: 64px; padding-inline: 20px; }
 .js-site-header a[href^="#"] { position: relative; }
 .js-site-header a[href^="#"]::after {
   content: ""; position: absolute; left: 0; right: 100%; bottom: -8px; height: 2px;
@@ -115,7 +138,7 @@ body.menu-open { overflow: hidden; }
 
 @keyframes hero-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-@supports not (backdrop-filter: blur(1px)) { .js-site-header.is-scrolled { background: #10110F !important; } }
+@supports not (backdrop-filter: blur(1px)) { .js-site-header.is-scrolled { background: #191B18 !important; } }
 
 @media (max-width: 767px) {
   .stitch-home-desktop { display: none; }
@@ -125,7 +148,33 @@ body.menu-open { overflow: hidden; }
   .stitch-download-qr { display: none; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
   .motion-ready .stitch-page [data-reveal] { transform: translateY(14px); transition-duration: 480ms; }
+  .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 18px; height: 56px; padding-inline: 12px; }
+  .js-site-header.is-scrolled > div { gap: 6px; }
 }
+
+.app-modal-overlay { z-index: 100000; perspective: 1200px; }
+.app-modal-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, rgb(217 119 6 / .16), transparent 38%), linear-gradient(180deg, rgb(5 6 5 / .28), rgb(5 6 5 / .72));
+}
+.app-modal-shell {
+  isolation: isolate;
+  max-height: min(760px, calc(100dvh - 32px));
+  box-shadow: 0 30px 90px rgb(0 0 0 / .62), inset 0 1px 0 rgb(255 255 255 / .12) !important;
+}
+.app-modal-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 12% 0%, rgb(250 145 41 / .17), transparent 34%), radial-gradient(circle at 92% 100%, rgb(93 160 89 / .1), transparent 30%);
+}
+.app-modal-header { backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); }
+.app-modal-scroll { overscroll-behavior: contain; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

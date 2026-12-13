@@ -134,7 +134,7 @@ export function AppModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/8 bg-black/3 text-neutral-700 transition hover:bg-black/8"
+                  className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-current opacity-80 transition hover:bg-white/[0.12] hover:opacity-100"
                   aria-label="Close modal"
                 >
                   <span className="material-symbols-outlined text-base">close</span>
