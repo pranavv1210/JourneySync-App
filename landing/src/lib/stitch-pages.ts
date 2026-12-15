@@ -103,7 +103,7 @@ function addDesktopDownloadQr(html: string) {
   if (sectionStart < 0 || end < 0) return html;
   const apkUrl = `https://journeysyncrideapp.in/journeysync.apk?v=${appVersion.slice(1)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data=${encodeURIComponent(apkUrl)}`;
-  const replacement = `<section class="max-w-7xl mx-auto px-gutter-xl py-20"><div class="stitch-download-card border border-outline-variant"><div class="stitch-download-copy"><span class="stitch-download-kicker"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Official rider beta</span><h2 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Your next journey starts here.</h2><p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Install JourneySync on Android to record solo miles, plan with your crew, see rider freshness on the map, and carry ride context into an assistance request.</p><div class="stitch-download-facts"><span><strong>${appVersion}</strong> current build</span><span><strong>Signed APK</strong> verified release</span><span><strong>Android 8+</strong> direct install</span></div><p class="stitch-download-note">After downloading, open the APK and allow installation from your browser if Android asks. Updates can be installed over the current beta without removing your account.</p><div class="stitch-download-actions"><a href="${apkUrl}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label hover:bg-primary-highlight"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Download JourneySync</span></a></div></div><aside class="stitch-download-qr" aria-label="Scan to download JourneySync for Android"><a href="${apkUrl}" download><img src="${qrUrl}" width="220" height="220" alt="QR code to download the JourneySync Android APK" /></a><strong>Scan with your phone</strong><span>Downloads ${appVersion} directly from JourneySync</span></aside></div></section>`;
+  const replacement = `<section id="download" data-section-key="download" data-home-section data-reveal class="max-w-7xl mx-auto px-gutter-xl py-20"><div class="stitch-download-card border border-outline-variant"><div class="stitch-download-copy"><span class="stitch-download-kicker"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Official rider beta</span><h2 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Your next journey starts here.</h2><p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Install JourneySync on Android to record solo miles, plan with your crew, see rider freshness on the map, and carry ride context into an assistance request.</p><div class="stitch-download-facts"><span><strong>${appVersion}</strong> current build</span><span><strong>Signed APK</strong> verified release</span><span><strong>Android 8+</strong> direct install</span></div><p class="stitch-download-note">After downloading, open the APK and allow installation from your browser if Android asks. Updates can be installed over the current beta without removing your account.</p><div class="stitch-download-actions"><a href="${apkUrl}" download data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label hover:bg-primary-highlight"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Download JourneySync</span></a></div></div><aside class="stitch-download-qr" aria-label="Scan to download JourneySync for Android"><a href="${apkUrl}" download><img src="${qrUrl}" width="220" height="220" alt="QR code to download the JourneySync Android APK" /></a><strong>Scan with your phone</strong><span>Downloads ${appVersion} directly from JourneySync</span></aside></div></section>`;
   return `${html.slice(0, sectionStart)}${replacement}${html.slice(end + '</section>'.length)}`;
 }
 
@@ -112,8 +112,24 @@ function addLiveRiderMapPreview(html: string) {
   if (start < 0) return html;
   const metrics = html.indexOf('<div class="grid grid-cols-3', start);
   if (metrics < 0) return html;
-  const preview = `<!-- Leaflet / OpenStreetMap rider preview --><div class="rider-map-preview" role="img" aria-label="OpenStreetMap preview showing a ride leader, two connected riders, and one stale rider"><img src="https://tile.openstreetmap.org/12/2930/1890.png" alt="" loading="lazy" decoding="async" /><div class="rider-map-shade"></div><svg class="rider-map-route" viewBox="0 0 360 180" aria-hidden="true"><path d="M22 144 C80 132 98 82 156 94 S244 48 334 38" pathLength="1" /></svg><span class="rider-pin rider-pin--lead" style="left:72%;top:30%"><i></i><b>Lead · live</b></span><span class="rider-pin rider-pin--you" style="left:44%;top:55%"><i></i><b>You · ±4 m</b></span><span class="rider-pin rider-pin--crew" style="left:24%;top:70%"><i></i><b>Crew · 8 s</b></span><span class="rider-pin rider-pin--stale" style="left:86%;top:62%"><i></i><b>Stale · 3 min</b></span><span class="rider-map-attribution">© OpenStreetMap contributors</span><div class="rider-map-legend"><span><i class="live"></i>Live rider</span><span><i class="stale"></i>Stale location</span><span><i class="route"></i>Group route</span></div></div>`;
-  return `${html.slice(0, start)}${preview}${html.slice(metrics)}`;
+  const preview = `<!-- In-app group map preview --><div class="rider-map-preview" role="img" aria-label="JourneySync demo map showing a ride leader, two connected riders, and one stale rider"><img src="/map_bg.png" alt="" loading="lazy" decoding="async" /><div class="rider-map-shade"></div><svg class="rider-map-route" viewBox="0 0 360 180" aria-hidden="true"><path d="M22 144 C80 132 98 82 156 94 S244 48 334 38" pathLength="1" /></svg><span class="rider-pin rider-pin--lead" style="left:72%;top:30%"><i></i><b>Lead · live</b></span><span class="rider-pin rider-pin--you" style="left:44%;top:55%"><i></i><b>You · ±4 m</b></span><span class="rider-pin rider-pin--crew" style="left:24%;top:70%"><i></i><b>Crew · 8 s</b></span><span class="rider-pin rider-pin--stale" style="left:86%;top:62%"><i></i><b>Stale · 3 min</b></span><div class="rider-map-legend"><span><i class="live"></i>Live rider</span><span><i class="stale"></i>Stale location</span><span><i class="route"></i>Group route</span></div></div>`;
+  const sectionEnd = html.indexOf('</section>', metrics);
+  const tail = sectionEnd < 0 ? html.length : sectionEnd;
+  const telemetry = html
+    .slice(metrics, tail)
+    .replace(
+      /(<span[^>]*>Distance<\/span>\s*<span[^>]*>)[\s\S]*?(<\/span>)/i,
+      (_match, prefix: string, suffix: string) => `${prefix}86.4 km${suffix}`,
+    )
+    .replace(
+      /(<span[^>]*>Duration<\/span>\s*<span[^>]*>)[\s\S]*?(<\/span>)/i,
+      (_match, prefix: string, suffix: string) => `${prefix}1h 28m${suffix}`,
+    )
+    .replace(
+      /(<span[^>]*>Crew<\/span>\s*<span[^>]*>)[\s\S]*?(<\/span>)/i,
+      (_match, prefix: string, suffix: string) => `${prefix}5 riders live${suffix}`,
+    );
+  return `${html.slice(0, start)}${preview}${telemetry}${html.slice(tail)}`;
 }
 
 function moveAnnouncementAboveHeader(html: string) {
@@ -164,12 +180,12 @@ function buildHomepage(html: string, reference: string) {
     .replace(/<main /, `<main id="${mobile ? 'home-mobile' : 'home'}" data-section-key="home" data-home-section `);
 
   if (reference === 'web_homepage_desktop') {
-    result = addSectionId(result, 'The road is better together.', 'about');
-    result = addSectionId(result, 'Everything a ride demands', 'features');
-    result = addSectionId(result, 'Every ride deserves to be remembered.', 'solo');
-    result = addSectionId(result, 'Your crew. One journey.', 'group');
-    result = addSectionId(result, 'Look out for your crew.', 'safety');
-    result = addSectionId(result, 'From garage to summit in four steps', 'how-it-works');
+    result = addSectionId(result, 'Built around the moment a rider looks back.', 'about');
+    result = addSectionId(result, 'The tools riders actually reach for', 'features');
+    result = addSectionId(result, 'A ride log that still feels like the road.', 'solo');
+    result = addSectionId(result, 'Six riders. One shared sense of where everyone is.', 'group');
+    result = addSectionId(result, 'Safety context that travels with the ride.', 'safety');
+    result = addSectionId(result, 'From group chat to moving together', 'how-it-works');
     result = addSectionId(result, 'Find your people. Find your next road.', 'community');
     result = addSectionId(result, 'Your next journey starts here.', 'download');
   } else {

@@ -66,8 +66,11 @@ export function StitchInteractions() {
           .sort((a, b) => Math.abs(a.getBoundingClientRect().top - 96) - Math.abs(b.getBoundingClientRect().top - 96))[0];
         const hashKey = decodeURIComponent(location.hash.replace(/^#/, ''));
         const hashTarget = visibleSections.find((section) => section.dataset.sectionKey === hashKey);
-        const hashTop = hashTarget?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
-        const key = hashTarget && hashTop >= 0 && hashTop < 160 ? hashKey : current?.dataset.sectionKey;
+        const hashRect = hashTarget?.getBoundingClientRect();
+        const hashIsVisible = Boolean(
+          hashRect && hashRect.top >= 0 && hashRect.top < innerHeight,
+        );
+        const key = hashTarget && hashIsVisible ? hashKey : current?.dataset.sectionKey;
         if (key) {
           document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
             const active = link.getAttribute('href') === `#${key}`;

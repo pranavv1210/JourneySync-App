@@ -186,7 +186,7 @@ body.menu-open { overflow: hidden; }
 .stitch-download-qr strong { color: #F4EFEA; font: 700 18px/24px "Archivo", sans-serif; }
 .stitch-download-qr span { color: #ACABA8; font: 400 13px/19px "Commissioner", sans-serif; text-align: center; }
 .rider-map-preview { position: relative; height: 235px; overflow: hidden; border: 1px solid #30312E; border-radius: 16px; background: #141613; isolation: isolate; }
-.rider-map-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(.55) invert(.88) hue-rotate(105deg) brightness(.48) contrast(1.45); transform: scale(1.18); }
+.rider-map-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(.45) invert(.88) hue-rotate(105deg) brightness(.5) contrast(1.4); transform: scale(1.06); }
 .rider-map-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(16 17 15 / .08), rgb(16 17 15 / .58)), radial-gradient(circle at 50% 45%, transparent, rgb(16 17 15 / .26)); }
 .rider-map-route { position: absolute; inset: 20px 12px 42px; width: calc(100% - 24px); height: calc(100% - 62px); overflow: visible; }
 .rider-map-route path { fill: none; stroke: #FA9129; stroke-width: 5; stroke-linecap: round; stroke-dasharray: .09 .025; animation: route-flow 6s linear infinite; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .55)); }
@@ -196,7 +196,6 @@ body.menu-open { overflow: hidden; }
 .rider-pin--lead i { background: #FA9129; animation: rider-pulse 2.2s ease-out infinite; }
 .rider-pin--you i { background: #D97706; }
 .rider-pin--stale i { background: #7B7C78; border-style: dashed; box-shadow: 0 5px 12px rgb(0 0 0 / .5); }
-.rider-map-attribution { position: absolute; right: 7px; bottom: 7px; z-index: 4; padding: 2px 5px; color: #ACABA8; background: rgb(16 17 15 / .8); font: 400 8px/11px "Commissioner", sans-serif; }
 .rider-map-legend { position: absolute; left: 10px; bottom: 9px; z-index: 4; display: flex; gap: 10px; padding: 6px 8px; border-radius: 999px; color: #ACABA8; background: rgb(16 17 15 / .84); font: 500 9px/12px "Commissioner", sans-serif; backdrop-filter: blur(8px); }
 .rider-map-legend span { display: flex; align-items: center; gap: 4px; }.rider-map-legend i { width: 7px; height: 7px; border-radius: 50%; background: #5DA059; }.rider-map-legend i.stale { background: #7B7C78; }.rider-map-legend i.route { width: 12px; height: 3px; border-radius: 2px; background: #FA9129; }
 
@@ -216,6 +215,9 @@ body.menu-open { overflow: hidden; }
   .stitch-download-actions { justify-content: center; width: 100%; }
   .stitch-download-actions [data-component-type="button"] { width: 100%; }
   .stitch-download-qr { display: none; }
+  .rider-map-preview { height: 220px; }
+  .rider-pin b { font-size: 9px; padding: 3px 6px; }
+  .rider-map-legend { right: 8px; left: 8px; justify-content: center; gap: 7px; white-space: nowrap; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
   .motion-ready .stitch-page [data-reveal] { transform: translateY(14px); transition-duration: 480ms; }
   .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 999px; height: 56px; padding-inline: 12px; }
