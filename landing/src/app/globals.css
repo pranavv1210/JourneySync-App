@@ -69,6 +69,11 @@ img, svg, video { max-width: 100%; }
   transform: translateX(-50%) translateZ(0);
   transition: top 420ms cubic-bezier(.22,1,.36,1), width 420ms cubic-bezier(.22,1,.36,1), border-radius 420ms cubic-bezier(.22,1,.36,1), background-color 240ms ease, border-color 240ms ease, box-shadow 420ms cubic-bezier(.22,1,.36,1), backdrop-filter 240ms ease;
 }
+.js-site-header:not(.is-scrolled) {
+  width: 100%;
+  border-radius: 0;
+  border-inline: 0 !important;
+}
 .js-site-header.is-scrolled {
   top: 12px;
   width: min(1180px, calc(100% - 32px));
@@ -104,6 +109,18 @@ img, svg, video { max-width: 100%; }
   color: #F4EFEA;
   background: rgb(217 119 6 / .16);
   box-shadow: inset 0 0 0 1px rgb(250 145 41 / .28);
+}
+.js-site-header a[href="#home"],
+.js-site-header a[href="#home"].is-active {
+  background: transparent;
+  box-shadow: none;
+  color: #F4EFEA;
+}
+.stitch-page img[src="/logo.png"] { border: 0 !important; box-shadow: none !important; }
+.stitch-page *:has(> img[src="/logo.png"]) {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 [data-announcement-banner] {
   position: fixed !important;
@@ -155,6 +172,12 @@ body.menu-open { overflow: hidden; }
 .stitch-download-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 18px; }
 .stitch-download-copy h2 { margin: 0; max-width: 680px; text-wrap: balance; }
 .stitch-download-copy p { margin: 0; max-width: 620px; }
+.stitch-download-kicker { display: inline-flex; align-items: center; gap: 7px; color: #C8FFBF; font: 600 13px/18px "Commissioner", sans-serif; }
+.stitch-download-kicker .material-symbols-outlined { font-size: 17px; }
+.stitch-download-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stitch-download-facts span { padding: 8px 11px; border: 1px solid #30312E; border-radius: 999px; color: #ACABA8; font: 400 12px/16px "Commissioner", sans-serif; background: rgb(34 37 33 / .72); }
+.stitch-download-facts strong { color: #F4EFEA; font-weight: 600; }
+.stitch-download-note { color: #7B7C78 !important; font-size: 12px !important; line-height: 18px !important; }
 .stitch-download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
 .stitch-download-actions [data-component-type="button"] { min-height: 52px; border-radius: 16px; padding-inline: 24px; }
 .stitch-download-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -162,8 +185,24 @@ body.menu-open { overflow: hidden; }
 .stitch-download-qr img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .stitch-download-qr strong { color: #F4EFEA; font: 700 18px/24px "Archivo", sans-serif; }
 .stitch-download-qr span { color: #ACABA8; font: 400 13px/19px "Commissioner", sans-serif; text-align: center; }
+.rider-map-preview { position: relative; height: 235px; overflow: hidden; border: 1px solid #30312E; border-radius: 16px; background: #141613; isolation: isolate; }
+.rider-map-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; filter: grayscale(.55) invert(.88) hue-rotate(105deg) brightness(.48) contrast(1.45); transform: scale(1.18); }
+.rider-map-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(16 17 15 / .08), rgb(16 17 15 / .58)), radial-gradient(circle at 50% 45%, transparent, rgb(16 17 15 / .26)); }
+.rider-map-route { position: absolute; inset: 20px 12px 42px; width: calc(100% - 24px); height: calc(100% - 62px); overflow: visible; }
+.rider-map-route path { fill: none; stroke: #FA9129; stroke-width: 5; stroke-linecap: round; stroke-dasharray: .09 .025; animation: route-flow 6s linear infinite; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .55)); }
+.rider-pin { position: absolute; z-index: 3; display: grid; justify-items: center; transform: translate(-50%, -50%); }
+.rider-pin i { width: 15px; height: 15px; border: 3px solid #F4EFEA; border-radius: 50%; background: #5DA059; box-shadow: 0 0 0 5px rgb(93 160 89 / .2), 0 5px 12px rgb(0 0 0 / .5); }
+.rider-pin b { margin-top: 8px; padding: 4px 7px; border: 1px solid rgb(255 255 255 / .1); border-radius: 999px; white-space: nowrap; color: #F4EFEA; background: rgb(16 17 15 / .85); font: 600 10px/13px "Commissioner", sans-serif; backdrop-filter: blur(8px); }
+.rider-pin--lead i { background: #FA9129; animation: rider-pulse 2.2s ease-out infinite; }
+.rider-pin--you i { background: #D97706; }
+.rider-pin--stale i { background: #7B7C78; border-style: dashed; box-shadow: 0 5px 12px rgb(0 0 0 / .5); }
+.rider-map-attribution { position: absolute; right: 7px; bottom: 7px; z-index: 4; padding: 2px 5px; color: #ACABA8; background: rgb(16 17 15 / .8); font: 400 8px/11px "Commissioner", sans-serif; }
+.rider-map-legend { position: absolute; left: 10px; bottom: 9px; z-index: 4; display: flex; gap: 10px; padding: 6px 8px; border-radius: 999px; color: #ACABA8; background: rgb(16 17 15 / .84); font: 500 9px/12px "Commissioner", sans-serif; backdrop-filter: blur(8px); }
+.rider-map-legend span { display: flex; align-items: center; gap: 4px; }.rider-map-legend i { width: 7px; height: 7px; border-radius: 50%; background: #5DA059; }.rider-map-legend i.stale { background: #7B7C78; }.rider-map-legend i.route { width: 12px; height: 3px; border-radius: 2px; background: #FA9129; }
 
 @keyframes hero-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes route-flow { to { stroke-dashoffset: -1; } }
+@keyframes rider-pulse { 0% { box-shadow: 0 0 0 0 rgb(250 145 41 / .5), 0 5px 12px rgb(0 0 0 / .5); } 75%, 100% { box-shadow: 0 0 0 13px rgb(250 145 41 / 0), 0 5px 12px rgb(0 0 0 / .5); } }
 
 @supports not (backdrop-filter: blur(1px)) { .js-site-header.is-scrolled { background: #191B18 !important; } }
 

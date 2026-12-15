@@ -19,7 +19,8 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://journeysyncrideapp.in'),
   alternates: { canonical: '/' },
   icons: {
-    icon: '/favicon.svg',
+    icon: '/logo.png',
+    shortcut: '/logo.png',
     apple: '/logo.png',
   },
   manifest: '/site.webmanifest',
