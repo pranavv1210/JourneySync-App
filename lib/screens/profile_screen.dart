@@ -14,10 +14,10 @@ import '../services/photo_crop_service.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/premium/premium_toast.dart';
 import '../widgets/app_dialog.dart';
-import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../widgets/app_main_bottom_nav.dart';
 import 'edit_profile_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -36,6 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   String userName = 'Rider';
   String bio = 'Ready for the first synced ride.';
   String experienceLevel = 'New Rider';
+  String homeCity = '';
   String avatarUrl = '';
   ImageProvider? profileHeroImage;
 
@@ -90,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         userName = prefs.getString('userName') ?? 'Rider';
         bio = prefs.getString('userBio') ?? 'Ready for the first synced ride.';
         experienceLevel = prefs.getString('userExperienceLevel') ?? 'New Rider';
+        homeCity = prefs.getString('userHomeCity') ?? '';
         avatarUrl = resolvedAvatar;
         profileHeroImage = _imageProviderFor(resolvedAvatar);
         totalRides = prefs.getInt('statTotalRides') ?? 0;
@@ -134,6 +136,11 @@ class _ProfileScreenState extends State<ProfileScreen>
         if (remoteName.isNotEmpty) {
           await prefs.setString('userName', remoteName);
         }
+        final remoteHomeCity =
+            (remoteProfile?['home_city'] ?? '').toString().trim();
+        if (remoteHomeCity.isNotEmpty) {
+          await prefs.setString('userHomeCity', remoteHomeCity);
+        }
         final remoteGarage = await _supabaseService.fetchGarage(userId: userId);
         if (remoteGarage != null && remoteGarage.bikes.isNotEmpty) {
           loadedBikes = await _upgradeLocalGaragePhotos(
@@ -171,6 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       userName = prefs.getString('userName') ?? 'Rider';
       bio = prefs.getString('userBio') ?? 'Ready for the first synced ride.';
       experienceLevel = prefs.getString('userExperienceLevel') ?? 'New Rider';
+      homeCity = prefs.getString('userHomeCity') ?? '';
       avatarUrl = resolvedAvatar;
       profileHeroImage = _imageProviderFor(resolvedAvatar);
 
@@ -749,6 +757,10 @@ class _ProfileScreenState extends State<ProfileScreen>
     await _persistGarage();
   }
 
+  // Kept temporarily while garage/profile-photo editing still reuses its
+  // underlying image data; the production profile renders the compact Stitch
+  // identity block below.
+  // ignore: unused_element
   Widget _buildProfileHero(BuildContext context) {
     final image = profileHeroImage;
     final motorcycle = _activeMotorcycleLabel();
@@ -995,20 +1007,174 @@ class _ProfileScreenState extends State<ProfileScreen>
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.sm,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    'You',
+                    style: AppTypography.headlineMedium.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Settings',
+                    onPressed:
+                        () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        ),
+                    icon: const Icon(Icons.settings_outlined),
+                    color: AppColors.textPrimary,
+                  ),
+                ],
               ),
-              child: JourneyHeader(
-                surface: true,
-                leading: JourneyBackButton(
-                  onPressed: () => Navigator.pop(context, true),
-                ),
-                eyebrow: 'Rider identity',
-                title: 'Profile',
-                subtitle: 'Garage, stats, badges, and rider details.',
+            ),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 34,
+                        backgroundColor: AppColors.surfaceAlt,
+                        foregroundImage: profileHeroImage,
+                        child:
+                            profileHeroImage == null
+                                ? Text(
+                                  _profileInitials(),
+                                  style: AppTypography.headlineMedium.copyWith(
+                                    color: AppColors.textPrimary,
+                                  ),
+                                )
+                                : null,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              userName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.headlineMedium.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${_riderLocationLabel()} · ${bio.trim().isEmpty ? experienceLevel : bio.trim()}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '$totalRides activities · ${totalDistance.toStringAsFixed(0)} km',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () async {
+                            final updated = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const EditProfileScreen(),
+                              ),
+                            );
+                            if (updated == true) unawaited(_loadProfileData());
+                          },
+                          child: const Text('Edit profile'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              () => SharePlus.instance.share(
+                                ShareParams(
+                                  subject: 'JourneySync rider profile',
+                                  text:
+                                      'Ride with $userName on JourneySync · $totalRides rides · ${totalDistance.toStringAsFixed(0)} km.',
+                                ),
+                              ),
+                          icon: const Icon(Icons.share_outlined, size: 18),
+                          label: const Text('Share profile'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            TabBar(
+              controller: _tabController,
+              indicatorColor: AppColors.primary,
+              labelColor: AppColors.textPrimary,
+              unselectedLabelColor: AppColors.textSecondary,
+              labelStyle: AppTypography.labelMedium,
+              tabs: const [
+                Tab(text: 'Overview'),
+                Tab(text: 'Activities'),
+                Tab(text: 'Garage'),
+              ],
+            ),
+
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildBioStatsTab(),
+                  _buildAchievementsTab(),
+                  _buildGarageTab(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
+    );
+  }
+
+  String _profileInitials() {
+    final parts = userName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty);
+    final value = parts.take(2).map((part) => part[0]).join();
+    return value.isEmpty ? 'R' : value.toUpperCase();
+  }
+
+  /*
+   * The former full-bleed photographic hero was deliberately removed here.
+   * Stitch defines Profile as a compact identity block so live rider details,
+   * actions, and tabs remain visible without being obscured by an image.
+   */
+  // ignore: unused_element
+  Widget _legacyProfileLayoutMarker() {
+    return const SizedBox.shrink();
+  }
+  /*
                 trailing: IconButton(
                   onPressed: () async {
                     final updated = await Navigator.push(
@@ -1100,6 +1266,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
     );
   }
+*/
 
   Widget _buildBioStatsTab() {
     return ListView(
@@ -1107,7 +1274,9 @@ class _ProfileScreenState extends State<ProfileScreen>
       children: [
         Text(
           'Ride totals',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 12),
         GridView.count(
@@ -1159,7 +1328,9 @@ class _ProfileScreenState extends State<ProfileScreen>
         const SizedBox(height: 24),
         Text(
           'Riding patterns',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 12),
         GlassCard(
@@ -1657,7 +1828,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   String _riderLocationLabel() {
-    return 'Bengaluru, India';
+    return homeCity.trim().isEmpty ? 'Location not added' : homeCity.trim();
   }
 }
 

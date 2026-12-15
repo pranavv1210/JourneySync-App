@@ -29,21 +29,38 @@ class JourneyBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return RepaintBoundary(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(8, 4, 8, 12 + bottom),
-        decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.94),
-          border: const Border(top: BorderSide(color: AppColors.divider)),
-        ),
-        child: Row(
-          children: [
-            _NavItem(destination: destinations[0]),
-            _NavItem(destination: destinations[1]),
-            Expanded(child: _CreateRideButton(onPressed: onCreate)),
-            _NavItem(destination: destinations[2]),
-            _NavItem(destination: destinations[3]),
-          ],
+    return ColoredBox(
+      color: Colors.transparent,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottom),
+        child: RepaintBoundary(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 358),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.surface.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(
+                color: AppColors.textPrimary.withValues(alpha: 0.15),
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                _NavItem(destination: destinations[0]),
+                _NavItem(destination: destinations[1]),
+                Expanded(child: _CreateRideButton(onPressed: onCreate)),
+                _NavItem(destination: destinations[2]),
+                _NavItem(destination: destinations[3]),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -67,6 +84,13 @@ class _NavItem extends StatelessWidget {
           curve: AppCurves.easeOutCubic,
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          decoration: BoxDecoration(
+            color:
+                active
+                    ? AppColors.primary.withValues(alpha: 0.15)
+                    : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -123,8 +147,8 @@ class _CreateRideButtonState extends State<_CreateRideButton> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.primary,

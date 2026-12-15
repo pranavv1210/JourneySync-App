@@ -545,7 +545,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 120),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -576,7 +576,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                                     child: Text(
                                       loadError,
                                       style: AppTypography.bodySmall.copyWith(
-                                        color: AppColors.forest,
+                                        color: AppColors.textSecondary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -585,13 +585,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               ),
                             ),
                           _buildHeader(),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
                           _buildStitchQuickActions(),
                           const SizedBox(height: 24),
                           _buildWeeklySummary(),
                           const SizedBox(height: 24),
                           _buildUpcomingGroupRide(),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
                           _buildResumeRideCard(),
                           const SizedBox(height: 24),
                           _buildRecentJourneys(),
@@ -677,8 +677,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   Text(
                     'JourneySync',
                     style: AppTypography.titleLarge.copyWith(
-                      color: AppColors.forest,
-                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -726,11 +725,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.82),
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            border: Border.all(color: AppColors.glassBorder),
+                            color: AppColors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.divider),
                           ),
-                          child: const Icon(Icons.notifications_none_rounded),
+                          child: const Icon(
+                            Icons.notifications_none_rounded,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         if (unread > 0)
                           Positioned(
@@ -763,7 +765,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             ),
           ],
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         Text(
           '${months[now.month - 1]} ${now.day}${place.isEmpty ? '' : '  ·  $place'}',
           maxLines: 1,
@@ -781,19 +783,33 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
               : 'evening'}, $name',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.headlineLarge.copyWith(color: AppColors.forest),
+          style: AppTypography.headlineLarge.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildStitchQuickActions() {
-    Widget action(String label, IconData icon, VoidCallback onTap) => Expanded(
+    Widget action(
+      String label,
+      IconData icon,
+      VoidCallback onTap, {
+      bool primary = false,
+    }) => Expanded(
       child: FilledButton.icon(
         onPressed: onTap,
         icon: Icon(icon, size: 20),
         label: Text(label),
         style: FilledButton.styleFrom(
+          backgroundColor: primary ? AppColors.primary : AppColors.surfaceAlt,
+          foregroundColor:
+              primary ? AppColors.textOnDark : AppColors.textPrimary,
+          side:
+              primary
+                  ? BorderSide.none
+                  : const BorderSide(color: AppColors.divider),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -807,6 +823,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           'Record ride',
           Icons.radio_button_checked_rounded,
           () => Navigator.push(context, buildAppRoute(const RideNowScreen())),
+          primary: true,
         ),
         const SizedBox(width: 12),
         action(
@@ -845,9 +862,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             children: [
               Text(
                 value,
-                style: AppTypography.titleLarge.copyWith(
-                  color: AppColors.forest,
-                  fontWeight: FontWeight.w800,
+                style: AppTypography.headlineMedium.copyWith(
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 3),
@@ -865,8 +881,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           children: [
             Text(
               'This week',
-              style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.forest,
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -896,7 +912,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       children: [
         Text(
           'Upcoming group ride',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 12),
         PremiumCard(
@@ -907,9 +925,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     children: [
                       Text(
                         'Your next adventure starts here',
-                        style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.forest,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.titleLarge.copyWith(
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -938,9 +955,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                         _rideDisplayName(upcoming),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.forest,
-                          fontWeight: FontWeight.w800,
+                        style: AppTypography.titleLarge.copyWith(
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -1886,7 +1902,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             Text(
               'Recent activity',
               style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.forest,
+                color: AppColors.textPrimary,
               ),
             ),
             TextButton(
@@ -1913,7 +1929,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
               message:
                   'Record your first ride and your activity will appear here.',
               icon: Icons.route_outlined,
-              foreground: AppColors.forest,
+              foreground: AppColors.textPrimary,
             ),
           )
         else
