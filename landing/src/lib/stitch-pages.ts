@@ -112,16 +112,35 @@ function moveAnnouncementAboveHeader(html: string) {
   const headerStart = html.indexOf('<header data-site-header');
   if (marker < 0 || headerStart < 0) return html;
 
-  const bannerStart = html.lastIndexOf('<a ', marker);
-  const bannerEnd = html.indexOf('</a>', marker);
+  const anchorStart = html.lastIndexOf('<a ', marker);
+  const buttonStart = html.lastIndexOf('<button ', marker);
+  const bannerStart = Math.max(anchorStart, buttonStart);
+  const tag = bannerStart === buttonStart ? 'button' : 'a';
+  const bannerEnd = html.indexOf(`</${tag}>`, marker);
   if (bannerStart < 0 || bannerEnd < 0) return html;
 
   const banner = html
-    .slice(bannerStart, bannerEnd + 4)
-    .replace('<a ', '<a data-announcement-banner ');
-  const withoutBanner = `${html.slice(0, bannerStart)}${html.slice(bannerEnd + 4)}`;
+    .slice(bannerStart, bannerEnd + tag.length + 3)
+    .replace(
+      `<${tag} `,
+      `<${tag} data-announcement-banner data-open-beta `,
+    );
+  const withoutBanner = `${html.slice(0, bannerStart)}${html.slice(bannerEnd + tag.length + 3)}`;
   const insertion = withoutBanner.indexOf('<header data-site-header');
   return `${withoutBanner.slice(0, insertion)}${banner}${withoutBanner.slice(insertion)}`;
+}
+
+function makeHeaderDownloadFunctional(html: string) {
+  const headerStart = html.indexOf('<header data-site-header');
+  if (headerStart < 0) return html;
+  const headerEnd = html.indexOf('</header>', headerStart);
+  if (headerEnd < 0) return html;
+  const apkPath = `/journeysync.apk?v=${appVersion.slice(1)}`;
+  const header = html.slice(headerStart, headerEnd + 9).replace(
+    /<a href="#download"([^>]*)>\s*Download\s*<\/a>/gi,
+    `<a href="${apkPath}" download data-header-download$1>Download</a>`,
+  );
+  return `${html.slice(0, headerStart)}${header}${html.slice(headerEnd + 9)}`;
 }
 
 function orderHomepageNavigation(html: string) {
@@ -210,6 +229,7 @@ function buildHomepage(html: string, reference: string) {
   );
   result = moveAnnouncementAboveHeader(result);
   result = orderHomepageNavigation(result);
+  result = makeHeaderDownloadFunctional(result);
   return result
     .replace(/<section(?![^>]*data-reveal)/g, '<section data-reveal')
     .replace(/<img /g, '<img loading="lazy" decoding="async" data-parallax-image ')

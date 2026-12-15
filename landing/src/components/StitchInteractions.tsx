@@ -22,7 +22,8 @@ export function StitchInteractions() {
     document.documentElement.classList.add('motion-ready');
     const drawer = document.getElementById('mobileDrawer');
     const menuToggle = document.getElementById('menuToggle');
-    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const headers = [...document.querySelectorAll<HTMLElement>('[data-site-header]')];
+    const announcements = [...document.querySelectorAll<HTMLElement>('[data-announcement-banner]')];
     const sections = [...document.querySelectorAll<HTMLElement>('[data-home-section]')];
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,7 +57,9 @@ export function StitchInteractions() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        header?.classList.toggle('is-scrolled', scrollY > 24);
+        const pastTop = scrollY > 24;
+        headers.forEach((header) => header.classList.toggle('is-scrolled', pastTop));
+        announcements.forEach((announcement) => announcement.classList.toggle('is-past-top', pastTop));
         const visibleSections = sections.filter((section) => section.offsetParent !== null);
         const current = visibleSections
           .filter((section) => section.getBoundingClientRect().bottom > 96)
