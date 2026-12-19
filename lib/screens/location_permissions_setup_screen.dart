@@ -9,7 +9,7 @@ import '../widgets/journey_screen.dart';
 class LocationPermissionsSetupScreen extends StatefulWidget {
   const LocationPermissionsSetupScreen({super.key, this.onComplete});
 
-  final VoidCallback? onComplete;
+  final ValueChanged<BuildContext>? onComplete;
 
   @override
   State<LocationPermissionsSetupScreen> createState() =>
@@ -21,24 +21,56 @@ class _LocationPermissionsSetupScreenState
   LocationPermission? _location;
   AuthorizationStatus? _notifications;
   bool _busy = false;
+  String? _message;
 
-  Future<void> _request() async {
+  Future<void> _request({required bool notifications}) async {
+    if (_busy) return;
     setState(() => _busy = true);
-    var location = await Geolocator.checkPermission();
-    if (location == LocationPermission.denied) {
-      location = await Geolocator.requestPermission();
+    try {
+      if (notifications) {
+        final result = await FirebaseMessaging.instance.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        if (!mounted) return;
+        _notifications = result.authorizationStatus;
+        _message =
+            _notifications == AuthorizationStatus.denied
+                ? 'You can allow alerts in your device settings.'
+                : null;
+      } else {
+        var location = await Geolocator.checkPermission();
+        if (location == LocationPermission.denied) {
+          location = await Geolocator.requestPermission();
+        }
+        if (!mounted) return;
+        _location = location;
+        if (_locationAllowed) {
+          final complete = widget.onComplete;
+          if (complete == null) {
+            await Navigator.of(context).maybePop();
+          } else {
+            complete(context);
+          }
+        } else if (location == LocationPermission.deniedForever) {
+          await Geolocator.openAppSettings();
+        }
+        if (mounted) {
+          _message =
+              _locationAllowed
+                  ? null
+                  : 'Allow location access to finish setup.';
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        _message =
+            'Could not open permissions. Try again or use device settings.';
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    final notification = await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-    if (!mounted) return;
-    setState(() {
-      _location = location;
-      _notifications = notification.authorizationStatus;
-      _busy = false;
-    });
   }
 
   bool get _locationAllowed =>
@@ -52,40 +84,40 @@ class _LocationPermissionsSetupScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const JourneyHeader(
+            leading: JourneyBackButton(),
             eyebrow: 'Setup 2 of 2',
-            title: 'Ready for the road',
+            title: 'Location & safety access',
             subtitle:
-                'JourneySync asks only when these capabilities become useful.',
+                'Location supports ride recording, nearby discovery, and location sharing during group rides.',
           ),
           const SizedBox(height: 28),
           _PermissionRow(
             icon: Icons.my_location_rounded,
-            title: 'Precise location',
+            title: 'Precise GPS location',
             description:
                 'Required to record a real route, find nearby rides, and attach a location to an SOS incident.',
             granted: _locationAllowed,
           ),
           _PermissionRow(
             icon: Icons.notifications_none_rounded,
-            title: 'Notifications',
+            title: 'Safety & group alerts',
             description:
                 'Used for supported ride changes, join decisions, and safety events.',
             granted: _notifications == AuthorizationStatus.authorized,
+            action: TextButton(
+              onPressed: _busy ? null : () => _request(notifications: true),
+              child: const Text('Allow'),
+            ),
           ),
           const SizedBox(height: 24),
           AppButton(
-            label: _busy ? 'Requesting...' : 'Allow',
-            onPressed: _busy ? null : _request,
+            label: _busy ? 'Requesting…' : 'Enable location & finish',
+            onPressed: _busy ? null : () => _request(notifications: false),
             icon: Icons.shield_outlined,
           ),
-          if (_location != null) ...[
+          if (_message != null) ...[
             const SizedBox(height: 12),
-            AppButton(
-              label: 'Enable location & finish',
-              variant: AppButtonVariant.outline,
-              onPressed:
-                  widget.onComplete ?? () => Navigator.of(context).maybePop(),
-            ),
+            Text(_message!, style: AppTypography.bodySmall),
           ],
           const SizedBox(height: 16),
           Text(
@@ -106,12 +138,14 @@ class _PermissionRow extends StatelessWidget {
     required this.title,
     required this.description,
     required this.granted,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String description;
   final bool granted;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -131,7 +165,10 @@ class _PermissionRow extends StatelessWidget {
             ],
           ),
         ),
-        if (granted) const Icon(Icons.check_circle, color: AppColors.success),
+        if (granted)
+          const Icon(Icons.check_circle, color: AppColors.success)
+        else if (action != null)
+          action!,
       ],
     ),
   );

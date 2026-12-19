@@ -40,6 +40,7 @@ import '../widgets/bike_mode_switch.dart';
 import 'notification_center_screen.dart';
 import 'ride_mode_settings_screen.dart';
 import 'ride_now_screen.dart';
+import '../widgets/stitch_brand_symbol.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -534,6 +535,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        final tab = AuthenticatedAppShell.selectedTabOf(context);
+        if (tab != null && tab != AppMainTab.home) {
+          AuthenticatedAppShell.select(context, AppMainTab.home);
+          return;
+        }
         unawaited(_confirmExitApp());
       },
       child: Scaffold(
@@ -674,6 +680,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             Expanded(
               child: Row(
                 children: [
+                  const StitchBrandSymbol(size: 28),
+                  const SizedBox(width: 8),
                   Text(
                     'JourneySync',
                     style: AppTypography.titleLarge.copyWith(

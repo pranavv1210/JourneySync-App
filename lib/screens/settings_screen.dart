@@ -25,6 +25,7 @@ import 'ride_mode_settings_screen.dart';
 import 'notification_center_screen.dart';
 import 'privacy_activity_visibility_screen.dart';
 import 'subscription_screen.dart';
+import 'location_permissions_setup_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -160,9 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const JourneyHeader(
                 surface: true,
                 leading: JourneyBackButton(),
-                eyebrow: 'Settings',
                 title: 'Settings',
-                subtitle: 'Account, safety, feedback, legal, and app details.',
               ),
             ),
             Expanded(
@@ -176,11 +175,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildProfileHeroCard(),
+                    _buildPlanCard(),
                     const SizedBox(height: 24),
 
                     // Settings Sections
                     _buildSection('Account & Riding', [
+                      ListTile(
+                        leading: CircleAvatar(
+                          foregroundImage: _settingsHeroImage(),
+                          child: const Icon(Icons.person_outline),
+                        ),
+                        title: const Text('Account'),
+                        subtitle: Text(userName),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _openEditProfile,
+                      ),
                       _buildSettingTile(
                         icon: Icons.workspace_premium_outlined,
                         title: 'JourneySync plans',
@@ -198,9 +207,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () async {
                           final updated = await Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const ProfileScreen(),
-                            ),
+                            buildAppRoute(const ProfileScreen()),
                           );
                           if (updated == true) {
                             unawaited(_loadProfile());
@@ -265,6 +272,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 24),
 
                     _buildSection('Safety & Support', [
+                      _buildSettingTile(
+                        icon: Icons.my_location_rounded,
+                        title: 'Location permissions',
+                        subtitle: 'Review location and ride alert access',
+                        onTap:
+                            () => pushAppRoute(
+                              context,
+                              const LocationPermissionsSetupScreen(),
+                            ),
+                      ),
                       _buildSettingTile(
                         icon: Icons.star_outline_rounded,
                         title: 'Give Feedback',
@@ -392,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _openEditProfile() async {
     final updated = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+      buildAppRoute<bool>(const EditProfileScreen()),
     );
     if (updated == true) {
       unawaited(_loadProfile());
@@ -403,175 +420,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return showJourneySyncFeedbackSheet(context);
   }
 
-  Widget _buildProfileHeroCard() {
-    final image = _settingsHeroImage();
-    final bikeText =
-        userBike.trim().isEmpty || userBike == 'No bike added'
-            ? 'JourneySync Rider'
-            : userBike.trim();
-
-    return Semantics(
-      button: true,
-      label: 'Edit profile',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: _openEditProfile,
-        child: Container(
-          height: 330,
-          width: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.forestDark,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (image != null)
-                Image(
-                  image: image,
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.24),
-                  filterQuality: FilterQuality.medium,
-                )
-              else
-                _buildSettingsHeroFallback(),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      AppColors.forestDark.withValues(alpha: 0.24),
-                      AppColors.forestDark.withValues(alpha: 0.82),
-                      AppColors.forestDark.withValues(alpha: 0.96),
-                    ],
-                    stops: const [0.12, 0.46, 0.76, 1],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: AppSpacing.lg,
-                right: AppSpacing.lg,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.edit_rounded,
-                    color: AppColors.textOnDark,
-                    size: 20,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: AppSpacing.xl,
-                right: AppSpacing.xl,
-                bottom: AppSpacing.xl,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.18),
-                        ),
-                      ),
-                      child: Text(
-                        'PROFILE',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.primaryLight,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      userName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.displayMedium.copyWith(
-                        color: AppColors.textOnDark,
-                        fontWeight: FontWeight.w700,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            blurRadius: 18,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.two_wheeler_rounded,
-                          color: AppColors.primaryLight,
-                          size: 18,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            bikeText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleMedium.copyWith(
-                              color: AppColors.textOnDark.withValues(
-                                alpha: 0.88,
-                              ),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: AppSpacing.md,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
-                        ),
-                      ),
-                      child: Text(
-                        'Edit profile',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.buttonMedium.copyWith(
-                          color: AppColors.textOnDark,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+  Widget _buildPlanCard() => PremiumCard(
+    onTap: () => pushAppRoute(context, const SubscriptionScreen()),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text('JourneySync Free', style: AppTypography.titleLarge),
+            ),
+            const Chip(label: Text('Active')),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Core recording, group rides, and SOS safety are included. Advanced analytics are planned for Pro.',
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
           ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 
   Widget _buildSettingTile({
     required IconData icon,
@@ -649,29 +520,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (file.existsSync()) return FileImage(file);
     }
     return null;
-  }
-
-  Widget _buildSettingsHeroFallback() {
-    final initial = userName.trim().isNotEmpty ? userName.trim()[0] : 'R';
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF5EEE7), Color(0xFF1E3A2F), Color(0xFF0F1F19)],
-        ),
-      ),
-      child: Center(
-        child: Text(
-          initial.toUpperCase(),
-          style: AppTypography.displayLarge.copyWith(
-            color: AppColors.primaryLight.withValues(alpha: 0.72),
-            fontSize: 92,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
   }
 
   List<Map<String, String>> _decodeEmergencyContacts(List<String> rows) {

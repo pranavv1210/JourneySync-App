@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../widgets/openstreetmap_layers.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
@@ -43,6 +44,7 @@ class CreateRideScreen extends StatefulWidget {
 }
 
 class _CreateRideScreenState extends State<CreateRideScreen> {
+  static const String _createRideActionLabel = 'Create ride';
   final TextEditingController rideNameController = TextEditingController();
   final TextEditingController destinationController = TextEditingController();
   final TextEditingController stopsController = TextEditingController();
@@ -66,6 +68,8 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
   Timer? _searchDebounce;
   int _searchRequestId = 0;
   double maxRiders = 15;
+  bool _publicRide = true;
+  String _hostName = 'Rider';
 
   @override
   void initState() {
@@ -78,9 +82,19 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
     destinationController.addListener(_onDestinationChanged);
     _loadCurrentLocation();
     _loadGarage();
+    _loadHostName();
     if (destinationController.text.trim().isNotEmpty) {
       _searchDestination(destinationController.text.trim());
     }
+  }
+
+  Future<void> _loadHostName() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      final value = (prefs.getString('userName') ?? '').trim();
+      _hostName = value.isEmpty ? 'Rider' : value;
+    });
   }
 
   void _onDestinationChanged() {
@@ -333,6 +347,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
         endLocation: destination,
         scheduledStartTime: null,
         maxRiders: maxRiders.round(),
+        rideVisibility: _publicRide ? 'public' : 'private',
       );
 
       final routeStops = await _resolveStops(destination);
@@ -413,6 +428,8 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                     const SizedBox(height: 18),
                     _buildLogisticsSection(),
                     const SizedBox(height: 18),
+                    _buildVisibilitySection(),
+                    const SizedBox(height: 18),
                     _buildStopsSection(),
                   ],
                 ),
@@ -425,13 +442,108 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
   }
 
   Widget _buildHeader() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: JourneyHeader(
-        surface: true,
-        leading: JourneyBackButton(),
-        title: 'Create group ride',
-      ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Row(
+            children: [
+              const JourneyBackButton(),
+              Expanded(
+                child: Text(
+                  'Create group ride',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.titleLarge,
+                ),
+              ),
+              Text(
+                'Step 1/2',
+                style: AppTypography.labelMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.divider),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: AppColors.primaryDark,
+                  child: Text(
+                    _hostName
+                        .split(RegExp(r'\s+'))
+                        .where((part) => part.isNotEmpty)
+                        .take(2)
+                        .map((part) => part[0].toUpperCase())
+                        .join(),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_hostName, style: AppTypography.titleMedium),
+                      Text(
+                        'Ride host',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Chip(label: Text('Host')),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVisibilitySection() {
+    Widget option(String label, IconData icon, bool value) {
+      final selected = _publicRide == value;
+      return Expanded(
+        child: OutlinedButton.icon(
+          onPressed: () => setState(() => _publicRide = value),
+          icon: Icon(icon, size: 18),
+          label: Text(label),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            backgroundColor: selected ? AppColors.primaryDark : null,
+            side: BorderSide(
+              color: selected ? AppColors.primary : AppColors.divider,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Visibility & joining', style: AppTypography.titleMedium),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            option('Public nearby', Icons.public_rounded, true),
+            const SizedBox(width: 12),
+            option('Invite only', Icons.lock_rounded, false),
+          ],
+        ),
+      ],
     );
   }
 
@@ -450,7 +562,10 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           border: Border(top: BorderSide(color: AppColors.divider)),
         ),
         child: PremiumButton(
-          label: isCreating ? 'Creating ride...' : 'Create ride',
+          label:
+              isCreating
+                  ? 'Creating lobby...'
+                  : '$_createRideActionLabel lobby',
           icon: isCreating ? null : Icons.arrow_forward_rounded,
           loading: isCreating,
           onPressed: isCreating ? null : createRide,
@@ -709,10 +824,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                                   maxZoom: 18,
                                 ),
                                 children: [
-                                  TileLayer(
-                                    urlTemplate:
-                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName: 'com.journeysync.app',
+                                  openStreetMapTiles(),
+                                  const OpenStreetMapCredit(
+                                    alignment: Alignment(1, -.95),
                                   ),
                                   if (currentLatLng != null)
                                     MarkerLayer(

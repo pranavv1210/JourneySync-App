@@ -106,7 +106,10 @@ void main() {
         );
 
         expect(find.text('Continue with Google'), findsOneWidget);
-        expect(find.text('Create rider profile'), findsOneWidget);
+        expect(
+          find.text('Track every mile. Ride together safely.'),
+          findsOneWidget,
+        );
         expect(find.text('Continue with Phone'), findsNothing);
         expect(tester.takeException(), isNull);
       });

@@ -2,157 +2,148 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../services/ride_flow_service.dart';
+import '../services/geocoding_service.dart';
+import '../services/routing_service.dart';
 import '../theme/app_theme.dart';
+import 'openstreetmap_layers.dart';
 
 class RideFlowMapPreview extends StatefulWidget {
   const RideFlowMapPreview({
     super.key,
     required this.title,
     required this.subtitle,
-    this.compact = false,
+    required this.readEndpoints,
   });
 
   final String title;
   final String subtitle;
-  final bool compact;
+  final (String, String) Function() readEndpoints;
 
   @override
   State<RideFlowMapPreview> createState() => _RideFlowMapPreviewState();
 }
 
 class _RideFlowMapPreviewState extends State<RideFlowMapPreview> {
-  final RideFlowService _rideFlowService = RideFlowService();
-  RideFlowLocation? _location;
-  bool _loading = true;
+  LatLng? _start;
+  LatLng? _destination;
+  RoadRoute? _route;
+  bool _loading = false;
+  int _revision = 0;
+  String? _message;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadLocation();
-  }
-
-  Future<void> _loadLocation() async {
-    final location = await _rideFlowService.resolveCurrentLocation();
-    if (!mounted) return;
+  Future<void> _preview() async {
+    final (from, to) = widget.readEndpoints();
+    if (from.trim().isEmpty || to.trim().isEmpty) {
+      setState(() => _message = 'Enter a meeting point and destination first.');
+      return;
+    }
     setState(() {
-      _location = location;
-      _loading = false;
+      _loading = true;
+      _message = null;
     });
+    try {
+      final locations = await GeocodingService().resolveAll([from, to]);
+      final start = locations[from.trim()];
+      final end = locations[to.trim()];
+      final route =
+          start != null && end != null
+              ? await RoutingService().fetchRoute(start, end)
+              : null;
+      if (!mounted) return;
+      setState(() {
+        _start = start;
+        _destination = end;
+        _route = route;
+        _revision++;
+        if (start == null || end == null) {
+          _message = 'Check the meeting point or destination and try again.';
+        }
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final LatLng? point =
-        _location?.latitude != null && _location?.longitude != null
-            ? LatLng(_location!.latitude!, _location!.longitude!)
-            : null;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: SizedBox(
-        height: widget.compact ? 156 : 188,
-        width: double.infinity,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child:
-                  point == null
-                      ? const ColoredBox(
-                        color: AppColors.surfaceAlt,
-                        child: Center(
-                          child: Icon(
-                            Icons.location_off_outlined,
-                            color: AppColors.textSecondary,
+    final points = [
+      if (_start != null) _start!,
+      if (_destination != null) _destination!,
+    ];
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (points.isNotEmpty)
+            SizedBox(
+              height: 156,
+              child: FlutterMap(
+                key: ValueKey(_revision),
+                options: MapOptions(
+                  initialCenter: points.first,
+                  initialZoom: 13,
+                  initialCameraFit:
+                      points.length > 1
+                          ? CameraFit.coordinates(
+                            coordinates: _route?.points ?? points,
+                            padding: const EdgeInsets.all(24),
+                            maxZoom: 15,
+                          )
+                          : null,
+                ),
+                children: [
+                  openStreetMapTiles(),
+                  if (_route case final RoadRoute route)
+                    PolylineLayer(
+                      polylines: [
+                        Polyline(
+                          points: route.points,
+                          strokeWidth: 4,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
+                  MarkerLayer(
+                    markers: [
+                      if (_start case final LatLng point)
+                        Marker(
+                          point: point,
+                          child: const Icon(
+                            Icons.trip_origin,
+                            color: AppColors.success,
                           ),
                         ),
-                      )
-                      : FlutterMap(
-                        options: MapOptions(
-                          initialCenter: point,
-                          initialZoom: 14,
-                          interactionOptions: const InteractionOptions(
-                            flags:
-                                InteractiveFlag.pinchZoom |
-                                InteractiveFlag.drag,
+                      if (_destination case final LatLng point)
+                        Marker(
+                          point: point,
+                          child: const Icon(
+                            Icons.location_on,
+                            color: AppColors.primary,
                           ),
                         ),
-                        children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.journeysync.app',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: point,
-                                width: 54,
-                                height: 54,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
-                                    boxShadow: AppShadows.primary,
-                                    border: Border.all(
-                                      color: AppColors.surface,
-                                      width: 3,
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.navigation_rounded,
-                                    color: AppColors.textOnDark,
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.04),
-                      Colors.black.withValues(alpha: 0.54),
                     ],
                   ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
-              bottom: AppSpacing.lg,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.title,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textOnDark,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _loading ? 'Locating you...' : widget.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textOnDark.withValues(alpha: 0.84),
-                    ),
-                  ),
+                  const OpenStreetMapCredit(),
                 ],
               ),
             ),
-          ],
-        ),
+          ListTile(
+            title: Text(widget.title),
+            subtitle: Text(_message ?? widget.subtitle),
+            trailing: IconButton(
+              tooltip: 'Preview route',
+              onPressed: _loading ? null : _preview,
+              icon:
+                  _loading
+                      ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                      : const Icon(Icons.route_outlined),
+            ),
+          ),
+        ],
       ),
     );
   }

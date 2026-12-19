@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../services/ride_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_dialog.dart';
-import '../widgets/app_toast.dart';
 import '../widgets/journey_screen.dart';
 
 class ActiveRideSettingsScreen extends StatefulWidget {
-  const ActiveRideSettingsScreen({super.key, required this.rideId});
+  const ActiveRideSettingsScreen({
+    super.key,
+    required this.rideId,
+    this.paused = false,
+    this.backgroundTracking = false,
+    this.onTogglePause,
+    this.onFinish,
+    this.onAutoPauseChanged,
+  });
 
   final String rideId;
+  final bool paused;
+  final bool backgroundTracking;
+  final VoidCallback? onTogglePause;
+  final VoidCallback? onFinish;
+  final ValueChanged<bool>? onAutoPauseChanged;
 
   @override
   State<ActiveRideSettingsScreen> createState() =>
@@ -20,8 +29,6 @@ class ActiveRideSettingsScreen extends StatefulWidget {
 
 class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
   bool _autoPause = true;
-  bool _voiceGuidance = true;
-  bool _busy = false;
 
   @override
   void initState() {
@@ -33,8 +40,7 @@ class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _autoPause = prefs.getBool('rideAutoPause') ?? true;
-      _voiceGuidance = prefs.getBool('rideVoiceGuidance') ?? true;
+      _autoPause = prefs.getBool('rideAutoPause') ?? false;
     });
   }
 
@@ -42,69 +48,7 @@ class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
     setState(() => _autoPause = value);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('rideAutoPause', value);
-  }
-
-  Future<void> _setVoiceGuidance(bool value) async {
-    setState(() => _voiceGuidance = value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('rideVoiceGuidance', value);
-  }
-
-  Future<void> _pauseRecording() async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await Supabase.instance.client
-          .from('rides')
-          .update({'status': 'paused'})
-          .eq('id', widget.rideId);
-      if (!mounted) return;
-      showAppToast(
-        context,
-        'Recording paused. Reopen the ride to resume.',
-        type: AppToastType.info,
-      );
-      Navigator.pop(context, 'paused');
-    } catch (_) {
-      if (mounted) {
-        showAppToast(
-          context,
-          'Could not pause recording.',
-          type: AppToastType.error,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _endRide() async {
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: 'End group ride?',
-      message:
-          'Live tracking will stop for the group and the ride summary will be created.',
-      confirmLabel: 'End ride',
-      cancelLabel: 'Keep riding',
-      destructive: true,
-    );
-    if (confirmed != true || _busy) return;
-    setState(() => _busy = true);
-    try {
-      await RideService().finishRide(widget.rideId);
-      if (!mounted) return;
-      Navigator.pop(context, 'ended');
-    } catch (_) {
-      if (mounted) {
-        showAppToast(
-          context,
-          'Could not end the ride.',
-          type: AppToastType.error,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    widget.onAutoPauseChanged?.call(value);
   }
 
   @override
@@ -130,28 +74,32 @@ class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
                 ),
                 child: Column(
                   children: [
-                    SwitchListTile.adaptive(
+                    CheckboxListTile(
                       value: _autoPause,
-                      onChanged: _busy ? null : _setAutoPause,
+                      onChanged: (value) => _setAutoPause(value ?? false),
                       title: const Text('Auto-pause when stopped'),
                       subtitle: const Text(
                         'Pauses timer at fuel or traffic stops',
                       ),
                     ),
                     const Divider(height: 1),
-                    SwitchListTile.adaptive(
-                      value: _voiceGuidance,
-                      onChanged: _busy ? null : _setVoiceGuidance,
-                      title: const Text('Voice turn guidance'),
-                      subtitle: const Text('Bluetooth helmet audio prompts'),
+                    const CheckboxListTile(
+                      value: false,
+                      onChanged: null,
+                      title: Text('Voice turn guidance'),
+                      subtitle: Text('Unavailable in this build'),
                     ),
                     const Divider(height: 1),
-                    const ListTile(
-                      title: Text('Background GPS tracking'),
-                      subtitle: Text('Keeps group location active when locked'),
+                    ListTile(
+                      title: const Text('Background GPS tracking'),
+                      subtitle: const Text(
+                        'Keeps group location active when locked',
+                      ),
                       trailing: Text(
-                        'Active',
-                        style: TextStyle(color: AppColors.success),
+                        widget.backgroundTracking
+                            ? 'Permitted'
+                            : 'Check access',
+                        style: AppTypography.labelSmall,
                       ),
                     ),
                   ],
@@ -162,9 +110,17 @@ class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton.icon(
-                  onPressed: _busy ? null : _pauseRecording,
+                  onPressed:
+                      widget.onTogglePause == null
+                          ? null
+                          : () {
+                            Navigator.pop(context);
+                            widget.onTogglePause!();
+                          },
                   icon: const Icon(Icons.pause_rounded),
-                  label: const Text('Pause recording'),
+                  label: Text(
+                    widget.paused ? 'Resume recording' : 'Pause recording',
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -172,7 +128,13 @@ class _ActiveRideSettingsScreenState extends State<ActiveRideSettingsScreen> {
                 width: double.infinity,
                 height: 48,
                 child: FilledButton.icon(
-                  onPressed: _busy ? null : _endRide,
+                  onPressed:
+                      widget.onFinish == null
+                          ? null
+                          : () {
+                            Navigator.pop(context);
+                            widget.onFinish!();
+                          },
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.error,
                     foregroundColor: const Color(0xFF070707),

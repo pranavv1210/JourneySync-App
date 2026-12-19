@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/app_navigation.dart';
 import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
+import '../services/social_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
@@ -57,6 +58,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _rides = 0;
   int _feedbackCount = 0;
   int _deletionRequestCount = 0;
+  Map<String, dynamic> _operationalMetrics = const {};
   List<Map<String, dynamic>> _feedback = const <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _deletionRequests = const <Map<String, dynamic>>[];
   String _busyRequestId = '';
@@ -82,11 +84,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           )) {
         throw StateError('Owner authorization is missing.');
       }
+      if (await Supabase.instance.client.rpc('js_is_admin') != true) {
+        throw StateError('The server did not authorize owner access.');
+      }
       final results = await Future.wait<Object>([
         _supabaseService.fetchAdminFeedback(limit: 30),
         _supabaseService.fetchAccountDeletionRequests(limit: 30),
         _countBestEffort('profiles'),
         _countBestEffort('rides'),
+        SocialService().fetchAdminMetrics().onError(
+          (_, __) => <String, dynamic>{},
+        ),
       ]);
       final feedback = results[0] as List<Map<String, dynamic>>;
       final deletionRequests = results[1] as List<Map<String, dynamic>>;
@@ -96,6 +104,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       setState(() {
         _profiles = profiles;
         _rides = rides;
+        _operationalMetrics = results[4] as Map<String, dynamic>;
         _feedbackCount = feedback.length;
         _deletionRequestCount = deletionRequests.length;
         _feedback = feedback;
@@ -140,20 +149,58 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             children: [
               JourneyHeader(
                 surface: true,
-                eyebrow: 'Owner dashboard',
-                title: 'JourneySync',
-                subtitle: journeySyncAdminEmail,
+                leading: JourneyBackButton(
+                  tooltip: 'Exit admin',
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      unawaited(_signOut());
+                    }
+                  },
+                ),
+                title: 'Admin console',
                 trailing: _OwnerBadge(lastSyncedAt: _lastSyncedAt),
               ),
               const SizedBox(height: AppSpacing.xl),
               const _IntegrityCard(),
               const SizedBox(height: AppSpacing.lg),
+              if (!_loading && _error.isEmpty) ...[
+                Text('Operational overview', style: AppTypography.titleMedium),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MetricCard(
+                        label: 'Active group rides',
+                        value:
+                            (_operationalMetrics['active_group_rides'] ?? '—')
+                                .toString(),
+                        icon: Icons.groups_outlined,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MetricCard(
+                        label: 'SOS incidents · 7 days',
+                        value:
+                            (_operationalMetrics['sos_incidents_7d'] ?? '—')
+                                .toString(),
+                        icon: Icons.sos_rounded,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text('Management', style: AppTypography.titleMedium),
+                const SizedBox(height: 8),
+              ],
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
                   _AdminLink(
-                    label: 'Users',
+                    label: 'User management',
                     screen: const UserAnalyticsScreen(),
                   ),
                   _AdminLink(
@@ -169,7 +216,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     screen: const EngagementAnalyticsScreen(),
                   ),
                   _AdminLink(
-                    label: 'Moderation',
+                    label: 'Ride moderation',
                     screen: const ReportsModerationScreen(),
                   ),
                   _AdminLink(

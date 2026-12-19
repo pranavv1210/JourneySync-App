@@ -1,31 +1,69 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import '../widgets/openstreetmap_layers.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../services/app_navigation.dart';
 import '../services/ride_flow_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/premium/glass_card.dart';
-import '../widgets/premium/premium_button.dart';
 import '../widgets/premium/premium_toast.dart';
-import '../widgets/journey_screen.dart';
-import '../widgets/ride_flow_map_preview.dart';
 import 'ride_mode_screen.dart';
 
 class ExploreSoloScreen extends StatefulWidget {
   const ExploreSoloScreen({super.key});
-
   @override
   State<ExploreSoloScreen> createState() => _ExploreSoloScreenState();
 }
 
 class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
-  final RideFlowService _rideFlowService = RideFlowService();
-  final TextEditingController _destinationController = TextEditingController();
+  final _rideFlowService = RideFlowService();
+  final _destinationController = TextEditingController();
+  final _mapController = MapController();
+  LatLng? _mapCenter;
   bool _starting = false;
 
   @override
+  void initState() {
+    super.initState();
+    _destinationController.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadCurrentPosition() async {
+    try {
+      final position = await _rideFlowService.resolveCurrentLocation();
+      if (!mounted) return;
+      final latitude = position.latitude;
+      final longitude = position.longitude;
+      if (latitude == null || longitude == null) {
+        throw StateError('Location unavailable');
+      }
+      final point = LatLng(latitude, longitude);
+      final hadMap = _mapCenter != null;
+      setState(() => _mapCenter = point);
+      if (hadMap) _mapController.move(point, 13.5);
+    } catch (_) {
+      if (mounted) {
+        showPremiumToast(
+          context,
+          'Enable location to show your position.',
+          type: PremiumToastType.info,
+        );
+      }
+    }
+  }
+
+  @override
   void dispose() {
-    _destinationController.dispose();
+    _destinationController
+      ..removeListener(_refresh)
+      ..dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -40,7 +78,6 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
       );
       return;
     }
-
     setState(() => _starting = true);
     try {
       final origin = await _rideFlowService.resolveCurrentLocation();
@@ -62,12 +99,13 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
       if (!mounted) return;
       unawaited(replaceWithAppRoute(context, RideModeScreen(rideId: ride.id)));
     } catch (error) {
-      if (!mounted) return;
-      showPremiumToast(
-        context,
-        'Could not start solo ride: $error',
-        type: PremiumToastType.error,
-      );
+      if (mounted) {
+        showPremiumToast(
+          context,
+          'Could not start solo ride: $error',
+          type: PremiumToastType.error,
+        );
+      }
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -75,108 +113,206 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return JourneyScreen(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final destination = _destinationController.text.trim();
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          const JourneyHeader(
-            surface: true,
-            leading: JourneyBackButton(),
-            eyebrow: 'Private ride',
-            title: 'Explore Solo',
-            subtitle:
-                'A private ride journal for navigation, Get Help, stats, achievements, and memories.',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          JourneyHeroBand(
-            icon: Icons.landscape_rounded,
-            color: AppColors.forest,
-            child: Text(
-              'Pick a destination and ride at your own pace. This route stays off public radar.',
-              style: AppTypography.bodyLarge.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+          if (_mapCenter == null)
+            const Center(
+              child: Text(
+                'Center on current location to show your GPS position.',
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const RideFlowMapPreview(
-            title: 'Private route preview',
-            subtitle:
-                'Your solo ride stays private while navigation and stats remain active.',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          GlassCard(
-            elevated: true,
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            )
+          else
+            FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _mapCenter!,
+                initialZoom: 13.5,
+              ),
               children: [
-                TextField(
-                  controller: _destinationController,
-                  cursorColor: AppColors.primary,
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  decoration: const InputDecoration(
-                    hintText: 'Destination',
-                    prefixIcon: Icon(Icons.landscape_rounded),
-                  ),
+                openStreetMapTiles(),
+                MarkerLayer(markers: [_locationMarker()]),
+              ],
+            ),
+          if (_mapCenter != null)
+            Positioned(
+              left: 16,
+              bottom: 246 + bottom,
+              child: const OpenStreetMapCredit(),
+            ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 12,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                _MapButton(
+                  tooltip: 'Back',
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: () => Navigator.maybePop(context),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                _soloPromise(
-                  Icons.visibility_off_rounded,
-                  'Never appears on public radar',
-                ),
-                _soloPromise(
-                  Icons.query_stats_rounded,
-                  'Records distance, duration, and ride stats',
-                ),
-                _soloPromise(Icons.sos_rounded, 'Keeps Get Help available'),
+                const SizedBox(width: 10),
+                Expanded(child: _destinationField()),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
-          PremiumButton(
-            label:
-                _starting ? 'Starting navigation...' : 'Start solo navigation',
-            icon: Icons.navigation_rounded,
-            loading: _starting,
-            disabled: _starting,
-            onPressed: _startSoloRide,
+          Positioned(
+            right: 16,
+            bottom: 238 + bottom,
+            child: _MapButton(
+              tooltip: 'Center on current location',
+              icon: Icons.my_location_rounded,
+              onPressed: _loadCurrentPosition,
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16 + bottom,
+            child: _routeCard(destination),
           ),
         ],
       ),
     );
   }
 
-  Widget _soloPromise(IconData icon, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.forest.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(icon, color: AppColors.forest, size: 18),
+  Marker _locationMarker() => Marker(
+    point: _mapCenter!,
+    width: 46,
+    height: 46,
+    child: Container(
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: AppShadows.lg,
+      ),
+      child: const Icon(
+        Icons.navigation_rounded,
+        color: AppColors.textOnDark,
+        size: 20,
+      ),
+    ),
+  );
+
+  Widget _destinationField() => Container(
+    decoration: BoxDecoration(
+      color: AppColors.surface.withValues(alpha: .94),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      border: Border.all(color: AppColors.divider),
+    ),
+    child: TextField(
+      controller: _destinationController,
+      textInputAction: TextInputAction.done,
+      style: AppTypography.bodyMedium,
+      decoration: const InputDecoration(
+        hintText: 'Where do you want to ride?',
+        prefixIcon: Icon(Icons.search_rounded),
+        border: InputBorder.none,
+        filled: false,
+      ),
+    ),
+  );
+
+  Widget _routeCard(String destination) => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: AppColors.surface.withValues(alpha: .96),
+      borderRadius: BorderRadius.circular(AppRadius.xxl),
+      border: Border.all(color: AppColors.divider),
+      boxShadow: AppShadows.glass,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          destination.isEmpty ? 'Choose your next solo route' : destination,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.titleLarge,
+        ),
+        const SizedBox(height: 5),
+        Text(
+          'From current location · Private ride',
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: _Metric(
+                value: _mapCenter == null ? 'Awaiting fix' : 'Position found',
+                label: 'GPS',
               ),
             ),
+            const Expanded(
+              child: _Metric(value: 'Private', label: 'Visibility'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            onPressed: _starting ? null : _startSoloRide,
+            icon:
+                _starting
+                    ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.navigation_rounded),
+            label: Text(
+              _starting ? 'Starting navigation...' : 'Start solo navigation',
+            ),
           ),
-        ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _MapButton extends StatelessWidget {
+  const _MapButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface.withValues(alpha: .94),
+    shape: const CircleBorder(side: BorderSide(color: AppColors.divider)),
+    child: IconButton(tooltip: tooltip, onPressed: onPressed, icon: Icon(icon)),
+  );
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.label});
+  final String value;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(value, style: AppTypography.titleMedium),
+      const SizedBox(height: 3),
+      Text(
+        label,
+        style: AppTypography.labelSmall.copyWith(
+          color: AppColors.textSecondary,
+        ),
       ),
-    );
-  }
+    ],
+  );
 }

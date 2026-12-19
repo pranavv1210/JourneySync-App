@@ -28,6 +28,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _bikeController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _bioController = TextEditingController();
   final SupabaseService _supabaseService = SupabaseService();
 
   bool _loading = true;
@@ -37,12 +39,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _initialBike = '';
   String _initialPhone = '';
   String _initialAvatarPath = '';
+  String _initialLocation = '';
+  String _initialBio = '';
 
   bool get _hasUnsavedChanges {
     if (_loading) return false;
     return _nameController.text.trim() != _initialName ||
         _bikeController.text.trim() != _initialBike ||
         _phoneController.text.trim() != _initialPhone ||
+        _locationController.text.trim() != _initialLocation ||
+        _bioController.text.trim() != _initialBio ||
         _localAvatarPath != _initialAvatarPath;
   }
 
@@ -52,6 +58,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _nameController.addListener(_onProfileFieldChanged);
     _bikeController.addListener(_onProfileFieldChanged);
     _phoneController.addListener(_onProfileFieldChanged);
+    _locationController.addListener(_onProfileFieldChanged);
+    _bioController.addListener(_onProfileFieldChanged);
     _loadProfile();
   }
 
@@ -79,6 +87,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ? authEmail
               : (prefs.getString('userEmail') ?? '').trim().toLowerCase();
       _phoneController.text = cachedPhone.contains('@') ? '' : cachedPhone;
+      _locationController.text = prefs.getString('userHomeCity') ?? '';
+      _bioController.text =
+          (authUser?.userMetadata?['rider_bio'] ??
+                  prefs.getString('userBio') ??
+                  '')
+              .toString();
+      _initialLocation = _locationController.text.trim();
+      _initialBio = _bioController.text.trim();
       _localAvatarPath =
           cachedRemote.trim().isNotEmpty ? cachedRemote.trim() : cachedLocal;
       _initialName = _nameController.text.trim();
@@ -128,6 +144,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
+    if (_saving) return;
     if (_nameController.text.trim().isEmpty) {
       showPremiumToast(
         context,
@@ -147,6 +164,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final bike = _bikeController.text.trim();
       final phone = _phoneController.text.trim();
       final email = _emailController.text.trim().toLowerCase();
+      final location = _locationController.text.trim();
+      final bio = _bioController.text.trim();
+      final userId = prefs.getString('userId') ?? '';
+
+      if (location != _initialLocation) {
+        await _supabaseService.updateUserHomeCity(
+          userId: userId,
+          homeCity: location,
+        );
+        await prefs.setString('userHomeCity', location);
+      }
+      if (bio != _initialBio) {
+        await Supabase.instance.client.auth.updateUser(
+          UserAttributes(data: {'rider_bio': bio}),
+        );
+        await prefs.setString('userBio', bio);
+      }
 
       await prefs.setString('userName', name);
       await prefs.setString('userBike', bike);
@@ -158,7 +192,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         await prefs.setString('localAvatarPath', _localAvatarPath);
       }
 
-      final userId = prefs.getString('userId') ?? '';
       if (userId.isNotEmpty) {
         try {
           final updated = await _supabaseService.updateUserProfile(
@@ -188,6 +221,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _initialBike = bike;
         _initialPhone = phone;
         _initialAvatarPath = _localAvatarPath;
+        _initialLocation = location;
+        _initialBio = bio;
       });
       showPremiumToast(
         context,
@@ -249,6 +284,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _bikeController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _locationController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
@@ -285,11 +322,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 child: const JourneyHeader(
                   surface: true,
-                  leading: JourneyBackButton(),
-                  eyebrow: 'Rider details',
-                  title: 'Edit Profile',
-                  subtitle:
-                      'Update your public identity, bike, and contact details.',
+                  leading: JourneyBackButton(
+                    icon: Icons.close_rounded,
+                    tooltip: 'Cancel',
+                  ),
+                  title: 'Edit profile',
                 ),
               ),
 
@@ -313,7 +350,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     _buildEditablePhotoHero(),
                                     const SizedBox(height: AppSpacing.xl),
                                     Text(
-                                      'Name',
+                                      'Rider name',
                                       style: AppTypography.labelMedium.copyWith(
                                         color: AppColors.textSecondary,
                                       ),
@@ -325,6 +362,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       decoration: _inputDecoration(
                                         'Enter your name',
                                       ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    TextField(
+                                      controller: _locationController,
+                                      maxLength: 100,
+                                      decoration: _inputDecoration(
+                                        'Location',
+                                      ).copyWith(labelText: 'Location'),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: _bioController,
+                                      maxLength: 240,
+                                      maxLines: 3,
+                                      decoration: _inputDecoration(
+                                        'Bio',
+                                      ).copyWith(labelText: 'Bio'),
                                     ),
                                     const SizedBox(height: 20),
 

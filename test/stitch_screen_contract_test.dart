@@ -85,7 +85,10 @@ void main() {
         'Follow',
         'Invite to ride',
       ],
-      'lib/screens/group_ride_details_screen.dart': ['Request to join ride'],
+      'lib/screens/group_ride_details_screen.dart': [
+        'Join ride',
+        'Open ride status',
+      ],
       'lib/screens/join_request_status_screen.dart': ['Withdraw request'],
       'lib/screens/sos_incident_status_screen.dart': [
         'Call emergency services',

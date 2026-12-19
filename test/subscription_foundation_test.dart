@@ -69,13 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('JourneySync Pro'), findsOneWidget);
     expect(find.text('Coming soon'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Restore purchases'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Restore purchases'), findsOneWidget);
+    expect(find.text('Restore purchases'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

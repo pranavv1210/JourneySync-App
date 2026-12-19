@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' hide Path;
+import '../widgets/openstreetmap_layers.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -18,7 +21,7 @@ import '../services/app_navigation.dart';
 import '../services/ride_analytics_engine.dart';
 import '../services/social_service.dart';
 import '../theme/app_theme.dart';
-import 'home_screen.dart';
+import '../widgets/app_main_bottom_nav.dart';
 import 'create_ride_screen.dart';
 
 class RideSummaryScreen extends StatefulWidget {
@@ -277,12 +280,6 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     const primary = AppColors.primary;
-    // These were Color(0xFF0056B3) and Color(0xFF00C2CB) - a blue and a cyan
-    // that appear nowhere else in JourneySync. The completion tick is now the
-    // palette's green and the duration accent is forest, so the summary reads as
-    // part of the app instead of as a stock template.
-    const durationAccent = AppColors.forest;
-    const completeGreen = AppColors.success;
     const background = AppColors.background;
 
     if (loading) {
@@ -306,12 +303,22 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: const JourneyHeader(
-                surface: true,
-                leading: JourneyBackButton(),
-                eyebrow: 'Ride complete',
-                title: 'Ride Summary',
-                subtitle: 'Distance, riders, route, and completion details.',
+              child: Row(
+                children: [
+                  const JourneyBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Ride summary',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.titleLarge,
+                    ),
+                  ),
+                  IconButton.outlined(
+                    tooltip: 'Share activity',
+                    onPressed: _shareRideProgress,
+                    icon: const Icon(Icons.ios_share_rounded),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -320,9 +327,11 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 8),
-                    _header(completeGreen),
+                    _header(),
                     const SizedBox(height: 24),
-                    _summaryCard(primary, durationAccent),
+                    _summaryCard(),
+                    const SizedBox(height: 16),
+                    _actions(primary),
                     const SizedBox(height: 18),
                     _rideReportCard(),
                     if (analytics != null) ...[
@@ -333,8 +342,6 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
                     ],
                     const SizedBox(height: 18),
                     _participants(),
-                    const SizedBox(height: 20),
-                    _actions(primary),
                   ],
                 ),
               ),
@@ -345,53 +352,102 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
     );
   }
 
-  Widget _header(Color accent) {
-    return Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-              child: const Icon(
-                Icons.check_rounded,
-                color: Colors.white,
-                size: 34,
-              ),
+  Widget _header() {
+    final points =
+        (analytics?.routePoints ?? const <Map<String, double>>[])
+            .where((p) => p['lat'] != null && p['lng'] != null)
+            .map((p) => LatLng(p['lat']!, p['lng']!))
+            .toList();
+    final solo = ride?['ride_mode'] == 'solo';
+    return PremiumCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 208,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (points.length > 1)
+                  FlutterMap(
+                    options: MapOptions(
+                      initialCenter: points.first,
+                      initialCameraFit: CameraFit.coordinates(
+                        coordinates: points,
+                        padding: const EdgeInsets.all(28),
+                        maxZoom: 15,
+                      ),
+                    ),
+                    children: [
+                      openStreetMapTiles(),
+                      PolylineLayer(
+                        polylines: [
+                          Polyline(
+                            points: points,
+                            color: AppColors.primary,
+                            strokeWidth: 4,
+                          ),
+                        ],
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: points.first,
+                            child: const Icon(
+                              Icons.trip_origin,
+                              color: AppColors.success,
+                            ),
+                          ),
+                          Marker(
+                            point: points.last,
+                            child: const Icon(
+                              Icons.flag,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const OpenStreetMapCredit(),
+                    ],
+                  )
+                else
+                  const Center(child: Text('No route trace was recorded')),
+                Positioned(
+                  left: 12,
+                  top: 12,
+                  child: Chip(
+                    label: Text(
+                      solo
+                          ? 'Solo ride'
+                          : 'Group ride · ${_riderCount()} riders',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Ride Completed!',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppTypography.fontFamily,
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_rideName(), style: AppTypography.headlineMedium),
+                Text(
+                  _dateLabel(),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '${_rideName()} • ${_dateLabel()}',
-          style: const TextStyle(
-            color: Colors.grey,
-            fontWeight: FontWeight.w600,
-            fontFamily: AppTypography.fontFamily,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _summaryCard(Color primary, Color durationAccent) {
+  Widget _summaryCard() {
     return GlassCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -400,19 +456,19 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
             children: [
               Expanded(
                 child: _metricBlock(
-                  icon: Icons.timer,
-                  label: 'Duration',
-                  value: _durationValue(),
-                  color: durationAccent,
+                  icon: Icons.route_outlined,
+                  label: 'Distance',
+                  value: _distanceText(),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _metricBlock(
-                  icon: Icons.add_location_alt,
-                  label: 'Distance',
-                  value: _distanceText(),
-                  color: primary,
+                  icon: Icons.timer_outlined,
+                  label: 'Duration',
+                  value: _durationValue(),
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -1005,7 +1061,9 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
           width: double.infinity,
           child: OutlinedButton(
             onPressed: () {
-              unawaited(replaceAllWithAppRoute(context, const HomeScreen()));
+              unawaited(
+                replaceAllWithAppRoute(context, const AuthenticatedAppShell()),
+              );
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.forest,

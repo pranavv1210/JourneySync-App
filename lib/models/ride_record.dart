@@ -13,6 +13,8 @@ class RideRecord {
     this.rideLeaderId,
     this.visibility = 'public',
     this.rideMode = 'group',
+    this.startTime,
+    this.maxRiders,
   });
 
   final String id;
@@ -28,6 +30,8 @@ class RideRecord {
   final int participantCount;
   final String visibility;
   final String rideMode;
+  final DateTime? startTime;
+  final int? maxRiders;
 
   bool get isCompleted =>
       endedAt != null ||
@@ -84,6 +88,8 @@ class RideRecord {
       participantCount: participantCount ?? this.participantCount,
       visibility: visibility ?? this.visibility,
       rideMode: rideMode ?? this.rideMode,
+      startTime: startTime,
+      maxRiders: maxRiders,
     );
   }
 }

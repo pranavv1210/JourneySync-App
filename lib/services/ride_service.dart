@@ -209,6 +209,8 @@ class RideService {
               archived: ride.archived,
               visibility: ride.visibility,
               rideMode: ride.rideMode,
+              startTime: ride.startTime,
+              maxRiders: ride.maxRiders,
               participantCount: participantCount,
             ),
             hostName: hostName.isNotEmpty ? hostName : 'Rider',
@@ -452,6 +454,8 @@ class RideService {
       startLocation: (row['start_location'] ?? row['start'] ?? '').toString(),
       endLocation: (row['end_location'] ?? row['destination'] ?? '').toString(),
       createdAt: DateTime.tryParse((row['created_at'] ?? '').toString()),
+      startTime: DateTime.tryParse((row['start_time'] ?? '').toString()),
+      maxRiders: int.tryParse((row['max_riders'] ?? '').toString()),
       status: status,
       endedAt: endedAt,
       archived: archived,
@@ -488,6 +492,8 @@ class RideService {
             participantCount: counts[ride.id] ?? 0,
             visibility: ride.visibility,
             rideMode: ride.rideMode,
+            startTime: ride.startTime,
+            maxRiders: ride.maxRiders,
           ),
         )
         .toList();

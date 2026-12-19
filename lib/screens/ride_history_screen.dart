@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/app_navigation.dart';
 import '../services/ride_service.dart';
+import '../services/ride_analytics_engine.dart';
 import '../theme/app_theme.dart';
 import '../models/ride_record.dart';
 import 'ride_lobby_screen.dart';
@@ -29,6 +30,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   bool loading = true;
   List<RideRecord> allRides = [];
   String loadError = '';
+  Map<String, RideAnalyticsSnapshot> _analytics = {};
 
   @override
   void initState() {
@@ -46,8 +48,12 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
       final userId = prefs.getString('userId') ?? '';
       if (userId.isEmpty) return;
       final rides = await _rideService.fetchRecentRides(userId, limit: 100);
+      final analytics = await RideAnalyticsEngine.loadAll();
       if (!mounted) return;
-      setState(() => allRides = rides);
+      setState(() {
+        allRides = rides;
+        _analytics = {for (final entry in analytics) entry.rideId: entry};
+      });
     } catch (_) {
       if (mounted) {
         setState(
@@ -61,323 +67,155 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
     }
   }
 
-  String _formatDate(DateTime? dateTime) {
-    if (dateTime == null) return "Unknown date";
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final selected = DateTime(dateTime.year, dateTime.month, dateTime.day);
+  String _month(DateTime? date) =>
+      date == null
+          ? 'Undated rides'
+          : DateFormat.yMMMM().format(date.toLocal());
 
-    if (selected == today) {
-      return "Today, ${DateFormat('h:mm a').format(dateTime)}";
-    } else if (selected == today.add(const Duration(days: 1))) {
-      return "Tomorrow, ${DateFormat('h:mm a').format(dateTime)}";
-    } else {
-      return DateFormat('MMM d, h:mm a').format(dateTime);
-    }
-  }
-
-  String _rideStatusLabel(RideRecord ride) {
-    if (ride.isCompleted) return 'Completed';
-    final st = ride.status.trim().toLowerCase();
-    if (st == 'active' || st == 'live') return 'Live';
-    if (st == 'cancelled') return 'Cancelled';
-    return 'Scheduled';
-  }
-
-  ({Color bg, Color fg}) _rideStatusColors(String statusLabel) {
-    final normalized = statusLabel.trim().toLowerCase();
-    if (normalized == 'live') {
-      return (
-        bg: const Color(0xFF2FA865).withValues(alpha: 0.14),
-        fg: const Color(0xFF2FA865),
-      );
-    }
-    if (normalized == 'scheduled') {
-      return (
-        bg: const Color(0xFFF5A524).withValues(alpha: 0.16),
-        fg: const Color(0xFFD88300),
-      );
-    }
-    if (normalized == 'completed') {
-      // Matches the home screen's Recent Journeys badge: muted forest, so a
-      // finished ride never reads as a live one.
-      return (
-        bg: AppColors.forest.withValues(alpha: 0.10),
-        fg: AppColors.forest,
-      );
-    }
-    return (
-      bg: const Color(0xFFF26C0D).withValues(alpha: 0.12),
-      fg: const Color(0xFFF26C0D),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const forest = AppColors.forest;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body:
-          loading
-              ? const Center(
-                child: RideLoadingIndicator(label: 'Loading ride journal'),
-              )
-              : loadError.isNotEmpty
-              ? SafeArea(
-                child: JourneyScreen(
-                  scrollable: false,
+  Widget _rideRow(RideRecord ride) {
+    final data = _analytics[ride.id];
+    final date = ride.endedAt ?? ride.createdAt;
+    final kind =
+        ride.rideMode == 'solo'
+            ? 'Solo ride'
+            : 'Group ride · ${ride.participantCount} riders';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: PremiumCard(
+        onTap: () async {
+          await pushAppRoute(
+            context,
+            ride.isCompleted
+                ? RideSummaryScreen(rideId: ride.id)
+                : ride.isActive
+                ? RideModeScreen(rideId: ride.id)
+                : RideLobbyScreen(rideId: ride.id),
+          );
+          if (mounted) unawaited(_loadHistory());
+        },
+        child: Column(
+          children: [
+            Row(
+              children: [
+                RideMapThumbnail(ride: ride, size: 48, radius: 10),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const JourneyHeader(
-                        surface: true,
-                        leading: JourneyBackButton(),
-                        title: 'Ride History',
-                      ),
-                      Expanded(
-                        child: EmptyStateCard(
-                          title: 'History unavailable',
-                          message: loadError,
-                          icon: Icons.cloud_off_rounded,
-                          foreground: forest,
-                          action: AppButton(
-                            label: 'Try again',
-                            expand: false,
-                            size: AppButtonSize.small,
-                            onPressed: _loadHistory,
-                          ),
+                      Text(ride.title, style: AppTypography.titleMedium),
+                      Text(
+                        '${date == null ? '' : '${DateFormat.MMMd().format(date.toLocal())} · '}$kind',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
-              )
-              : allRides.isEmpty
-              ? SafeArea(
-                child: Column(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: JourneyHeader(
-                        surface: true,
-                        leading: JourneyBackButton(),
-                        title: 'Ride History',
-                      ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const EmptyStateCard(
-                                title: 'No journeys yet',
-                                message:
-                                    'Finished and scheduled rides will appear here.',
-                                icon: Icons.history_rounded,
-                                foreground: forest,
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              AppButton(
-                                label: 'Create first ride',
-                                icon: Icons.add_rounded,
-                                expand: false,
-                                size: AppButtonSize.medium,
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    buildAppRoute(const CreateRideScreen()),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-              : SafeArea(
-                child: ListView.builder(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    24 + MediaQuery.viewPaddingOf(context).bottom,
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+            if (data != null) ...[
+              const Divider(height: 24),
+              Row(
+                children: [
+                  _stat('Distance', '${data.distanceKm.toStringAsFixed(1)} km'),
+                  _stat(
+                    'Duration',
+                    RideAnalyticsEngine.durationText(data.durationSeconds),
                   ),
-                  itemCount: allRides.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return const Padding(
-                        padding: EdgeInsets.only(bottom: 16),
-                        child: JourneyHeader(
-                          surface: true,
-                          leading: JourneyBackButton(),
-                          title: 'Ride History',
-                        ),
-                      );
-                    }
-                    final ride = allRides[index - 1];
-                    final title =
-                        ride.title.trim().isNotEmpty ? ride.title : "Ride";
-                    final destination =
-                        ride.endLocation.trim().isNotEmpty
-                            ? ride.endLocation
-                            : "Destination";
-                    final dateLabel = _formatDate(ride.createdAt);
-                    final statusLabel = _rideStatusLabel(ride);
-                    final statusColors = _rideStatusColors(statusLabel);
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      child: GlassCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                RideMapThumbnail(
-                                  ride: ride,
-                                  size: 60,
-                                  radius: 14,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                          color: forest,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        "$destination • ${ride.participantCount} riders",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      dateLabel,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 11,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: statusColors.bg,
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        statusLabel,
-                                        style: TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                          color: statusColors.fg,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: Colors.black12,
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // View details
-                                TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: forest,
-                                    textStyle: const TextStyle(
-                                      fontFamily: AppTypography.fontFamily,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  onPressed: () async {
-                                    if (statusLabel == 'Live') {
-                                      await Navigator.push(
-                                        context,
-                                        buildAppRoute(
-                                          RideModeScreen(rideId: ride.id),
-                                        ),
-                                      );
-                                    } else if (ride.isCompleted) {
-                                      await Navigator.push(
-                                        context,
-                                        buildAppRoute(
-                                          RideSummaryScreen(rideId: ride.id),
-                                        ),
-                                      );
-                                    } else {
-                                      await Navigator.push(
-                                        context,
-                                        buildAppRoute(
-                                          RideLobbyScreen(rideId: ride.id),
-                                        ),
-                                      );
-                                    }
-                                    unawaited(_loadHistory());
-                                  },
-                                  icon: const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 16,
-                                  ),
-                                  label: Text(
-                                    statusLabel == 'Live'
-                                        ? 'Join Live Ride'
-                                        : ride.isCompleted
-                                        ? 'View Summary'
-                                        : 'Open Lobby',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                  _stat('Elevation', '${data.elevationGainM.round()} m'),
+                ],
               ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stat(String label, String value) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.labelSmall.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        Text(value, style: AppTypography.bodyMedium),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final rides = [...allRides]..sort(
+      (a, b) => (b.endedAt ?? b.createdAt ?? DateTime(1970)).compareTo(
+        a.endedAt ?? a.createdAt ?? DateTime(1970),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Ride history'),
+        centerTitle: true,
+        leading: const JourneyBackButton(),
+      ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: _loadHistory,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (loading && rides.isEmpty)
+                const RideLoadingIndicator(label: 'Loading ride history'),
+              if (!loading && rides.isEmpty)
+                EmptyStateCard(
+                  title:
+                      loadError.isEmpty
+                          ? 'Start your ride story'
+                          : 'Ride history unavailable',
+                  message:
+                      loadError.isEmpty
+                          ? 'Your journeys will collect here.'
+                          : loadError,
+                  icon: Icons.route_outlined,
+                  foreground: AppColors.textPrimary,
+                  action: AppButton(
+                    label:
+                        loadError.isEmpty
+                            ? 'Create your first ride'
+                            : 'Try again',
+                    expand: false,
+                    onPressed:
+                        loadError.isEmpty
+                            ? () =>
+                                pushAppRoute(context, const CreateRideScreen())
+                            : _loadHistory,
+                  ),
+                ),
+              for (var i = 0; i < rides.length; i++) ...[
+                if (i == 0 ||
+                    _month(rides[i].endedAt ?? rides[i].createdAt) !=
+                        _month(rides[i - 1].endedAt ?? rides[i - 1].createdAt))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 12),
+                    child: Text(
+                      _month(rides[i].endedAt ?? rides[i].createdAt),
+                      style: AppTypography.titleMedium,
+                    ),
+                  ),
+                _rideRow(rides[i]),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -11,11 +11,13 @@ import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../services/app_navigation.dart';
 
 enum EssentialType {
   fuel('Fuel Stations', Icons.local_gas_station_rounded, 'amenity', 'fuel'),
   cafes('Cafes', Icons.local_cafe_rounded, 'amenity', 'cafe'),
-  mechanics('Mechanics', Icons.build_rounded, 'shop', 'car_repair');
+  mechanics('Repair', Icons.build_rounded, 'shop', 'car_repair'),
+  medical('Medical', Icons.medical_services_rounded, 'amenity', 'hospital');
 
   const EssentialType(this.title, this.icon, this.osmKey, this.osmValue);
 
@@ -242,11 +244,8 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                                     onSelected: (_) {
                                       if (selected) return;
                                       Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute<void>(
-                                          builder:
-                                              (_) => NearbyEssentialsScreen(
-                                                type: type,
-                                              ),
+                                        buildAppRoute<void>(
+                                          NearbyEssentialsScreen(type: type),
                                         ),
                                       );
                                     },
@@ -315,10 +314,9 @@ class _NearbyEssentialsScreenState extends State<NearbyEssentialsScreen> {
                               ],
                             ),
                           ),
-                          IconButton(
+                          OutlinedButton(
                             onPressed: () => _navigate(place),
-                            icon: const Icon(Icons.navigation_rounded),
-                            color: AppColors.forest,
+                            child: const Text('Route'),
                           ),
                         ],
                       ),

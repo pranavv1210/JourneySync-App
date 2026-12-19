@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,11 +10,16 @@ import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/screens/home_screen.dart';
 import 'package:journeysync/screens/ride_mode_settings_screen.dart';
 import 'package:journeysync/screens/active_ride_settings_screen.dart';
+import 'package:journeysync/screens/activity_detail_screen.dart';
+import 'package:journeysync/widgets/ride_map_thumbnail.dart';
+import 'package:journeysync/screens/location_permissions_setup_screen.dart';
 import 'package:journeysync/screens/create_account_screen.dart';
 import 'package:journeysync/screens/explore_solo_screen.dart';
 import 'package:journeysync/screens/plan_together_screen.dart';
+import 'package:journeysync/screens/setup_error_screen.dart';
+import 'package:journeysync/screens/sign_in_screen.dart';
+import 'package:journeysync/screens/splash_screen.dart';
 import 'package:journeysync/widgets/brand_signature.dart';
-import 'package:journeysync/widgets/premium/premium_button.dart';
 import 'package:journeysync/widgets/ride_loading_indicator.dart';
 import 'package:journeysync/widgets/journey_bottom_nav.dart';
 
@@ -52,6 +60,50 @@ void main() {
   });
 
   group('Screen Rendering Tests', () {
+    testWidgets('supplied onboarding screens render their Stitch contracts', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SplashScreen(initializationFuture: Completer<void>().future),
+        ),
+      );
+      expect(find.text('Syncing ride telemetry'), findsOneWidget);
+      expect(
+        find.text('Activity tracking & group ride coordination'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 1401));
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: SetupErrorScreen(errorMessage: 'network unavailable'),
+        ),
+      );
+      expect(find.text('Unable to initialize'), findsOneWidget);
+      expect(find.text('INIT-CONN-01'), findsOneWidget);
+      expect(find.text('Retry initialization'), findsOneWidget);
+      expect(find.text('Contact support'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const MaterialApp(home: SignInScreen()));
+      expect(find.text('Sign in to JourneySync'), findsOneWidget);
+      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(
+        find.text('No password required · Protected by Google Auth'),
+        findsOneWidget,
+      );
+      expect(find.text('Terms of Service'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('bottom navigation stays docked on tall phones', (
       WidgetTester tester,
     ) async {
@@ -96,9 +148,11 @@ void main() {
       expect(find.text('JourneySync'), findsOneWidget);
 
       expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Create rider profile'), findsOneWidget);
+      expect(
+        find.text('Track every mile. Ride together safely.'),
+        findsOneWidget,
+      );
       expect(find.text('Continue with Phone'), findsNothing);
-      expect(find.byType(PremiumButton), findsNWidgets(2));
     });
 
     testWidgets('HomeScreen renders with skeleton loading or main HUD elements', (
@@ -183,6 +237,84 @@ void main() {
       expect(find.text('Pause recording'), findsOneWidget);
       expect(find.text('End & leave group ride'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('activity detail never builds a map for a hidden route', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ActivityDetailScreen(
+            activity: {
+              'ride_id': 'test-private-route',
+              'title': 'A morning ride',
+              'rider_name': 'Test rider',
+              'end_location': 'Private destination',
+              'show_route': false,
+            },
+          ),
+        ),
+      );
+      expect(find.text('A morning ride'), findsOneWidget);
+      expect(find.byType(RideMapThumbnail), findsNothing);
+      expect(find.text('Private destination'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('active ride settings returns before toggling recording', (
+      tester,
+    ) async {
+      var toggles = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder:
+                (context) => TextButton(
+                  onPressed:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder:
+                              (_) => ActiveRideSettingsScreen(
+                                rideId: 'test-ride',
+                                paused: true,
+                                onTogglePause: () => toggles++,
+                              ),
+                        ),
+                      ),
+                  child: const Text('Open settings'),
+                ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resume recording'));
+      await tester.pumpAndSettle();
+      expect(toggles, 1);
+      expect(find.text('Open settings'), findsOneWidget);
+    });
+
+    testWidgets('permission setup recovers if the platform request fails', (
+      tester,
+    ) async {
+      const channel = MethodChannel('flutter.baseflow.com/geolocator');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        throw PlatformException(code: 'permission-unavailable');
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await tester.pumpWidget(
+        const MaterialApp(home: LocationPermissionsSetupScreen()),
+      );
+      final finish = find.text('Enable location & finish');
+      await tester.ensureVisible(finish);
+      await tester.tap(finish);
+      await tester.pumpAndSettle();
+      expect(finish, findsOneWidget);
+      expect(find.textContaining('Could not open permissions'), findsOneWidget);
     });
 
     testWidgets('rider profile setup follows the supplied Stitch copy', (

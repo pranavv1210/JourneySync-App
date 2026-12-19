@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -204,7 +205,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                       const JourneyHeader(
                         surface: true,
                         leading: JourneyBackButton(),
-                        title: 'My Rides',
+                        title: 'My rides',
                       ),
                       Expanded(
                         child: EmptyStateCard(
@@ -238,7 +239,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                       JourneyHeader(
                         surface: true,
                         leading: const JourneyBackButton(),
-                        title: 'My Rides',
+                        title: 'My rides',
                         trailing: IconButton.outlined(
                           tooltip: 'Create new ride',
                           onPressed: () async {
@@ -485,6 +486,8 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
 
   Widget _rideCard(RideRecord ride) {
     final title = ride.title.trim().isEmpty ? 'Ride' : ride.title.trim();
+    final hosting = ride.creatorId == _currentUserId;
+    final start = ride.startTime?.toLocal();
     final destination =
         ride.endLocation.trim().isEmpty
             ? 'Destination pending'
@@ -530,7 +533,9 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        destination,
+                        hosting
+                            ? 'Hosted by you · ${ride.participantCount} riders'
+                            : 'Joined · $destination',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall.copyWith(
@@ -552,23 +557,36 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
                     ),
                   )
                 else
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textTertiary,
+                  Chip(
+                    label: Text(
+                      ride.isActive
+                          ? 'Live'
+                          : hosting
+                          ? 'Hosting'
+                          : 'Joined',
+                    ),
                   ),
               ],
             ),
             if (!ride.isCompleted) ...[
               const SizedBox(height: 12),
+              if (start != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    DateFormat('MMM d · h:mm a').format(start),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
               SizedBox(
                 width: double.infinity,
                 child:
                     ride.creatorId == _currentUserId
                         ? FilledButton(
                           onPressed: () => _openRide(ride),
-                          child: Text(
-                            ride.isActive ? 'Manage ride' : 'Open lobby',
-                          ),
+                          child: Text('Manage ride'),
                         )
                         : OutlinedButton(
                           onPressed: () => _openRide(ride),

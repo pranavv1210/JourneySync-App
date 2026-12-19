@@ -6,6 +6,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../widgets/openstreetmap_layers.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +37,7 @@ import '../widgets/rider_marker.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../widgets/smooth_marker.dart';
 import '../theme/app_theme.dart';
+import '../widgets/premium/glass_card.dart';
 import '../models/presence_info.dart';
 import '../models/ride_route.dart';
 import 'ride_summary_screen.dart';
@@ -137,6 +139,31 @@ class _RideModeScreenState extends State<RideModeScreen>
 
   // ── Ride timer ─────────────────────────────────────────────────────────────
   int _secondsElapsed = 0;
+  bool _recordingPaused = false;
+  bool _autoPause = false;
+  bool _backgroundLocationGranted = false;
+  bool _endingRide = false;
+  bool _showRecordedTrail = true;
+
+  void _showRouteOverview() {
+    _autoFollowResumeAt = DateTime.now().add(const Duration(seconds: 20));
+    _mapController.fitCamera(
+      CameraFit.coordinates(
+        coordinates: _routePoints,
+        padding: const EdgeInsets.fromLTRB(36, 96, 70, 170),
+        maxZoom: 16,
+      ),
+    );
+  }
+
+  void _toggleRecording() {
+    setState(() {
+      _recordingPaused = !_recordingPaused;
+      _analyticsEngine.setRecordingPaused(_recordingPaused);
+      _prevPosition = null;
+    });
+  }
+
   Timer? _rideTimer;
 
   // ── Route sync ─────────────────────────────────────────────────────────────
@@ -246,6 +273,7 @@ class _RideModeScreenState extends State<RideModeScreen>
     try {
       // ── Load user prefs ──────────────────────────────────────────────────
       final prefs = await SharedPreferences.getInstance();
+      _autoPause = prefs.getBool('rideAutoPause') ?? false;
       _currentUserId = (prefs.getString('userId') ?? '').trim();
       _currentUserName = (prefs.getString('userName') ?? 'Rider').trim();
       _currentUserAvatarUrl = (prefs.getString('userAvatarUrl') ?? '').trim();
@@ -348,6 +376,7 @@ class _RideModeScreenState extends State<RideModeScreen>
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.deniedForever) return;
+    _backgroundLocationGranted = permission == LocationPermission.always;
 
     _gpsStreamSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -358,7 +387,7 @@ class _RideModeScreenState extends State<RideModeScreen>
       _currentPosition = pos;
       final speedKmh = pos.speed >= 0 ? pos.speed * 3.6 : 0.0;
 
-      if (_prevPosition != null) {
+      if (!_recordingPaused && _prevPosition != null) {
         final distMeters = Geolocator.distanceBetween(
           _prevPosition!.latitude,
           _prevPosition!.longitude,
@@ -389,8 +418,10 @@ class _RideModeScreenState extends State<RideModeScreen>
         _gpsQuality = 'Weak';
       }
 
-      _analyticsEngine.recordPosition(pos);
-      _recordOwnTrailPoint(pos);
+      if (!_recordingPaused) {
+        _analyticsEngine.recordPosition(pos);
+        _recordOwnTrailPoint(pos);
+      }
       _maybeShowRideIntelligencePrompts(pos);
       _prevPosition = pos;
       _refreshLocalRiderSnapshot();
@@ -952,7 +983,11 @@ class _RideModeScreenState extends State<RideModeScreen>
 
   void _startRideTimer() {
     _rideTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _secondsElapsed++);
+      if (mounted &&
+          !_recordingPaused &&
+          !(_autoPause && _currentPosition != null && _currentSpeed < 2)) {
+        setState(() => _secondsElapsed++);
+      }
     });
   }
 
@@ -983,25 +1018,110 @@ class _RideModeScreenState extends State<RideModeScreen>
     final category = await _chooseAssistanceCategory();
     if (category == null || !mounted) return;
     final others = _otherRiderCount;
-    // An emergency broadcast is not something to fire from one stray tap in a
-    // jacket pocket, and the rider should know what it will actually do.
-    final confirmed = await showAppConfirmDialog(
+    final position = _currentPosition;
+    final confirmed = await pushAppRoute<bool>(
       context,
-      title: 'Send ${category.label}?',
-      message:
-          others > 0
-              ? 'Your live location will be sent to $others '
-                  '${others == 1 ? 'rider' : 'riders'} on this ride, and the '
-                  'help and call options will open.'
-              : 'Nobody else is live on this ride right now, so the alert will '
-                  'be recorded and the emergency call options will open. '
-                  'Riders who come online will see it. JourneySync does not '
-                  'contact emergency services automatically.',
-      confirmLabel: 'Send SOS alert to group',
-      cancelLabel: 'Cancel and return to ride',
-      destructive: true,
+      Builder(
+        builder:
+            (pageContext) => Scaffold(
+              backgroundColor: AppColors.background,
+              appBar: AppBar(
+                title: const Text('Emergency assistance'),
+                centerTitle: true,
+              ),
+              body: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withValues(alpha: .15),
+                        border: Border.all(color: AppColors.error),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          children: [
+                            const CircleAvatar(
+                              radius: 32,
+                              backgroundColor: AppColors.error,
+                              child: Icon(
+                                Icons.sos_rounded,
+                                size: 32,
+                                color: AppColors.textOnDark,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Emergency SOS',
+                              style: AppTypography.headlineLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              others > 0
+                                  ? 'Share your location with riders on this ride.'
+                                  : 'No other rider is currently live on this ride.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    PremiumCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Current location',
+                            style: AppTypography.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            position == null
+                                ? 'Waiting for a GPS fix'
+                                : '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}',
+                          ),
+                          const Divider(),
+                          Text(
+                            '${_rideData?['title'] ?? 'Current ride'} · ${category.label}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.pop(pageContext, true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.error,
+                        foregroundColor: AppColors.textOnDark,
+                        minimumSize: const Size(0, 56),
+                      ),
+                      icon: const Icon(Icons.campaign_outlined),
+                      label: const Text('Send SOS alert to group'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _callNumber('112'),
+                      icon: const Icon(Icons.call_outlined),
+                      label: const Text('Call emergency services'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(pageContext, false),
+                      child: const Text('Cancel and return to ride'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted || _sosBusy || _sosActive) return;
     await _triggerSOS(category);
   }
 
@@ -1419,6 +1539,7 @@ class _RideModeScreenState extends State<RideModeScreen>
   }
 
   Future<void> _endRide() async {
+    if (_endingRide) return;
     if (_currentSpeed > 5) {
       showAppToast(
         context,
@@ -1436,18 +1557,19 @@ class _RideModeScreenState extends State<RideModeScreen>
       return;
     }
 
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: 'End Ride?',
-      message: 'This will stop tracking and complete your journey.',
-      confirmLabel: 'End Ride',
-      cancelLabel: 'Cancel',
-      destructive: true,
-    );
-
-    if (confirmed != true) return;
-
+    _endingRide = true;
     try {
+      final confirmed = await showAppConfirmDialog(
+        context,
+        title: 'End Ride?',
+        message: 'This will stop tracking and complete your journey.',
+        confirmLabel: 'End Ride',
+        cancelLabel: 'Cancel',
+        destructive: true,
+      );
+
+      if (confirmed != true || !mounted) return;
+
       final destination =
           (_rideData?['end_location'] ?? _rideData?['destination'] ?? '')
               .toString();
@@ -1475,6 +1597,8 @@ class _RideModeScreenState extends State<RideModeScreen>
     } catch (e) {
       if (!mounted) return;
       showAppToast(context, 'Error ending ride: $e', type: AppToastType.error);
+    } finally {
+      _endingRide = false;
     }
   }
 
@@ -1586,9 +1710,16 @@ class _RideModeScreenState extends State<RideModeScreen>
         children: [
           // ── MAP LAYER ────────────────────────────────────────────────────
           _buildMap(),
+          if (_currentPosition != null ||
+              _routePoints.isNotEmpty ||
+              _getDestinationCoords() != null)
+            Positioned(
+              left: 16,
+              bottom: 192 + MediaQuery.paddingOf(context).bottom,
+              child: const OpenStreetMapCredit(),
+            ),
 
           // ── SOS OVERLAY ──────────────────────────────────────────────────
-          if (_activeAlert != null) _buildSOSOverlay(),
 
           // ── TOP HUD ──────────────────────────────────────────────────────
           SafeArea(child: _buildTopHUD()),
@@ -1649,13 +1780,37 @@ class _RideModeScreenState extends State<RideModeScreen>
           // ── FLOATING MAP CONTROLS ─────────────────────────────────────────
           Positioned(
             right: 20,
-            bottom: 116,
-            child: Column(
+            bottom: 192 + MediaQuery.paddingOf(context).bottom,
+            child: Flex(
+              direction:
+                  MediaQuery.sizeOf(context).height < 560
+                      ? Axis.horizontal
+                      : Axis.vertical,
+              spacing: 8,
               mainAxisSize: MainAxisSize.min,
               children: [
                 _CircleButton(
+                  icon: Icons.layers_outlined,
+                  tooltip:
+                      _showRecordedTrail
+                          ? 'Hide recorded trail'
+                          : 'Show recorded trail',
+                  color: AppColors.textPrimary,
+                  onTap:
+                      () => setState(
+                        () => _showRecordedTrail = !_showRecordedTrail,
+                      ),
+                ),
+                _CircleButton(
+                  icon: Icons.route_outlined,
+                  tooltip: 'Route overview',
+                  color: AppColors.textPrimary,
+                  onTap: _routePoints.length > 1 ? _showRouteOverview : null,
+                ),
+                _CircleButton(
                   icon: Icons.my_location_rounded,
-                  color: Colors.blue,
+                  tooltip: 'Recenter map',
+                  color: AppColors.primary,
                   // Greyed out until there is a fix to centre on, rather than
                   // looking live and then doing nothing.
                   onTap:
@@ -1688,27 +1843,14 @@ class _RideModeScreenState extends State<RideModeScreen>
                             });
                           },
                 ),
-                const SizedBox(height: 12),
                 // Riders. The badge carries the live count so the button says
                 // something before it is even tapped.
                 _CircleButton(
                   icon: Icons.groups_rounded,
-                  color: const Color(0xFF6D28D9),
+                  tooltip: 'View group riders',
+                  color: AppColors.primary,
                   badgeCount: _otherRiderCount,
                   onTap: _showRidersSheet,
-                ),
-                const SizedBox(height: 12),
-                _CircleButton(
-                  icon:
-                      _sosActive
-                          ? Icons.health_and_safety_rounded
-                          : Icons.warning_rounded,
-                  color: Colors.red,
-                  // Latched while my alert is live, so the button reflects a
-                  // state instead of just firing and forgetting.
-                  filled: _sosActive,
-                  busy: _sosBusy,
-                  onTap: _onSosPressed,
                 ),
               ],
             ),
@@ -1745,6 +1887,11 @@ class _RideModeScreenState extends State<RideModeScreen>
                 });
               },
               onEndRide: _endRide,
+              onTogglePause: _toggleRecording,
+              onSos: _onSosPressed,
+              isPaused: _recordingPaused,
+              sosActive: _sosActive,
+              gpsAccuracy: _currentPosition?.accuracy,
               canEndRide: _leaderId == _currentUserId,
               currentLatitude: _currentPosition?.latitude,
               currentLongitude: _currentPosition?.longitude,
@@ -1752,6 +1899,7 @@ class _RideModeScreenState extends State<RideModeScreen>
               onAddPitStop: _addPitStop,
             ),
           ),
+          if (_activeAlert != null) _buildSOSOverlay(),
         ],
       ),
     );
@@ -1765,7 +1913,10 @@ class _RideModeScreenState extends State<RideModeScreen>
     final initialCenter =
         _currentPosition != null
             ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
-            : const LatLng(20.5, 78.9);
+            : (_routePoints.firstOrNull ?? _getDestinationCoords());
+    if (initialCenter == null) {
+      return const Center(child: Text('Waiting for a GPS fix or ride route.'));
+    }
 
     return FlutterMap(
       mapController: _mapController,
@@ -1790,13 +1941,11 @@ class _RideModeScreenState extends State<RideModeScreen>
       ),
       children: [
         // Tile layer
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.journeysync.app',
-        ),
+        openStreetMapTiles(),
         // Route polyline
         PolylineLayer(polylines: _buildPolylines()),
-        PolylineLayer(polylines: _buildTrailPolylines()),
+        if (_showRecordedTrail)
+          PolylineLayer(polylines: _buildTrailPolylines()),
         // Markers
         AnimatedBuilder(
           animation: _markerFrameController,
@@ -2212,7 +2361,14 @@ class _RideModeScreenState extends State<RideModeScreen>
                   final result = await Navigator.push<String>(
                     context,
                     buildAppRoute(
-                      ActiveRideSettingsScreen(rideId: widget.rideId),
+                      ActiveRideSettingsScreen(
+                        rideId: widget.rideId,
+                        paused: _recordingPaused,
+                        backgroundTracking: _backgroundLocationGranted,
+                        onTogglePause: _toggleRecording,
+                        onFinish: _leaderId == _currentUserId ? _endRide : null,
+                        onAutoPauseChanged: (value) => _autoPause = value,
+                      ),
                     ),
                   );
                   if (result == 'ended' && mounted) {
@@ -3029,107 +3185,33 @@ class _HUDPill extends StatelessWidget {
 class _CircleButton extends StatelessWidget {
   const _CircleButton({
     required this.icon,
+    required this.tooltip,
     required this.color,
     this.onTap,
     this.badgeCount,
-    this.filled = false,
-    this.busy = false,
   });
 
   final IconData icon;
+  final String tooltip;
   final Color color;
   final VoidCallback? onTap;
-
-  /// Drawn as a small counter on the corner when greater than zero.
-  ///
-  /// Null means "this button has nothing to count"; zero means "counted, and
-  /// there is nobody" - which is worth saying by omission rather than by
-  /// printing a 0 badge.
   final int? badgeCount;
-
-  /// Inverts the button - [color] fill, white glyph - for a latched state.
-  final bool filled;
-
-  /// Replaces the glyph with a spinner while the button's action is in flight.
-  final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    final background =
-        filled ? color : (enabled ? Colors.white : Colors.grey.shade100);
-    final foreground =
-        filled ? Colors.white : (enabled ? color : Colors.grey.shade400);
-    final count = badgeCount ?? 0;
-
-    return AnimatedPress(
-      onPressed: onTap ?? () {},
-      child: SizedBox(
-        width: 52,
-        height: 52,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: background,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: (filled ? color : Colors.black).withValues(
-                      alpha: filled ? 0.34 : 0.12,
-                    ),
-                    blurRadius: filled ? 14 : 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child:
-                  busy
-                      ? Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              foreground,
-                            ),
-                          ),
-                        ),
-                      )
-                      : Icon(icon, color: foreground),
-            ),
-            if (count > 0)
-              Positioned(
-                right: -2,
-                top: -2,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 20),
-                  height: 20,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    count > 99 ? '99+' : '$count',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: AppTypography.fontFamily,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 10,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+    return IconButton.outlined(
+      tooltip: tooltip,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(48),
+        foregroundColor: color,
+        backgroundColor: AppColors.surfaceAlt,
+        side: const BorderSide(color: AppColors.divider),
+      ),
+      icon: Badge.count(
+        count: badgeCount ?? 0,
+        isLabelVisible: (badgeCount ?? 0) > 0,
+        child: Icon(icon),
       ),
     );
   }

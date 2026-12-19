@@ -60,33 +60,36 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             if (_coordinator.notifications.isEmpty) {
               return _buildEmptyState();
             }
+            final alerts = _coordinator.notifications;
+            final safety = alerts.where(
+              (item) => item.category == AppNotificationCategory.sos,
+            );
+            final updates = alerts.where(
+              (item) => item.category != AppNotificationCategory.sos,
+            );
             return RefreshIndicator(
               onRefresh: _coordinator.refresh,
-              child: ListView.separated(
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                itemCount: _coordinator.notifications.length + 2,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return JourneyHeader(
-                      surface: true,
-                      leading: const JourneyBackButton(),
-                      eyebrow: 'Ride updates',
-                      title: 'Notifications',
-                      subtitle:
-                          'Ride invites, Get Help alerts, route changes, and weather updates.',
-                      trailing: _NotificationMenu(coordinator: _coordinator),
-                    );
-                  }
-                  if (index == 1) {
-                    return _NotificationSummary(
-                      unreadCount: _coordinator.unreadCount,
-                      totalCount: _coordinator.notifications.length,
-                    );
-                  }
-                  final item = _coordinator.notifications[index - 2];
-                  return _NotificationCard(notification: item);
-                },
+                children: [
+                  JourneyHeader(
+                    surface: true,
+                    leading: const JourneyBackButton(),
+                    title: 'Notifications',
+                    trailing: TextButton(
+                      onPressed:
+                          _coordinator.unreadCount > 0
+                              ? _coordinator.markAllRead
+                              : null,
+                      child: const Text('Mark read'),
+                    ),
+                  ),
+                  if (safety.isNotEmpty)
+                    ..._notificationSection('Safety & assistance', safety),
+                  if (updates.isNotEmpty)
+                    ..._notificationSection('Group rides & updates', updates),
+                ],
               ),
             );
           },
@@ -94,6 +97,22 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       ),
     );
   }
+
+  List<Widget> _notificationSection(
+    String title,
+    Iterable<AppNotification> items,
+  ) => [
+    Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Text(title, style: AppTypography.titleMedium),
+    ),
+    ...items.map(
+      (item) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _NotificationCard(notification: item),
+      ),
+    ),
+  ];
 
   Widget _buildEmptyState() {
     return Column(
@@ -162,102 +181,6 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _NotificationMenu extends StatelessWidget {
-  const _NotificationMenu({required this.coordinator});
-
-  final NotificationCoordinator coordinator;
-
-  @override
-  Widget build(BuildContext context) {
-    if (coordinator.notifications.isEmpty) return const SizedBox.shrink();
-    return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_horiz_rounded, color: AppColors.forest),
-      onSelected: (value) {
-        if (value == 'read') coordinator.markAllRead();
-        if (value == 'clear') coordinator.clearAll();
-      },
-      itemBuilder:
-          (context) => const [
-            PopupMenuItem(value: 'read', child: Text('Mark all read')),
-            PopupMenuItem(value: 'clear', child: Text('Clear all')),
-          ],
-    );
-  }
-}
-
-class _NotificationSummary extends StatelessWidget {
-  const _NotificationSummary({
-    required this.unreadCount,
-    required this.totalCount,
-  });
-
-  final int unreadCount;
-  final int totalCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.forest,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-            child: const Icon(
-              Icons.bolt_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Ride signal center',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.forest,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$unreadCount unread of $totalCount total',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AppButton(
-            label: 'Read',
-            size: AppButtonSize.small,
-            expand: false,
-            variant: AppButtonVariant.glass,
-            onPressed: NotificationCoordinator.instance.markAllRead,
-          ),
-        ],
-      ),
     );
   }
 }

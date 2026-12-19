@@ -8,12 +8,15 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
 import '../coordinators/realtime_coordinator.dart';
+import '../services/app_navigation.dart';
 import '../models/assistance_category.dart';
 import '../utils/app_logger.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/openstreetmap_layers.dart';
+import 'sos_incident_status_screen.dart';
 
 class SosAlertScreen extends StatefulWidget {
   const SosAlertScreen({
@@ -34,7 +37,6 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
   final MapController _mapController = MapController();
 
   bool loading = true;
-  bool _useTerrainTiles = false;
   Map<String, dynamic>? ride;
   String loadError = "";
   String userPhone = "";
@@ -480,6 +482,8 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
     Color dangerDark,
     Color forest,
   ) {
+    final incidentId =
+        (ride?['original_alert_id'] ?? ride?['id'] ?? '').toString().trim();
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -533,6 +537,16 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
               ],
             ),
           ),
+          if (incidentId.isNotEmpty)
+            IconButton(
+              tooltip: 'Incident status',
+              onPressed:
+                  () => pushAppRoute(
+                    context,
+                    SosIncidentStatusScreen(incidentId: incidentId),
+                  ),
+              icon: const Icon(Icons.info_outline, color: Colors.white),
+            ),
         ],
       ),
     );
@@ -563,14 +577,8 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
         maxZoom: 18,
       ),
       children: [
-        TileLayer(
-          urlTemplate:
-              _useTerrainTiles
-                  ? 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
-                  : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          subdomains: const ['a', 'b', 'c'],
-          userAgentPackageName: 'com.journeysync.app',
-        ),
+        openStreetMapTiles(),
+        const OpenStreetMapCredit(),
         if (current != null)
           MarkerLayer(
             markers: [
@@ -698,15 +706,6 @@ class _SosAlertScreenState extends State<SosAlertScreen> {
           _mapControlButton(
             Icons.person_pin_circle_rounded,
             onTap: _focusRiderLocation,
-          ),
-          const SizedBox(height: 10),
-          _mapControlButton(
-            Icons.layers_rounded,
-            onTap: () {
-              setState(() {
-                _useTerrainTiles = !_useTerrainTiles;
-              });
-            },
           ),
         ],
       ),

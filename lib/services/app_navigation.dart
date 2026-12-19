@@ -8,9 +8,10 @@ final RouteObserver<ModalRoute<void>> appRouteObserver =
 Route<T> buildAppRoute<T>(Widget page) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => page,
-    transitionDuration: const Duration(milliseconds: 320),
-    reverseTransitionDuration: const Duration(milliseconds: 240),
+    transitionDuration: const Duration(milliseconds: 360),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
       final curve = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
@@ -18,10 +19,10 @@ Route<T> buildAppRoute<T>(Widget page) {
       );
       final fade = Tween<double>(begin: 0, end: 1).animate(curve);
       final slide = Tween<Offset>(
-        begin: const Offset(0.025, 0.018),
+        begin: const Offset(0, 0.025),
         end: Offset.zero,
       ).animate(curve);
-      final scale = Tween<double>(begin: 0.985, end: 1).animate(curve);
+      final scale = Tween<double>(begin: 0.99, end: 1).animate(curve);
       return FadeTransition(
         opacity: fade,
         child: SlideTransition(
@@ -36,19 +37,23 @@ Route<T> buildAppRoute<T>(Widget page) {
 Route<T> buildHorizontalAppRoute<T>(Widget page, {bool forward = true}) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => page,
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 240),
+    transitionDuration: const Duration(milliseconds: 340),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
       final curve = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
         reverseCurve: Curves.easeInCubic,
       );
       final slide = Tween<Offset>(
-        begin: Offset(forward ? 1 : -1, 0),
+        begin: Offset(forward ? 0.08 : -0.08, 0),
         end: Offset.zero,
       ).animate(curve);
-      return SlideTransition(position: slide, child: child);
+      return FadeTransition(
+        opacity: Tween<double>(begin: 0.72, end: 1).animate(curve),
+        child: SlideTransition(position: slide, child: child),
+      );
     },
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../widgets/openstreetmap_layers.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
@@ -21,10 +22,12 @@ class RideLobbyScreen extends StatefulWidget {
     super.key,
     required this.rideId,
     this.initialMaxRiders,
+    this.offerInvite = false,
   });
 
   final String rideId;
   final int? initialMaxRiders;
+  final bool offerInvite;
 
   @override
   State<RideLobbyScreen> createState() => _RideLobbyScreenState();
@@ -58,7 +61,20 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    unawaited(
+      _loadData().then((_) {
+        if (mounted &&
+            widget.offerInvite &&
+            ride != null &&
+            _isCurrentUserHost()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+              unawaited(_showInviteActions());
+            }
+          });
+        }
+      }),
+    );
   }
 
   Future<void> _loadData() async {
@@ -1951,10 +1967,8 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
         maxZoom: 18,
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.journeysync.app',
-        ),
+        openStreetMapTiles(),
+        const OpenStreetMapCredit(),
         if (start != null || end != null)
           MarkerLayer(
             markers: [

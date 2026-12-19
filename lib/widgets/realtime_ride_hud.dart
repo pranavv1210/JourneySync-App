@@ -1,11 +1,9 @@
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_theme.dart';
 import '../models/rider_location.dart';
 import '../models/ride_route.dart';
 import '../services/group_ride_intelligence.dart';
-import 'haptic_button.dart';
 
 class RealtimeRideHUD extends StatefulWidget {
   const RealtimeRideHUD({
@@ -30,6 +28,11 @@ class RealtimeRideHUD extends StatefulWidget {
     required this.currentLongitude,
     required this.pitStops,
     required this.onAddPitStop,
+    required this.onTogglePause,
+    required this.onSos,
+    required this.isPaused,
+    this.sosActive = false,
+    this.gpsAccuracy,
   });
 
   final List<RiderLocation> riderLocations;
@@ -52,6 +55,11 @@ class RealtimeRideHUD extends StatefulWidget {
   final double? currentLongitude;
   final List<RouteStop> pitStops;
   final Function(String type, String name, double lat, double lng) onAddPitStop;
+  final VoidCallback onTogglePause;
+  final VoidCallback onSos;
+  final bool isPaused;
+  final bool sosActive;
+  final double? gpsAccuracy;
 
   @override
   State<RealtimeRideHUD> createState() => _RealtimeRideHUDState();
@@ -188,7 +196,10 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
 
   @override
   Widget build(BuildContext context) {
-    final double panelHeight = _isExpanded ? 500.0 : 96.0;
+    final panelHeight = (MediaQuery.sizeOf(context).height * .72).clamp(
+      190.0,
+      500.0,
+    );
     final String connectionLabel =
         widget.isOffline
             ? 'Offline'
@@ -202,14 +213,14 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOutCubic,
       width: double.infinity,
-      height: panelHeight,
+      constraints: BoxConstraints(
+        maxHeight: _isExpanded ? panelHeight : double.infinity,
+      ),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.9),
-          width: 1.5,
-        ),
+        color: AppColors.surfaceAlt.withValues(alpha: .96),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.divider),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
@@ -219,12 +230,13 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        borderRadius: BorderRadius.circular(24),
+        child: Material(
+          color: Colors.transparent,
           child: SafeArea(
             top: false,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
@@ -233,6 +245,39 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
                   child: Column(
                     children: [
                       const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 9,
+                              color:
+                                  widget.isPaused
+                                      ? AppColors.textSecondary
+                                      : AppColors.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                widget.isPaused
+                                    ? 'Recording paused'
+                                    : 'Recording',
+                                style: AppTypography.labelMedium,
+                              ),
+                            ),
+                            Text(
+                              widget.gpsAccuracy == null
+                                  ? 'Waiting for GPS'
+                                  : 'GPS ±${widget.gpsAccuracy!.round()} m',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 16),
                       Center(
                         child: Container(
                           width: 48,
@@ -252,29 +297,66 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             _buildMiniStat(
-                              icon: Icons.speed_rounded,
                               value:
                                   '${widget.currentSpeed.toStringAsFixed(0)} km/h',
                               label: 'Speed',
-                              color: AppColors.primary,
                             ),
                             _buildMiniStat(
-                              icon: Icons.route_outlined,
                               value:
                                   '${widget.distanceTravelled.toStringAsFixed(1)} km',
                               label: 'Distance',
-                              color: const Color(0xFF2563EB),
                             ),
                             _buildMiniStat(
-                              icon: Icons.timer_outlined,
                               value: _formatDuration(widget.secondsElapsed),
                               label: 'Duration',
-                              color: const Color(0xFF10B981),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: widget.onTogglePause,
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 52),
+                            padding: EdgeInsets.zero,
+                          ),
+                          child: Text(widget.isPaused ? 'Resume' : 'Pause'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (widget.canEndRide) ...[
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: widget.onEndRide,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 52),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text('Finish'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: widget.onSos,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.error,
+                            foregroundColor: AppColors.textOnDark,
+                            minimumSize: const Size(0, 52),
+                            padding: EdgeInsets.zero,
+                          ),
+                          child: Text(widget.sosActive ? 'Manage SOS' : 'SOS'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -297,28 +379,6 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
                       ],
                     ),
                   ),
-                  if (widget.canEndRide)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                      child: HapticButton(
-                        label: 'End Ride Session',
-                        icon: Icons.cancel_rounded,
-                        variant: HapticButtonVariant.danger,
-                        onPressed: widget.onEndRide,
-                      ),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                      child: Text(
-                        'Only the host can end the ride session.',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
                 ],
               ],
             ),
@@ -805,44 +865,26 @@ class _RealtimeRideHUDState extends State<RealtimeRideHUD> {
     await launchUrl(url, mode: LaunchMode.externalApplication);
   }
 
-  Widget _buildMiniStat({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color color,
-  }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
+  Widget _buildMiniStat({required String value, required String label}) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
-          child: Icon(icon, size: 16, color: color),
-        ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              value,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textTertiary,
-                fontSize: 10,
-              ),
-            ),
-          ],
-        ),
-      ],
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: AppTypography.titleLarge),
+          ),
+        ],
+      ),
     );
   }
 

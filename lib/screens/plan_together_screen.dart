@@ -12,7 +12,9 @@ import '../widgets/ride_flow_map_preview.dart';
 import 'ride_lobby_screen.dart';
 
 class PlanTogetherScreen extends StatefulWidget {
-  const PlanTogetherScreen({super.key});
+  const PlanTogetherScreen({super.key, this.inviteeName});
+
+  final String? inviteeName;
 
   @override
   State<PlanTogetherScreen> createState() => _PlanTogetherScreenState();
@@ -103,6 +105,7 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
           RideLobbyScreen(
             rideId: ride.id,
             initialMaxRiders: _riderLimit.round(),
+            offerInvite: widget.inviteeName != null,
           ),
         ),
       );
@@ -127,46 +130,27 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
           const JourneyHeader(
             surface: true,
             leading: JourneyBackButton(),
-            eyebrow: 'Group planner',
             title: 'Plan together',
-            subtitle:
-                'Schedule a future group ride, invite riders, and keep details editable until it starts.',
+            trailing: Chip(label: Text('Drafting')),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          JourneyHeroBand(
-            icon: Icons.groups_rounded,
-            color: AppColors.forest,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Build the ride before the crew arrives.',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.forest,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Set the meeting point, route, schedule, visibility, and rider capacity in one plan.',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+          if (widget.inviteeName case final String name)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text('Create the ride, then share the invite with $name.'),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const RideFlowMapPreview(
-            title: 'Plan from the map',
+          const SizedBox(height: AppSpacing.lg),
+          RideFlowMapPreview(
+            readEndpoints:
+                () => (_meetingController.text, _destinationController.text),
+            title: 'Shared route preview',
             subtitle:
-                'Use the map context while choosing meeting and destination points.',
+                'Your meeting point, destination, and approved stops appear here.',
           ),
           const SizedBox(height: AppSpacing.xl),
           GlassCard(
-            elevated: true,
             padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _field(_nameController, 'Ride name', Icons.badge_rounded),
                 const SizedBox(height: AppSpacing.md),
@@ -221,6 +205,14 @@ class _PlanTogetherScreenState extends State<PlanTogetherScreen> {
                   Icons.alt_route_rounded,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Ride notes',
+                  style: AppTypography.titleSmall.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 _field(
                   _descriptionController,
                   'Ride description',

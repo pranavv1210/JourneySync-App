@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/app_navigation.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_badge.dart';
-import '../widgets/app_button.dart';
-import '../widgets/app_card.dart';
-import 'create_account_screen.dart';
+import '../widgets/stitch_brand_symbol.dart';
 import 'sign_in_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -16,218 +13,243 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) => const WelcomeScreen();
 }
 
-class WelcomeScreen extends StatefulWidget {
+class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
-}
-
-class _WelcomeScreenState extends State<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _fade;
-  late final Animation<Offset> _slide;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
-    )..forward();
-    _fade = CurvedAnimation(parent: _controller, curve: AppCurves.easeOutCubic);
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.025),
-      end: Offset.zero,
-    ).animate(_fade);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          const _WelcomeBackdrop(),
-          SafeArea(
-            child: FadeTransition(
-              opacity: _fade,
-              child: SlideTransition(
-                position: _slide,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 480,
+                    minHeight: constraints.maxHeight - 44,
+                  ),
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _brandHeader(),
-                      const Spacer(),
-                      _heroPanel(context),
-                      const Spacer(),
-                      _actions(context),
+                      const _BrandHeader(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _RouteComposition(),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Track every mile. Ride together safely.',
+                              style: AppTypography.displayMedium.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Personal activity telemetry and live motorcycle group-ride coordination in one calm dark interface.',
+                              style: AppTypography.bodyLarge.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: FilledButton.icon(
+                              onPressed:
+                                  () => pushAppRoute(
+                                    context,
+                                    const SignInScreen(),
+                                  ),
+                              icon: const Icon(Icons.login, size: 20),
+                              label: const Text('Continue with Google'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.textOnDark,
+                                textStyle: AppTypography.labelLarge,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _LegalNotice(
+                            prefix: 'By continuing, you agree to our ',
+                            termsLabel: 'Terms',
+                            connector: ' and ',
+                            privacyLabel: 'Privacy Policy',
+                            suffix: '.',
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-          ),
-        ],
       ),
-    );
-  }
-
-  Widget _brandHeader() {
-    return Row(
-      children: [
-        Hero(
-          tag: 'journeysync-logo',
-          child: Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.xxl),
-              boxShadow: AppShadows.primary,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Image.asset('assets/logo.png', fit: BoxFit.cover),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'JourneySync',
-              style: AppTypography.titleLarge.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              'Ride together. Stay together.',
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _heroPanel(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      elevated: true,
-      borderRadius: AppRadius.xxl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppBadge(label: 'LIVE GROUP RIDES', icon: Icons.route_rounded),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Your crew, synced in real time.',
-            style: AppTypography.displaySmall.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Plan rides, track your pack, and send safety alerts without turning a group ride into a group chat.',
-            style: AppTypography.bodyLarge.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          Row(
-            children: [
-              _metric('Live', 'tracking'),
-              const SizedBox(width: AppSpacing.md),
-              _metric('Get Help', 'alerts'),
-              const SizedBox(width: AppSpacing.md),
-              _metric('Route', 'sync'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _metric(String value, String label) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              value,
-              style: AppTypography.titleMedium.copyWith(
-                color: AppColors.primary,
-              ),
-            ),
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _actions(BuildContext context) {
-    return Column(
-      children: [
-        AppButton(
-          label: 'Continue with Google',
-          customIcon: SvgPicture.asset(
-            'assets/google_logo.svg',
-            width: 24,
-            height: 24,
-          ),
-          onPressed: () => pushAppRoute(context, const SignInScreen()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: 'Create rider profile',
-          icon: Icons.person_add_alt_1_rounded,
-          variant: AppButtonVariant.outline,
-          size: AppButtonSize.medium,
-          onPressed: () => pushAppRoute(context, const CreateAccountScreen()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Google authentication is used for both sign-in and account creation.',
-          textAlign: TextAlign.center,
-          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-        ),
-      ],
-    );
-  }
+    ),
+  );
 }
 
-class _WelcomeBackdrop extends StatelessWidget {
-  const _WelcomeBackdrop();
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader();
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const Positioned.fill(child: ColoredBox(color: AppColors.background)),
-      ],
+  Widget build(BuildContext context) => Row(
+    children: [
+      const StitchBrandSymbol(size: 28, showEndpoints: false, strokeWidth: 3),
+      const SizedBox(width: 8),
+      Text(
+        'JourneySync',
+        style: AppTypography.titleLarge.copyWith(color: AppColors.textPrimary),
+      ),
+    ],
+  );
+}
+
+class _RouteComposition extends StatelessWidget {
+  const _RouteComposition();
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 360 / 192,
+    child: Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.divider),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(painter: _RouteCompositionPainter()),
+    ),
+  );
+}
+
+class _RouteCompositionPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 360;
+    final sy = size.height / 192;
+    final roadPaint =
+        Paint()
+          ..color = AppColors.surfaceAlt
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 140 * sy)
+        ..cubicTo(90 * sx, 120 * sy, 150 * sx, 165 * sy, 240 * sx, 135 * sy)
+        ..cubicTo(300 * sx, 115 * sy, 330 * sx, 80 * sy, size.width, 90 * sy),
+      roadPaint,
     );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 70 * sy)
+        ..cubicTo(100 * sx, 50 * sy, 180 * sx, 100 * sy, 280 * sx, 65 * sy)
+        ..cubicTo(320 * sx, 50 * sy, 345 * sx, 30 * sy, size.width, 35 * sy),
+      roadPaint,
+    );
+    final route =
+        Path()
+          ..moveTo(40 * sx, 156 * sy)
+          ..cubicTo(92 * sx, 146 * sy, 116 * sx, 86 * sy, 176 * sx, 82 * sy)
+          ..cubicTo(236 * sx, 78 * sy, 258 * sx, 112 * sy, 316 * sx, 48 * sy);
+    canvas.drawPath(
+      route,
+      Paint()
+        ..color = AppColors.primary
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 4,
+    );
+    _dot(canvas, Offset(176 * sx, 82 * sy), 6, AppColors.success);
+    _dot(canvas, Offset(242 * sx, 96 * sy), 5, AppColors.success);
+    _dot(canvas, Offset(316 * sx, 48 * sy), 7, AppColors.primaryLight);
   }
+
+  void _dot(Canvas canvas, Offset offset, double radius, Color color) {
+    canvas.drawCircle(
+      offset,
+      radius + 2,
+      Paint()..color = AppColors.background,
+    );
+    canvas.drawCircle(offset, radius, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LegalNotice extends StatelessWidget {
+  const _LegalNotice({
+    required this.prefix,
+    required this.termsLabel,
+    required this.connector,
+    required this.privacyLabel,
+    required this.suffix,
+  });
+
+  final String prefix;
+  final String termsLabel;
+  final String connector;
+  final String privacyLabel;
+  final String suffix;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        prefix,
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+      _LegalLink(
+        label: termsLabel,
+        uri: Uri.parse('https://journeysyncrideapp.in/terms'),
+      ),
+      Text(
+        connector,
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+      _LegalLink(
+        label: privacyLabel,
+        uri: Uri.parse('https://journeysyncrideapp.in/privacy'),
+      ),
+      Text(
+        suffix,
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+    ],
+  );
+}
+
+class _LegalLink extends StatelessWidget {
+  const _LegalLink({required this.label, required this.uri});
+
+  final String label;
+  final Uri uri;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => launchUrl(uri, mode: LaunchMode.externalApplication),
+    child: Text(
+      label,
+      style: AppTypography.bodySmall.copyWith(
+        color: AppColors.textPrimary,
+        decoration: TextDecoration.underline,
+        decorationColor: AppColors.textPrimary,
+      ),
+    ),
+  );
 }

@@ -179,26 +179,27 @@ class JourneyHeader extends StatelessWidget {
 }
 
 class JourneyBackButton extends StatelessWidget {
-  const JourneyBackButton({super.key, this.onPressed});
+  const JourneyBackButton({
+    super.key,
+    this.onPressed,
+    this.icon = Icons.arrow_back_rounded,
+    this.tooltip = 'Back',
+  });
 
   final VoidCallback? onPressed;
+  final IconData icon;
+  final String tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: onPressed ?? () => Navigator.maybePop(context),
-        child: const SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: AppColors.textPrimary,
-          ),
-        ),
+    return IconButton.outlined(
+      tooltip: tooltip,
+      onPressed: onPressed ?? () => Navigator.maybePop(context),
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        side: const BorderSide(color: AppColors.divider),
       ),
     );
   }

@@ -8,7 +8,7 @@ import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast_premium.dart';
-import 'home_screen.dart';
+import '../widgets/app_main_bottom_nav.dart';
 import 'location_permissions_setup_screen.dart';
 
 class CreateAccountScreen extends StatefulWidget {
@@ -49,91 +49,97 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 40,
-                  maxWidth: 480,
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _BackButton(
-                            onPressed: () => Navigator.maybePop(context),
-                          ),
-                          Text(
-                            'Step 1 of 2',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: AppColors.textSecondary,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 40,
+                    maxWidth: 480,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _BackButton(
+                              onPressed: () => Navigator.maybePop(context),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        child: const LinearProgressIndicator(
-                          value: 0.5,
-                          minHeight: 6,
-                          backgroundColor: AppColors.surfaceAlt,
-                          valueColor: AlwaysStoppedAnimation(AppColors.primary),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Set up your rider profile',
-                        style: AppTypography.headlineLarge.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Your name and home region help group hosts identify you in ride lobbies.',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      _StitchField(
-                        label: 'Display name',
-                        controller: _nameController,
-                        textInputAction: TextInputAction.next,
-                      ),
-                      const SizedBox(height: 16),
-                      _StitchField(
-                        label: 'Home city (optional)',
-                        controller: _cityController,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _continue(),
-                      ),
-                      const Spacer(),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        height: 52,
-                        child: FilledButton(
-                          onPressed: _loading ? null : _continue,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.textOnDark,
-                            disabledBackgroundColor: AppColors.primaryDark,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                            Text(
+                              'Step 1 of 2',
+                              style: AppTypography.labelMedium.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            _loading
-                                ? 'Please wait'
-                                : 'Continue to JourneySync',
-                            style: AppTypography.labelLarge.copyWith(
-                              color: AppColors.textOnDark,
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          child: const LinearProgressIndicator(
+                            value: 0.5,
+                            minHeight: 6,
+                            backgroundColor: AppColors.surfaceAlt,
+                            valueColor: AlwaysStoppedAnimation(
+                              AppColors.primary,
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        Text(
+                          'Set up your rider profile',
+                          style: AppTypography.headlineLarge.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Your name and home region help group hosts identify you in ride lobbies.',
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        _StitchField(
+                          label: 'Display name',
+                          hintText: 'Aarav Menon',
+                          controller: _nameController,
+                          textInputAction: TextInputAction.next,
+                        ),
+                        const SizedBox(height: 16),
+                        _StitchField(
+                          label: 'Home city (optional)',
+                          hintText: 'Bengaluru, Karnataka',
+                          controller: _cityController,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _continue(),
+                        ),
+                        const Spacer(),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: _loading ? null : _continue,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.textOnDark,
+                              disabledBackgroundColor: AppColors.primaryDark,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              _loading
+                                  ? 'Please wait'
+                                  : 'Continue to JourneySync',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: AppColors.textOnDark,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -185,11 +191,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       );
       if (!mounted) return;
       unawaited(
-        replaceAllWithAppRoute(
+        pushAppRoute(
           context,
           LocationPermissionsSetupScreen(
             onComplete:
-                () => replaceAllWithAppRoute(context, const HomeScreen()),
+                (setupContext) => replaceAllWithAppRoute(
+                  setupContext,
+                  const AuthenticatedAppShell(),
+                ),
           ),
         ),
       );
@@ -233,12 +242,14 @@ class _BackButton extends StatelessWidget {
 class _StitchField extends StatelessWidget {
   const _StitchField({
     required this.label,
+    required this.hintText,
     required this.controller,
     required this.textInputAction,
     this.onSubmitted,
   });
 
   final String label;
+  final String hintText;
   final TextEditingController controller;
   final TextInputAction textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -258,6 +269,7 @@ class _StitchField extends StatelessWidget {
         onSubmitted: onSubmitted,
         style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
         decoration: InputDecoration(
+          hintText: hintText,
           filled: true,
           fillColor: AppColors.surfaceAlt,
           constraints: const BoxConstraints(minHeight: 48),

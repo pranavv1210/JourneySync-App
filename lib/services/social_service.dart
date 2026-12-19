@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SocialService {
@@ -24,30 +21,16 @@ class SocialService {
   }
 
   Future<List<Map<String, dynamic>>> fetchActivityFeed({int limit = 30}) async {
-    const cacheKey = 'offline:activityFeed';
-    try {
-      final result = await _client.rpc(
-        'js_activity_feed',
-        params: {'feed_limit': limit},
-      );
-      final rows = (result as List<dynamic>? ?? const <dynamic>[])
-          .whereType<Map<String, dynamic>>()
-          .toList(growable: false);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(cacheKey, jsonEncode(rows));
-      return rows;
-    } catch (_) {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = prefs.getString(cacheKey);
-      if (encoded == null || encoded.isEmpty) rethrow;
-      final decoded = jsonDecode(encoded);
-      if (decoded is! List) rethrow;
-      return decoded
-          .whereType<Map>()
-          .map((row) => Map<String, dynamic>.from(row))
-          .take(limit)
-          .toList(growable: false);
+    if (_client.auth.currentUser == null) {
+      throw StateError('Authentication required.');
     }
+    final result = await _client.rpc(
+      'js_activity_feed',
+      params: {'feed_limit': limit},
+    );
+    return (result as List<dynamic>? ?? const <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .toList(growable: false);
   }
 
   Future<({int reactions, int comments, bool reacted})> fetchActivitySocial(

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/ride_record.dart';
 import '../services/social_service.dart';
+import '../services/app_navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/ride_map_thumbnail.dart';
 import '../widgets/journey_screen.dart';
+import 'privacy_activity_visibility_screen.dart';
 
 class ActivityDetailScreen extends StatefulWidget {
   const ActivityDetailScreen({
@@ -54,6 +57,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   );
 
   Future<void> _showComments() async {
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -75,13 +79,20 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     final distance = (activity['distance_km'] as num?)?.toDouble();
     final seconds = (activity['duration_seconds'] as num?)?.toInt();
     final routeShared = activity['show_route'] == true;
+    final rider = (activity['rider_name'] ?? 'Rider').toString();
+    final completed =
+        DateTime.tryParse(
+          (activity['completed_at'] ?? '').toString(),
+        )?.toLocal();
+    final speed = activity['avg_speed_kmh'] as num?;
+    final elevation =
+        (activity['elevation_gain_m'] ?? activity['elevation_m']) as num?;
     return JourneyScreen(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           JourneyHeader(
             title: 'Activity detail',
-            subtitle: (activity['rider_name'] ?? 'Rider').toString(),
             leading: const JourneyBackButton(),
             trailing: IconButton(
               tooltip: 'Share activity',
@@ -90,30 +101,59 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            (activity['title'] ?? 'Ride').toString(),
-            style: AppTypography.headlineMedium,
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.primaryDark,
+                child: Text(
+                  rider.isEmpty ? 'R' : rider.characters.first.toUpperCase(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (activity['title'] ?? 'Ride').toString(),
+                      style: AppTypography.headlineMedium,
+                    ),
+                    Text(
+                      [
+                        rider,
+                        if (completed != null)
+                          DateFormat.yMMMd().format(completed),
+                      ].join(' · '),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 192,
-            child: RideMapThumbnail(
-              ride: RideRecord(
-                id: _rideId,
-                creatorId: (activity['rider_id'] ?? '').toString(),
-                title: (activity['title'] ?? 'Ride').toString(),
-                startLocation: '',
-                endLocation: (activity['end_location'] ?? '').toString(),
-                createdAt: DateTime.tryParse(
-                  (activity['completed_at'] ?? '').toString(),
+          if (routeShared)
+            SizedBox(
+              width: double.infinity,
+              height: 192,
+              child: RideMapThumbnail(
+                ride: RideRecord(
+                  id: _rideId,
+                  creatorId: (activity['rider_id'] ?? '').toString(),
+                  title: (activity['title'] ?? 'Ride').toString(),
+                  startLocation: '',
+                  endLocation: (activity['end_location'] ?? '').toString(),
+                  createdAt: DateTime.tryParse(
+                    (activity['completed_at'] ?? '').toString(),
+                  ),
+                  status: 'completed',
                 ),
-                status: 'completed',
+                size: 192,
+                radius: 16,
               ),
-              size: 192,
-              radius: 16,
             ),
-          ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(20),
@@ -135,13 +175,34 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                 ),
                 Expanded(
                   child: _Metric(
-                    label: 'DURATION',
+                    label: 'Duration',
                     value: seconds == null ? '—' : _duration(seconds),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          if (speed != null || elevation != null)
+            Row(
+              children: [
+                Expanded(
+                  child: _Metric(
+                    label: 'Average speed',
+                    value:
+                        speed == null
+                            ? '—'
+                            : '${speed.toStringAsFixed(1)} km/h',
+                  ),
+                ),
+                Expanded(
+                  child: _Metric(
+                    label: 'Elevation gain',
+                    value: elevation == null ? '—' : '${elevation.round()} m',
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 16),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -154,6 +215,17 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
               routeShared
                   ? 'Route geometry will appear when a recorded route is available.'
                   : 'The rider chose not to publish this route.',
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed:
+                  () => pushAppRoute(
+                    context,
+                    const PrivacyActivityVisibilityScreen(),
+                  ),
+              child: const Text('Privacy'),
             ),
           ),
           const SizedBox(height: 16),

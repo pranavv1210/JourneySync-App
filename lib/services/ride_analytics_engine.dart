@@ -218,6 +218,8 @@ class RideAnalyticsEngine {
   final String rideId;
   DateTime _startedAt = DateTime.now();
   Position? _lastPosition;
+  DateTime? _pausedAt;
+  Duration _pausedDuration = Duration.zero;
   double _distanceKm = 0;
   double _maxSpeedKmh = 0;
   double _elevationGainM = 0;
@@ -244,6 +246,18 @@ class RideAnalyticsEngine {
     _weather = weather;
     _startedAt = DateTime.now();
     await _persist(live: true);
+  }
+
+  void setRecordingPaused(bool paused) {
+    if (paused == (_pausedAt != null)) return;
+    final now = DateTime.now();
+    if (paused) {
+      _pausedAt = now;
+    } else {
+      _pausedDuration += now.difference(_pausedAt!);
+      _pausedAt = null;
+    }
+    _lastPosition = null;
   }
 
   void recordPosition(Position position) {
@@ -352,7 +366,9 @@ class RideAnalyticsEngine {
 
   RideAnalyticsSnapshot _buildSnapshot({required bool completed}) {
     final now = DateTime.now();
-    final duration = now.difference(_startedAt).inSeconds;
+    final activeDuration =
+        (_pausedAt ?? now).difference(_startedAt) - _pausedDuration;
+    final duration = math.max(0, activeDuration.inSeconds);
     final movingHours = math.max(_movingSeconds / 3600.0, 0.001);
     final avgSpeed = _distanceKm <= 0 ? 0.0 : _distanceKm / movingHours;
     final pace = _distanceKm <= 0 ? 0.0 : (_movingSeconds / 60.0) / _distanceKm;

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'openstreetmap_layers.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/ride_record.dart';
@@ -131,10 +132,7 @@ class _RideMapThumbnailState extends State<RideMapThumbnail> {
           ),
         ),
         children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.journeysync.app',
-          ),
+          openStreetMapTiles(),
           if (geometry.hasRoute)
             PolylineLayer(
               polylines: [
@@ -154,6 +152,7 @@ class _RideMapThumbnailState extends State<RideMapThumbnail> {
                 _endpointMarker(destination, AppColors.primary),
             ],
           ),
+          const OpenStreetMapCredit(),
         ],
       ),
     );

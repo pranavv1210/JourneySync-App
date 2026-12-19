@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../widgets/openstreetmap_layers.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,9 @@ import '../services/ride_service.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/app_main_bottom_nav.dart';
+import '../services/app_navigation.dart';
+import 'nearby_essentials_screen.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -31,6 +35,14 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? currentLocation;
   List<NearbyRide> nearbyRides = <NearbyRide>[];
   NearbyRide? selectedRide;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _mapController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -55,13 +67,20 @@ class _MapScreenState extends State<MapScreen> {
 
       LatLng? resolvedLocation;
       try {
-        final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 8),
-          ),
-        );
-        resolvedLocation = LatLng(position.latitude, position.longitude);
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          final position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 8),
+            ),
+          );
+          resolvedLocation = LatLng(position.latitude, position.longitude);
+        }
       } catch (_) {}
 
       final rides = await _rideService.searchNearbyRides(
@@ -80,7 +99,13 @@ class _MapScreenState extends State<MapScreen> {
       });
 
       final center = _initialCenter;
-      if (center != null) _mapController.move(center, _initialZoom);
+      if (center != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _initialCenter != null) {
+            _mapController.move(center, _initialZoom);
+          }
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -226,6 +251,7 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.maps),
       body: Stack(
         children: [
           Positioned.fill(
@@ -243,41 +269,33 @@ class _MapScreenState extends State<MapScreen> {
                 },
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.journeysync.app',
-                ),
+                openStreetMapTiles(),
                 MarkerLayer(markers: _buildRideMarkers(AppColors.primary)),
                 MarkerLayer(markers: _buildMyLocationMarker(AppColors.forest)),
               ],
             ),
           ),
           Positioned(
+            left: 14,
+            bottom: selected == null ? 135 : 185,
+            child: const OpenStreetMapCredit(),
+          ),
+          Positioned(
             top: MediaQuery.paddingOf(context).top + 12,
             left: 14,
             right: 14,
-            child: _radarHud(),
+            child: _mapSearchHud(),
           ),
           Positioned(
             right: 12,
-            bottom: 260,
-            child: GlassCard(
-              padding: EdgeInsets.zero,
-              opacity: 0.86,
-              borderRadius: AppRadius.xxl,
-              child: IconButton(
-                onPressed: _focusMyLocation,
-                tooltip: 'My location',
-                color: AppColors.forest,
-                icon: const Icon(Icons.my_location_rounded),
-              ),
-            ),
+            bottom: selected == null ? 142 : 214,
+            child: _mapControls(),
           ),
           if (selected != null)
             Positioned(
               left: 14,
               right: 14,
-              bottom: 14,
+              bottom: 12,
               child: _rideInfoCard(
                 selected,
                 AppColors.forest,
@@ -288,7 +306,7 @@ class _MapScreenState extends State<MapScreen> {
             Positioned(
               left: 14,
               right: 14,
-              bottom: 14,
+              bottom: 12,
               child: _ridesTray(AppColors.primary, AppColors.forest),
             ),
           if (loading)
@@ -304,26 +322,132 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Widget _radarHud() {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      opacity: 0.9,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.maybePop(context),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-            color: AppColors.forest,
-            tooltip: 'Back',
+  Widget _mapSearchHud() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GlassCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          opacity: 0.94,
+          child: Row(
+            children: [
+              const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: _searchRides,
+                  style: AppTypography.bodyMedium,
+                  decoration: const InputDecoration(
+                    hintText: 'Search road, pass, or fuel',
+                    border: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Nearby essentials',
+                onPressed:
+                    () => pushAppRoute(
+                      context,
+                      const NearbyEssentialsScreen(type: EssentialType.fuel),
+                    ),
+                icon: const Icon(Icons.local_gas_station_rounded),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: _statusBanner(AppColors.primary, AppColors.forest)),
-          const SizedBox(width: AppSpacing.sm),
-          IconButton(
-            onPressed: loading ? null : _loadRadarData,
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh_rounded),
-            color: AppColors.forest,
+        ),
+        const SizedBox(height: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: .9),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: _statusBanner(AppColors.primary, AppColors.textPrimary),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _searchRides(String value) {
+    final query = value.trim().toLowerCase();
+    if (query.isEmpty) return;
+    NearbyRide? match;
+    for (final ride in nearbyRides) {
+      if (ride.ride.title.toLowerCase().contains(query) ||
+          ride.ride.startLocation.toLowerCase().contains(query) ||
+          ride.ride.endLocation.toLowerCase().contains(query)) {
+        match = ride;
+        break;
+      }
+    }
+    if (match == null) {
+      showAppToast(context, 'No live ride matches that search.');
+      return;
+    }
+    setState(() => selectedRide = match);
+    _focusRide(match);
+  }
+
+  Widget _mapControls() {
+    Widget control({
+      required String tooltip,
+      required IconData icon,
+      required VoidCallback onPressed,
+      bool active = false,
+    }) {
+      return IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        color: active ? AppColors.primary : AppColors.textPrimary,
+        icon: Icon(icon),
+      );
+    }
+
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      opacity: .9,
+      borderRadius: AppRadius.pill,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          control(
+            tooltip: 'Route overview',
+            icon: Icons.route_rounded,
+            onPressed: () {
+              final center = _initialCenter;
+              if (center != null) _mapController.move(center, _initialZoom);
+            },
+          ),
+          control(
+            tooltip: 'Zoom in',
+            icon: Icons.add_rounded,
+            onPressed:
+                () => _mapController.move(
+                  _mapController.camera.center,
+                  (_mapController.camera.zoom + 1).clamp(3, 18).toDouble(),
+                ),
+          ),
+          control(
+            tooltip: 'Zoom out',
+            icon: Icons.remove_rounded,
+            onPressed:
+                () => _mapController.move(
+                  _mapController.camera.center,
+                  (_mapController.camera.zoom - 1).clamp(3, 18).toDouble(),
+                ),
+          ),
+          control(
+            tooltip: 'Recenter on GPS',
+            icon: Icons.my_location_rounded,
+            onPressed: _focusMyLocation,
+            active: true,
           ),
         ],
       ),

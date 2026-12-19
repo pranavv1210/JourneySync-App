@@ -111,7 +111,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               color: AppColors.textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Search rides, routes, or essentials',
+              hintText: 'Search passes, scenic roads, or stops',
               prefixIcon: const Icon(Icons.search),
               suffixIcon:
                   _query.isEmpty
@@ -181,7 +181,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  'No matching destinations',
+                  'Try a route, live map, or nearby stop',
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.textSecondary,
                   ),

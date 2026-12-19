@@ -1,21 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/app_navigation.dart';
-import '../services/app_version.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_button.dart';
-import '../widgets/app_card.dart';
 import '../widgets/app_toast_premium.dart';
-import '../widgets/journey_screen.dart';
-import 'create_account_screen.dart';
 import 'admin_dashboard_screen.dart';
-import 'home_screen.dart';
-import 'legal_document_screen.dart';
+import 'create_account_screen.dart';
+import '../widgets/app_main_bottom_nav.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, this.autoStart = false});
@@ -29,74 +24,159 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final AuthService _authService = AuthService();
   bool _loading = false;
-  bool _acceptedPrivacy = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.autoStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        showPremiumToast(
-          context,
-          'Review and accept the Privacy Policy to continue.',
-          type: PremiumToastType.info,
-        );
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _signIn());
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return _AuthShell(
-      eyebrow: 'Sign in',
-      title: 'Welcome back.',
-      subtitle:
-          'Continue with your Google account to restore rides, profile, and live sessions.',
-      action: Column(
-        children: [
-          _buildPrivacyAgreement(),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: _loading ? 'Signing in...' : 'Sign in with Google',
-            customIcon:
-                _loading
-                    ? null
-                    : SvgPicture.asset(
-                      'assets/google_logo.svg',
-                      width: 24,
-                      height: 24,
-                    ),
-            loading: _loading,
-            disabled: !_acceptedPrivacy,
-            onPressed: _loading ? null : _signIn,
-          ),
-        ],
-      ),
-      footer: TextButton(
-        onPressed:
-            () => replaceWithAppRoute<void, void>(
-              context,
-              const CreateAccountScreen(),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 480,
+                    minHeight: constraints.maxHeight - 40,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _BackButton(
+                          onPressed: () => Navigator.maybePop(context),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sign in to JourneySync',
+                              style: AppTypography.headlineLarge.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Use your Google account to sync rides, routes, and group invitations.',
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppColors.divider),
+                              ),
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 52,
+                                    child: FilledButton.icon(
+                                      onPressed: _loading ? null : _signIn,
+                                      icon:
+                                          _loading
+                                              ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color:
+                                                          AppColors.textOnDark,
+                                                    ),
+                                              )
+                                              : const Icon(
+                                                Icons.account_circle_outlined,
+                                                size: 20,
+                                              ),
+                                      label: Text(
+                                        _loading
+                                            ? 'Signing in...'
+                                            : 'Sign in with Google',
+                                      ),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: AppColors.textOnDark,
+                                        disabledBackgroundColor:
+                                            AppColors.primaryDark,
+                                        disabledForegroundColor:
+                                            AppColors.textPrimary,
+                                        textStyle: AppTypography.labelLarge,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surfaceAlt,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: AppColors.divider,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.verified_user_outlined,
+                                          size: 18,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'No password required · Protected by Google Auth',
+                                            style: AppTypography.bodySmall
+                                                .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const _SignInLegalFooter(),
+                    ],
+                  ),
+                ),
+              ),
             ),
-        child: Text(
-          'New user? Create Account',
-          style: AppTypography.buttonMedium.copyWith(color: AppColors.primary),
-        ),
       ),
-    );
-  }
+    ),
+  );
 
   Future<void> _signIn() async {
     if (_loading) return;
-    if (!_acceptedPrivacy) {
-      showPremiumToast(
-        context,
-        'Please accept the Privacy Policy before signing in.',
-        type: PremiumToastType.info,
-      );
-      return;
-    }
     setState(() => _loading = true);
     try {
       final result = await _authService.authenticateWithGoogle();
@@ -138,15 +218,14 @@ class _SignInScreenState extends State<SignInScreen> {
         jwtToken: result.idToken,
       );
       if (!mounted) return;
-      unawaited(replaceAllWithAppRoute(context, const HomeScreen()));
+      unawaited(replaceAllWithAppRoute(context, const AuthenticatedAppShell()));
     } catch (error) {
       if (!mounted) return;
       final message = error.toString();
-      final noAccount = message.contains('No account found');
-      if (noAccount) {
+      if (message.contains('No account found')) {
         showPremiumToast(
           context,
-          'No JourneySync profile found. Create your account first.',
+          'No JourneySync profile found. Set up your rider profile.',
           type: PremiumToastType.info,
         );
         unawaited(
@@ -160,208 +239,87 @@ class _SignInScreenState extends State<SignInScreen> {
         context,
         rlsBlocked
             ? 'Supabase policies blocked sign in.'
-            : 'Google sign-in failed: $error',
+            : 'Google sign-in failed. Please try again.',
         type: PremiumToastType.error,
       );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
-
-  Widget _buildPrivacyAgreement() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.xxl),
-        onTap: () => setState(() => _acceptedPrivacy = !_acceptedPrivacy),
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAlt.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
-            border: Border.all(
-              color: _acceptedPrivacy ? AppColors.primary : AppColors.divider,
-              width: 1.5,
-            ),
-            boxShadow:
-                _acceptedPrivacy
-                    ? [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.12),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ]
-                    : AppShadows.sm,
-          ),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: AppDurations.fast,
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color:
-                      _acceptedPrivacy ? AppColors.primary : Colors.transparent,
-                  border: Border.all(
-                    color:
-                        _acceptedPrivacy
-                            ? AppColors.primary
-                            : AppColors.primaryLight,
-                    width: 1.8,
-                  ),
-                ),
-                child:
-                    _acceptedPrivacy
-                        ? const Icon(
-                          Icons.check_rounded,
-                          color: AppColors.textOnDark,
-                          size: 16,
-                        )
-                        : null,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      'I agree to the ',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _showPrivacyPolicy,
-                      child: Text(
-                        'Privacy Policy',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.primaryLight,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.primaryLight,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '.',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showPrivacyPolicy() async {
-    final content = await rootBundle.loadString(
-      'assets/legal/privacy_policy.txt',
-    );
-    if (!mounted) return;
-    await showLegalDocumentDialog(
-      context: context,
-      title: 'Privacy Policy',
-      content: content,
-      titleStyle: AppTypography.titleLarge.copyWith(
-        color: AppColors.textPrimary,
-      ),
-      contentStyle: AppTypography.bodySmall.copyWith(
-        color: AppColors.textSecondary,
-        height: 1.5,
-      ),
-      actionColor: AppColors.primary,
-    );
-  }
 }
 
-class _AuthShell extends StatelessWidget {
-  const _AuthShell({
-    required this.eyebrow,
-    required this.title,
-    required this.subtitle,
-    required this.action,
-    required this.footer,
-  });
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onPressed});
 
-  final String eyebrow;
-  final String title;
-  final String subtitle;
-  final Widget action;
-  final Widget footer;
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const JourneyBackButton(),
-                  const SizedBox(height: AppSpacing.xxl),
-                  Hero(
-                    tag: 'journeysync-logo',
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                      child: Image.asset(
-                        'assets/logo.png',
-                        width: 76,
-                        height: 76,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  JourneyHeader(
-                    surface: true,
-                    eyebrow: eyebrow,
-                    title: title,
-                    subtitle: subtitle,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  GlassCard(
-                    padding: const EdgeInsets.all(AppSpacing.xxl),
-                    elevated: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppVersion.label,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColors.textTertiary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxl),
-                        action,
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Center(child: footer),
-                ],
-              ),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => SizedBox(
+    width: 40,
+    height: 40,
+    child: IconButton(
+      onPressed: onPressed,
+      tooltip: 'Back',
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        side: const BorderSide(color: AppColors.divider),
       ),
-    );
-  }
+      icon: const Icon(Icons.arrow_back, size: 20),
+    ),
+  );
+}
+
+class _SignInLegalFooter extends StatelessWidget {
+  const _SignInLegalFooter();
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        'Review our ',
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+      const _LegalLink(
+        label: 'Terms of Service',
+        url: 'https://journeysyncrideapp.in/terms',
+      ),
+      Text(
+        ' and ',
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+      const _LegalLink(
+        label: 'Privacy Policy',
+        url: 'https://journeysyncrideapp.in/privacy',
+      ),
+      Text(
+        '.',
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+    ],
+  );
+}
+
+class _LegalLink extends StatelessWidget {
+  const _LegalLink({required this.label, required this.url});
+
+  final String label;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap:
+        () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+    child: Text(
+      label,
+      style: AppTypography.bodySmall.copyWith(
+        color: AppColors.textPrimary,
+        decoration: TextDecoration.underline,
+        decorationColor: AppColors.textPrimary,
+      ),
+    ),
+  );
 }

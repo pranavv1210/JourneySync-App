@@ -6,9 +6,11 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../services/ride_analytics_engine.dart';
 import '../services/ride_service.dart';
+import '../services/app_navigation.dart';
 import '../services/supabase_service.dart';
 import '../services/photo_crop_service.dart';
 import '../widgets/premium/glass_card.dart';
@@ -18,6 +20,7 @@ import '../widgets/ride_loading_indicator.dart';
 import '../widgets/app_main_bottom_nav.dart';
 import 'edit_profile_screen.dart';
 import 'settings_screen.dart';
+import 'ride_history_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -89,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       _refreshBikeImageCache(loadedBikes);
       setState(() {
         userName = prefs.getString('userName') ?? 'Rider';
-        bio = prefs.getString('userBio') ?? 'Ready for the first synced ride.';
+        bio = _riderBio(prefs);
         experienceLevel = prefs.getString('userExperienceLevel') ?? 'New Rider';
         homeCity = prefs.getString('userHomeCity') ?? '';
         avatarUrl = resolvedAvatar;
@@ -176,7 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     setState(() {
       _refreshBikeImageCache(loadedBikes);
       userName = prefs.getString('userName') ?? 'Rider';
-      bio = prefs.getString('userBio') ?? 'Ready for the first synced ride.';
+      bio = _riderBio(prefs);
       experienceLevel = prefs.getString('userExperienceLevel') ?? 'New Rider';
       homeCity = prefs.getString('userHomeCity') ?? '';
       avatarUrl = resolvedAvatar;
@@ -1018,13 +1021,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: 'Settings',
+                    tooltip: 'Open settings',
                     onPressed:
                         () => Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const SettingsScreen(),
-                          ),
+                          buildAppRoute(const SettingsScreen()),
                         ),
                     icon: const Icon(Icons.settings_outlined),
                     color: AppColors.textPrimary,
@@ -1096,9 +1097,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           onPressed: () async {
                             final updated = await Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (_) => const EditProfileScreen(),
-                              ),
+                              buildAppRoute<bool>(const EditProfileScreen()),
                             );
                             if (updated == true) unawaited(_loadProfileData());
                           },
@@ -1144,7 +1143,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 controller: _tabController,
                 children: [
                   _buildBioStatsTab(),
-                  _buildAchievementsTab(),
+                  _buildActivitiesTab(),
                   _buildGarageTab(),
                 ],
               ),
@@ -1268,10 +1267,52 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 */
 
+  String _riderBio(SharedPreferences prefs) =>
+      (Supabase.instance.client.auth.currentUser?.userMetadata?['rider_bio'] ??
+              prefs.getString('userBio') ??
+              '')
+          .toString();
+
+  Widget _historyTile() => ListTile(
+    leading: const Icon(Icons.history_rounded),
+    title: const Text('Ride history'),
+    subtitle: Text('$totalRides completed activities'),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: () => pushAppRoute(context, const RideHistoryScreen()),
+  );
+
+  Widget _buildActivitiesTab() => Column(
+    children: [_historyTile(), Expanded(child: _buildAchievementsTab())],
+  );
+
   Widget _buildBioStatsTab() {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
+        PremiumCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.two_wheeler_outlined),
+                title: Text('Garage · ${_activeMotorcycleLabel()}'),
+                subtitle: Text(
+                  bikes.isEmpty ? 'Add your motorcycle' : 'Primary motorcycle',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap:
+                    () => _tabController.animateTo(
+                      2,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                    ),
+              ),
+              const Divider(height: 1),
+              _historyTile(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(
           'Ride totals',
           style: AppTypography.titleMedium.copyWith(

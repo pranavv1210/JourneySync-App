@@ -336,6 +336,9 @@ class AuthService {
       'userAvatarUrl',
       'localAvatarPath',
       'userBio',
+      'userHomeCity',
+      'cachedWeatherText',
+      'cachedWeatherUpdatedAt',
       'userExperienceLevel',
       'garageBikes',
       'userActiveBikeId',
@@ -353,6 +356,9 @@ class AuthService {
       'statFrequentDay',
     ]) {
       await prefs.remove(key);
+    }
+    for (final key in prefs.getKeys()) {
+      if (key.startsWith('offline:')) await prefs.remove(key);
     }
     for (final rideId in rideAnalyticsIds) {
       final normalized = rideId.trim();

@@ -53,6 +53,7 @@ class _PrivacyActivityVisibilityScreenState
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
     try {
       await _service.saveMyPrivacySettings(
@@ -84,8 +85,8 @@ class _PrivacyActivityVisibilityScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const JourneyHeader(
-            title: 'Privacy',
-            subtitle: 'Choose what other riders can see',
+            leading: JourneyBackButton(),
+            title: 'Privacy & visibility',
           ),
           const SizedBox(height: 24),
           if (_loading)
@@ -93,18 +94,34 @@ class _PrivacyActivityVisibilityScreenState
           else if (_error.isNotEmpty)
             AppErrorState(message: _error, onRetry: _load)
           else ...[
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Share completed activities'),
-              subtitle: const Text(
-                'When off, your completed rides do not appear in the activity feed.',
+            Text(
+              'Default activity visibility',
+              style: AppTypography.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  _visibilityOption(
+                    'Everyone',
+                    'Visible in public discovery and feed',
+                    true,
+                  ),
+                  const Divider(height: 1),
+                  const ListTile(
+                    enabled: false,
+                    leading: Icon(Icons.groups_outlined),
+                    title: Text('Followers only'),
+                    subtitle: Text('Unavailable'),
+                  ),
+                  const Divider(height: 1),
+                  _visibilityOption(
+                    'Only you',
+                    'Private personal riding log',
+                    false,
+                  ),
+                ],
               ),
-              value: _publicActivities,
-              onChanged:
-                  (value) => setState(() {
-                    _publicActivities = value;
-                    if (!value) _showRoute = false;
-                  }),
             ),
             const Divider(),
             SwitchListTile.adaptive(
@@ -115,9 +132,17 @@ class _PrivacyActivityVisibilityScreenState
               ),
               value: _showRoute,
               onChanged:
-                  _publicActivities
+                  _publicActivities && !_saving
                       ? (value) => setState(() => _showRoute = value)
                       : null,
+            ),
+            const ListTile(
+              enabled: false,
+              leading: Icon(Icons.location_off_outlined),
+              title: Text('Hide home start/end radius'),
+              subtitle: Text(
+                'Location masking is unavailable. Keep route sharing off to hide your route.',
+              ),
             ),
             const SizedBox(height: 24),
             AppButton(
@@ -133,6 +158,28 @@ class _PrivacyActivityVisibilityScreenState
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _visibilityOption(String title, String subtitle, bool public) {
+    final selected = _publicActivities == public;
+    return Semantics(
+      selected: selected,
+      child: ListTile(
+        leading: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          color: selected ? AppColors.primary : AppColors.textSecondary,
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap:
+            _saving
+                ? null
+                : () => setState(() {
+                  _publicActivities = public;
+                  if (!public) _showRoute = false;
+                }),
       ),
     );
   }

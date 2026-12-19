@@ -8,7 +8,6 @@ import '../coordinators/realtime_coordinator.dart';
 import '../models/ride_record.dart';
 import '../services/app_navigation.dart';
 import '../widgets/app_toast.dart';
-import '../widgets/journey_screen.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/haptic_button.dart';
 import '../services/ride_service.dart';
@@ -18,6 +17,10 @@ import '../theme/app_theme.dart';
 import '../services/weather_service.dart';
 import 'ride_lobby_screen.dart';
 import 'ride_mode_screen.dart';
+import 'create_ride_screen.dart';
+import 'group_ride_details_screen.dart';
+import '../widgets/app_main_bottom_nav.dart';
+import '../widgets/stitch_brand_symbol.dart';
 
 class NearbyRidesScreen extends StatefulWidget {
   const NearbyRidesScreen({super.key});
@@ -51,6 +54,8 @@ class _NearbyRidesScreenState extends State<NearbyRidesScreen>
   String currentUserAvatarUrl = '';
   String joiningRideId = '';
   List<NearbyRide> nearbyRides = <NearbyRide>[];
+  final TextEditingController _searchController = TextEditingController();
+  String _rideFilter = 'all';
 
   /// Rides this rider has asked to join and that are awaiting host approval.
   /// Tracked locally so the sheet/blip reflect the request immediately instead
@@ -76,6 +81,7 @@ class _NearbyRidesScreenState extends State<NearbyRidesScreen>
     _realtimeCoordinator.removeListener(_onRadarChanged);
     _realtimeCoordinator.stopRideRadar();
     _radarController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -563,10 +569,280 @@ class _NearbyRidesScreenState extends State<NearbyRidesScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(child: _content(AppColors.primary, AppColors.forest)),
+      bottomNavigationBar: const AppMainBottomNav(
+        currentTab: AppMainTab.groups,
+      ),
+      body: SafeArea(child: _stitchContent()),
     );
   }
 
+  Widget _stitchContent() {
+    final query = _searchController.text.trim().toLowerCase();
+    final rides = nearbyRides
+        .where((item) {
+          final matchesQuery =
+              query.isEmpty ||
+              item.ride.title.toLowerCase().contains(query) ||
+              item.ride.startLocation.toLowerCase().contains(query) ||
+              item.ride.endLocation.toLowerCase().contains(query) ||
+              item.hostName.toLowerCase().contains(query);
+          final matchesFilter =
+              _rideFilter == 'all' ||
+              (_rideFilter == 'today' &&
+                  DateUtils.isSameDay(
+                    item.ride.startTime?.toLocal(),
+                    DateTime.now(),
+                  )) ||
+              (_rideFilter == 'spots' &&
+                  !item.joined &&
+                  !item.isOwnRide &&
+                  item.ride.maxRiders != null &&
+                  item.ride.participantCount < item.ride.maxRiders!);
+          return matchesQuery && matchesFilter;
+        })
+        .toList(growable: false);
+    return Column(
+      children: [
+        _screenHeader(),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _loadNearbyRides,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              children: [
+                Text('Nearby rides', style: AppTypography.headlineLarge),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    hintText: 'Search destination, route, or host',
+                    prefixIcon: Icon(Icons.search_rounded),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _filterChip('all', 'All nearby'),
+                      _filterChip('today', 'Starting today'),
+                      _filterChip('spots', 'Open spots'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                if (searching)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 56),
+                    child: RideLoadingIndicator(label: 'Finding nearby rides'),
+                  )
+                else if (rides.isEmpty)
+                  _nearbyEmptyState()
+                else
+                  ...rides.map(_stitchListCard),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _filterChip(String value, String label) {
+    final selected = _rideFilter == value;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => setState(() => _rideFilter = value),
+      ),
+    );
+  }
+
+  Widget _nearbyEmptyState() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.groups_2_outlined, size: 34),
+          const SizedBox(height: 10),
+          Text('Start the first ride nearby', style: AppTypography.titleLarge),
+          const SizedBox(height: 6),
+          Text(
+            errorText.isEmpty
+                ? 'Create a public group ride and invite riders around you.'
+                : errorText,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => pushAppRoute(context, const CreateRideScreen()),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Create group ride'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stitchListCard(NearbyRide item) {
+    final ride = item.ride;
+    final joining = joiningRideId == ride.id;
+    final date = ride.startTime;
+    final time =
+        date == null
+            ? 'Ready when the host starts'
+            : TimeOfDay.fromDateTime(date.toLocal()).format(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ride.title, style: AppTypography.titleLarge),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Host: ${item.hostName} · ${ride.endLocation}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _rideBadge(item),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: _rideFact(Icons.schedule_rounded, time)),
+              Expanded(
+                child: _rideFact(
+                  Icons.group_rounded,
+                  '${ride.participantCount} riders',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  ride.startLocation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              IconButton(
+                tooltip: 'View ride details',
+                onPressed:
+                    () => pushAppRoute(
+                      context,
+                      GroupRideDetailsScreen(
+                        ride: ride,
+                        hostName: item.hostName,
+                        joined: item.joined || item.isOwnRide,
+                      ),
+                    ),
+                icon: const Icon(Icons.info_outline_rounded),
+              ),
+              FilledButton(
+                onPressed:
+                    joining
+                        ? null
+                        : item.isOwnRide
+                        ? () => _openOwnRide(item)
+                        : item.joined
+                        ? () => _openOwnRide(item)
+                        : () => _joinRide(item),
+                child: Text(
+                  joining
+                      ? 'Joining…'
+                      : item.isOwnRide || item.joined
+                      ? 'Open lobby'
+                      : 'Join ride',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rideFact(IconData icon, String label) => Row(
+    children: [
+      Icon(icon, size: 16, color: AppColors.textSecondary),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _rideBadge(NearbyRide item) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: item.joined ? AppColors.forestDark : AppColors.primaryDark,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      border: Border.all(
+        color: item.joined ? AppColors.success : AppColors.primary,
+      ),
+    ),
+    child: Text(
+      item.isOwnRide
+          ? 'Hosting'
+          : item.joined
+          ? 'Joined'
+          : 'Open',
+      style: AppTypography.labelSmall,
+    ),
+  );
+
+  // Retained for the radar detail sheet used by the legacy preview flow.
+  // ignore: unused_element
   Widget _content(Color primary, Color forest) {
     final weatherWidget =
         _weatherSnapshot != null
@@ -711,19 +987,28 @@ class _NearbyRidesScreenState extends State<NearbyRidesScreen>
   }
 
   Widget _screenHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
-      child: JourneyHeader(
-        surface: true,
-        leading: const JourneyBackButton(),
-        eyebrow: 'Ride radar',
-        title: 'Nearby Rides',
-        subtitle: 'Discover public rides broadcasting near your location.',
-        trailing: IconButton(
-          onPressed: joiningByCode ? null : _showJoinByCodeDialog,
-          tooltip: 'Join with access code',
-          icon: const Icon(Icons.key_rounded, color: AppColors.forest),
-        ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.divider)),
+      ),
+      child: Row(
+        children: [
+          const StitchBrandSymbol(size: 26),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Groups', style: AppTypography.titleLarge)),
+          IconButton.outlined(
+            onPressed: () => pushAppRoute(context, const CreateRideScreen()),
+            tooltip: 'Create group ride',
+            icon: const Icon(Icons.add_rounded),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: joiningByCode ? null : _showJoinByCodeDialog,
+            tooltip: 'Join with access code',
+            icon: const Icon(Icons.key_rounded),
+          ),
+        ],
       ),
     );
   }

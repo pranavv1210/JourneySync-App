@@ -97,7 +97,7 @@ class _ActivityFeedScreenState extends State<ActivityFeedScreen> {
                 Expanded(
                   child: Text('Activity feed', style: AppTypography.titleLarge),
                 ),
-                const _StatusPill(label: 'Live'),
+                const _StatusPill(label: 'Preview'),
               ],
             ),
           ),
@@ -255,6 +255,7 @@ class _ActivityCardState extends State<_ActivityCard> {
     final riderName = (widget.activity['rider_name'] ?? 'Rider').toString();
     final distance = (widget.activity['distance_km'] as num?)?.toDouble();
     final seconds = (widget.activity['duration_seconds'] as num?)?.toInt();
+    final elevation = (widget.activity['elevation_m'] as num?)?.round();
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -326,11 +327,12 @@ class _ActivityCardState extends State<_ActivityCard> {
               const SizedBox(height: 12),
               Text(ride.title, style: AppTypography.titleLarge),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 132,
-                child: RideMapThumbnail(ride: ride, size: 132, radius: 12),
-              ),
+              if (widget.activity['show_route'] == true)
+                SizedBox(
+                  width: double.infinity,
+                  height: 132,
+                  child: RideMapThumbnail(ride: ride, size: 132, radius: 12),
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -342,7 +344,10 @@ class _ActivityCardState extends State<_ActivityCard> {
                             : '${distance.toStringAsFixed(1)} km',
                   ),
                   _Metric(label: 'Duration', value: _duration(seconds)),
-                  const _Metric(label: 'Type', value: 'Ride'),
+                  _Metric(
+                    label: 'Elevation',
+                    value: elevation == null ? '—' : '+$elevation m',
+                  ),
                 ],
               ),
               const Divider(height: 25),

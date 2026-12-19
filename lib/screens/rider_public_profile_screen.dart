@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../services/app_navigation.dart';
 import '../services/social_service.dart';
+import '../services/ride_analytics_engine.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/journey_screen.dart';
+import '../widgets/premium/glass_card.dart';
 import 'activity_detail_screen.dart';
 import 'plan_together_screen.dart';
 
@@ -25,7 +27,7 @@ class RiderPublicProfileScreen extends StatefulWidget {
 
 class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
   final SocialService _service = SocialService();
-  late final Future<Map<String, dynamic>?> _profile = _service.fetchPublicRider(
+  late Future<Map<String, dynamic>?> _profile = _service.fetchPublicRider(
     widget.riderId,
   );
   bool following = false;
@@ -66,6 +68,7 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
       builder: (context, snapshot) {
         final data = snapshot.data;
         final name = (data?['name'] ?? widget.riderName).toString();
+        final avatar = Uri.tryParse((data?['avatar_url'] ?? '').toString());
         final rides =
             (data?['rides'] as List<dynamic>? ?? const [])
                 .whereType<Map<String, dynamic>>()
@@ -86,6 +89,14 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
             CircleAvatar(
               radius: 44,
               backgroundColor: AppColors.primaryDark,
+              foregroundImage:
+                  avatar?.scheme == 'https' && avatar!.hasAuthority
+                      ? NetworkImage(avatar.toString())
+                      : null,
+              onForegroundImageError:
+                  avatar?.scheme == 'https' && avatar!.hasAuthority
+                      ? (_, __) {}
+                      : null,
               child: Text(
                 name.trim().isEmpty ? 'R' : name.trim()[0].toUpperCase(),
                 style: AppTypography.displaySmall.copyWith(
@@ -110,7 +121,8 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
                             ? Icons.check_rounded
                             : Icons.person_add_alt_1_rounded,
                     loading: followBusy,
-                    onPressed: _toggleFollow,
+                    onPressed:
+                        followBusy || data == null ? null : _toggleFollow,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -120,16 +132,44 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
                     icon: Icons.group_add_outlined,
                     variant: AppButtonVariant.outline,
                     onPressed:
-                        () => pushAppRoute(context, const PlanTogetherScreen()),
+                        () => pushAppRoute(
+                          context,
+                          PlanTogetherScreen(inviteeName: name),
+                        ),
                   ),
                 ),
               ],
             ),
+            if (rides.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              PremiumCard(
+                child: Row(
+                  children: [
+                    Expanded(child: _stat('Shared rides', '${rides.length}')),
+                    Expanded(
+                      child: _stat(
+                        'Shared distance',
+                        '${rides.fold<double>(0, (sum, ride) => sum + ((ride['distance_km'] as num?)?.toDouble() ?? 0)).toStringAsFixed(1)} km',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 28),
             Text('Recent public rides', style: AppTypography.titleLarge),
             const SizedBox(height: 12),
             if (snapshot.connectionState == ConnectionState.waiting)
               const Center(child: CircularProgressIndicator())
+            else if (snapshot.hasError)
+              OutlinedButton(
+                onPressed:
+                    () => setState(
+                      () =>
+                          _profile = _service.fetchPublicRider(widget.riderId),
+                    ),
+                child: const Text('Retry loading profile'),
+              )
             else if (rides.isEmpty)
               const AppEmptyState(
                 icon: Icons.lock_outline_rounded,
@@ -146,8 +186,15 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
                       child: ListTile(
                         title: Text((ride['title'] ?? 'Ride').toString()),
                         subtitle: Text(
-                          (ride['end_location'] ?? 'Shared activity')
-                              .toString(),
+                          [
+                            if (ride['distance_km'] case final num distance)
+                              '${distance.toStringAsFixed(1)} km',
+                            if (ride['duration_seconds']
+                                case final num duration)
+                              RideAnalyticsEngine.durationText(
+                                duration.toInt(),
+                              ),
+                          ].join(' · '),
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap:
@@ -162,6 +209,19 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
         );
       },
     ),
+  );
+
+  Widget _stat(String label, String value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: AppTypography.labelSmall.copyWith(
+          color: AppColors.textSecondary,
+        ),
+      ),
+      Text(value, style: AppTypography.titleMedium),
+    ],
   );
 
   Future<void> _reportRider() async {
