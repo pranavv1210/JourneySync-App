@@ -1,6 +1,6 @@
 class AppVersion {
   static const name = 'JourneySync';
-  static const version = '1.17.14';
-  static const build = '52';
+  static const version = '1.17.15';
+  static const build = '53';
   static const label = '$name v$version';
 }

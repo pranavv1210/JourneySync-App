@@ -107,12 +107,26 @@ function addDesktopDownloadQr(html: string) {
   return `${html.slice(0, sectionStart)}${replacement}${html.slice(end + '</section>'.length)}`;
 }
 
+function riderMapPreview() {
+  const riders = [
+    { id: 'you', name: 'You', detail: 'GPS accurate to ±4 m', x: 43, y: 57 },
+    { id: 'lead', name: 'Aarav', detail: 'Ride leader · Live', x: 75, y: 24 },
+    { id: 'crew', name: 'Meera', detail: 'With group · Updated 8 s ago', x: 20, y: 73 },
+    { id: 'stale', name: 'Kabir', detail: 'Last known position · 3 min ago', x: 79, y: 68 },
+  ];
+  const pins = riders.map((rider) =>
+    `<button type="button" class="rider-pin rider-pin--${rider.id}" data-demo-rider data-rider-name="${rider.name}" data-rider-detail="${rider.detail}" aria-pressed="${rider.id === 'you'}" style="left:${rider.x}%;top:${rider.y}%"><span class="rider-avatar" aria-hidden="true"></span><b>${rider.name}</b></button>`,
+  ).join('');
+
+  return `<figure class="rider-map-demo" aria-label="Interactive group ride demo"><div class="rider-map-preview"><img src="/map_bg.png" alt="" decoding="async" /><svg class="rider-map-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 82 Q17 79 20 73 T43 57 Q59 55 66 35 T87 20" pathLength="1" /></svg>${pins}</div><figcaption class="rider-map-caption"><span>Sample ride</span><p aria-live="polite" data-demo-rider-status><strong>You</strong> · GPS accurate to ±4 m</p></figcaption></figure>`;
+}
+
 function addLiveRiderMapPreview(html: string) {
   const start = html.indexOf('<!-- Stylized Route Telemetry Visual -->');
   if (start < 0) return html;
   const metrics = html.indexOf('<div class="grid grid-cols-3', start);
   if (metrics < 0) return html;
-  const preview = `<!-- In-app group map preview --><div class="rider-map-preview" role="img" aria-label="JourneySync demo map showing a ride leader, two connected riders, and one stale rider"><img src="/map_bg.png" alt="" loading="lazy" decoding="async" /><div class="rider-map-shade"></div><svg class="rider-map-route" viewBox="0 0 360 180" aria-hidden="true"><path d="M22 144 C80 132 98 82 156 94 S244 48 334 38" pathLength="1" /></svg><span class="rider-pin rider-pin--lead" style="left:72%;top:30%"><i></i><b>Lead · live</b></span><span class="rider-pin rider-pin--you" style="left:44%;top:55%"><i></i><b>You · ±4 m</b></span><span class="rider-pin rider-pin--crew" style="left:24%;top:70%"><i></i><b>Crew · 8 s</b></span><span class="rider-pin rider-pin--stale" style="left:86%;top:62%"><i></i><b>Stale · 3 min</b></span><div class="rider-map-legend"><span><i class="live"></i>Live rider</span><span><i class="stale"></i>Stale location</span><span><i class="route"></i>Group route</span></div></div>`;
+  const preview = riderMapPreview();
   const sectionEnd = html.indexOf('</section>', metrics);
   const tail = sectionEnd < 0 ? html.length : sectionEnd;
   const telemetry = html
@@ -127,7 +141,7 @@ function addLiveRiderMapPreview(html: string) {
     )
     .replace(
       /(<span[^>]*>Crew<\/span>\s*<span[^>]*>)[\s\S]*?(<\/span>)/i,
-      (_match, prefix: string, suffix: string) => `${prefix}5 riders live${suffix}`,
+      (_match, prefix: string, suffix: string) => `${prefix}3 live · 1 stale${suffix}`,
     );
   return `${html.slice(0, start)}${preview}${telemetry}${html.slice(tail)}`;
 }
@@ -210,6 +224,13 @@ function buildHomepage(html: string, reference: string) {
   result = result.replace(new RegExp(`(<section id="download${suffix}")`), `${faq}$1`);
   if (!mobile) result = addDesktopDownloadQr(result);
   if (!mobile) result = addLiveRiderMapPreview(result);
+  if (mobile) {
+    const heroEnd = result.indexOf('</section>', result.indexOf('<!-- Hero -->'));
+    if (heroEnd >= 0) {
+      const afterHero = heroEnd + '</section>'.length;
+      result = `${result.slice(0, afterHero)}<div class="rider-demo-mobile">${riderMapPreview()}</div>${result.slice(afterHero)}`;
+    }
+  }
   result = result
     .replace(/(<a href="#download"[^>]*>)\s*Contact Support\s*(<\/a>)/gi, '$1Download Android$2')
     .replace(/(<a href="#download"[^>]*>)\s*Contact\s*(<\/a>)/gi, '$1Download$2');

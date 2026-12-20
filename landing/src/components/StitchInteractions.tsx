@@ -19,7 +19,6 @@ function scrollToHash(hash: string, updateHistory = true) {
 
 export function StitchInteractions() {
   useEffect(() => {
-    document.documentElement.classList.add('motion-ready');
     const drawer = document.getElementById('mobileDrawer');
     const menuToggle = document.getElementById('menuToggle');
     const headers = [...document.querySelectorAll<HTMLElement>('[data-site-header]')];
@@ -28,6 +27,10 @@ export function StitchInteractions() {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
     const setMenu = (open: boolean) => {
+      if (open && drawer) {
+        const header = menuToggle?.closest('header');
+        drawer.style.setProperty('--drawer-top', `${Math.ceil(header?.getBoundingClientRect().bottom ?? 72) + 4}px`);
+      }
       drawer?.classList.toggle('hidden', !open);
       drawer?.classList.toggle('flex', open);
       drawer?.classList.toggle('is-open', open);
@@ -40,17 +43,6 @@ export function StitchInteractions() {
 
     menuToggle?.setAttribute('aria-expanded', 'false');
     menuToggle?.setAttribute('aria-controls', 'mobileDrawer');
-
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      }
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
-      if (element.offsetParent !== null) revealObserver.observe(element);
-    });
 
     let frame = 0;
     const onScroll = () => {
@@ -86,7 +78,17 @@ export function StitchInteractions() {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
+      const pin = target.closest<HTMLElement>('[data-demo-rider]');
+      if (pin) {
+        const demo = pin.closest('figure');
+        demo?.querySelectorAll('[data-demo-rider]').forEach((rider) => rider.setAttribute('aria-pressed', String(rider === pin)));
+        const status = demo?.querySelector('[data-demo-rider-status]');
+        if (status) status.textContent = `${pin.dataset.riderName} · ${pin.dataset.riderDetail}`;
+        return;
+      }
       if (target.closest('[data-open-beta]')) {
+        setMenu(false);
+        if (event.defaultPrevented) return;
         event.preventDefault();
         window.dispatchEvent(new Event('journeysync:open-beta'));
         return;
@@ -112,6 +114,8 @@ export function StitchInteractions() {
 
     const onPopState = () => { if (location.hash) scrollToHash(location.hash, false); };
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false); };
+    const onOpenBeta = () => setMenu(false);
+    const onResize = () => setMenu(false);
     const onSubmit = async (event: SubmitEvent) => {
       const form = event.target as HTMLFormElement;
       if (form.id !== 'contactForm') return;
@@ -136,12 +140,17 @@ export function StitchInteractions() {
     document.addEventListener('submit', onSubmit);
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('popstate', onPopState);
+    addEventListener('journeysync:open-beta', onOpenBeta);
+    addEventListener('resize', onResize);
     onScroll();
     requestAnimationFrame(() => { if (location.hash) scrollToHash(location.hash, false); });
     return () => {
       document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKeyDown); document.removeEventListener('submit', onSubmit);
       removeEventListener('scroll', onScroll); removeEventListener('popstate', onPopState);
-      if (frame) cancelAnimationFrame(frame); revealObserver.disconnect(); document.body.classList.remove('menu-open');
+      removeEventListener('journeysync:open-beta', onOpenBeta);
+      removeEventListener('resize', onResize);
+      if (frame) cancelAnimationFrame(frame);
+      document.body.classList.remove('menu-open');
     };
   }, []);
 

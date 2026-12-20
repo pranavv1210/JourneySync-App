@@ -1,4 +1,5 @@
 import { StitchPage } from '@/components/StitchPage';
+import { StitchBetaBridge } from '@/components/StitchBetaBridge';
 import { appVersion } from '@/data/site-content';
 
 const structuredData = {
@@ -59,7 +60,8 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <script dangerouslySetInnerHTML={{ __html: earlyAccessBootstrap }} />
       <span className="sr-only">{appVersion}</span>
-      <StitchPage reference="web_homepage_desktop" className="stitch-home-desktop" />
+      <StitchBetaBridge />
+      <StitchPage reference="web_homepage_desktop" className="stitch-home-desktop" betaBridge={false} />
       <StitchPage reference="web_homepage_mobile" className="stitch-home-mobile" interactive={false} />
     </>
   );

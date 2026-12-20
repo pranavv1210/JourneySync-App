@@ -1,0 +1,14 @@
+# JourneySync
+
+> An Android app for recording motorcycle rides, coordinating group rides, and sharing location with ride participants when enabled.
+
+JourneySync is available as a signed Android beta APK. The public website uses a fictional demo to illustrate group tracking. It does not publish real rider identities or locations.
+
+## Public resources
+
+- [JourneySync overview](https://journeysyncrideapp.in/)
+- [Android download](https://journeysyncrideapp.in/download)
+- [Privacy policy](https://journeysyncrideapp.in/privacy)
+- [Safety guidelines](https://journeysyncrideapp.in/safety-guidelines)
+- [Account deletion](https://journeysyncrideapp.in/account-deletion)
+- [XML sitemap](https://journeysyncrideapp.in/sitemap.xml)

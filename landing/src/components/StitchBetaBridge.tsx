@@ -1,13 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-
-const modalModulePromise = import('@/components/modals/JoinBetaModal');
-const JoinBetaModal = dynamic(
-  () => modalModulePromise.then((module) => module.JoinBetaModal),
-  { ssr: false, loading: () => null },
-);
+import { JoinBetaModal } from '@/components/modals/JoinBetaModal';
 
 type BetaRuntimeWindow = Window & {
   __journeySyncBetaRequested?: boolean;

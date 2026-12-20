@@ -3,13 +3,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
-import { Apple } from 'lucide-react';
 import { AppModal } from './AppModal';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackBetaEvent } from '@/lib/tracking';
 
 const DEVICE_ID_KEY = 'journeysync_beta_device_id';
 const REGISTERED_KEY = 'journeysync_beta_registered';
+
+function readLocal(key: string) {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+
+function writeLocal(key: string, value: string) {
+  try { window.localStorage.setItem(key, value); } catch { /* Storage may be disabled. */ }
+}
+
+function AppleMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.5 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+    </svg>
+  );
+}
 
 type Status =
   | 'idle'
@@ -21,13 +36,13 @@ type Status =
 
 function getDeviceId() {
   if (typeof window === 'undefined') return '';
-  const existing = window.localStorage.getItem(DEVICE_ID_KEY);
+  const existing = readLocal(DEVICE_ID_KEY);
   if (existing) return existing;
 
   const next =
     window.crypto?.randomUUID?.() ??
     `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  window.localStorage.setItem(DEVICE_ID_KEY, next);
+  writeLocal(DEVICE_ID_KEY, next);
   return next;
 }
 
@@ -173,7 +188,7 @@ export function JoinBetaModal({
       return;
     }
 
-    if (window.localStorage.getItem(REGISTERED_KEY) === 'true') {
+    if (readLocal(REGISTERED_KEY) === 'true') {
       setStatus('duplicate_device');
       trackBetaEvent('beta_duplicate_device');
       return;
@@ -224,7 +239,7 @@ export function JoinBetaModal({
       return;
     }
 
-    window.localStorage.setItem(REGISTERED_KEY, 'true');
+    writeLocal(REGISTERED_KEY, 'true');
     setStatus(platform === 'ios' ? 'ios_waitlist' : 'success');
     trackBetaEvent('beta_success');
     void sendWelcomeEmail(normalizedEmail, platform);
@@ -331,7 +346,7 @@ export function JoinBetaModal({
                     {
                       key: 'ios',
                       label: 'iOS',
-                      icon: <Apple size={19} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />,
+                      icon: <AppleMark />,
                     },
                   ].map((item) => (
                     <button
