@@ -215,14 +215,21 @@ body.menu-open { overflow: hidden; }
 
 @supports not (backdrop-filter: blur(1px)) { .js-site-header.is-scrolled { background: #191B18 !important; } }
 
-@media (max-width: 767px) {
+@media (width < 1024px) {
   .stitch-home-desktop { display: none; }
   .stitch-home-mobile { display: block; padding-top: 112px; }
   .stitch-home-mobile [data-announcement-banner] { height: 48px; padding-inline: 10px; }
   .stitch-home-mobile .js-site-header { padding-inline: clamp(8px, 4vw, 16px); }
   .stitch-home-mobile .js-site-header a[href="#home"] { min-width: 0; padding-inline: 0; }
   .stitch-home-mobile .js-site-header [data-open-beta] { white-space: nowrap; }
-  [data-home-section], .section-anchor { scroll-margin-top: 72px; }
+  .stitch-home-mobile [data-home-section], .stitch-home-mobile .section-anchor { scroll-margin-top: 72px; }
+  .stitch-home-mobile .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 999px; height: 56px; padding-inline: 12px; }
+  .stitch-home-mobile .js-site-header:not(.is-scrolled) { top: 48px; }
+  .stitch-home-mobile .js-site-header.is-scrolled > div { gap: 6px; }
+  .stitch-home-mobile #mobileDrawer { position: fixed; z-index: 59; top: var(--drawer-top, 116px); left: 10px; right: 10px; max-height: calc(100dvh - var(--drawer-top, 116px) - 10px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid #30312E; border-radius: 22px; box-shadow: 0 22px 50px rgb(0 0 0 / .48); }
+}
+
+@media (max-width: 767px) {
   .homepage-embedded-section { padding: 48px 16px; }
   .stitch-download-card { grid-template-columns: 1fr; padding: 28px 20px !important; border-radius: 24px !important; text-align: center !important; }
   .stitch-download-copy { align-items: center; }
@@ -233,11 +240,6 @@ body.menu-open { overflow: hidden; }
   .rider-pin b { font-size: 9px; padding: 3px 6px; }
   .rider-map-legend { right: 8px; left: 8px; justify-content: center; gap: 7px; white-space: nowrap; }
   .stitch-page main[data-section-key="home"] > section:first-child img[data-parallax-image] { transform: scale(1.02); }
-  .js-site-header.is-scrolled { top: 8px; width: calc(100% - 20px); border-radius: 999px; height: 56px; padding-inline: 12px; }
-  .js-site-header:not(.is-scrolled) { top: 48px; }
-  .js-site-header [data-open-beta] { border-radius: 999px !important; }
-  .js-site-header.is-scrolled > div { gap: 6px; }
-  .stitch-home-mobile #mobileDrawer { position: fixed; z-index: 59; top: var(--drawer-top, 116px); left: 10px; right: 10px; max-height: calc(100dvh - var(--drawer-top, 116px) - 10px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid #30312E; border-radius: 22px; box-shadow: 0 22px 50px rgb(0 0 0 / .48); }
 }
 
 .app-modal-overlay { z-index: 100000; perspective: 1200px; }

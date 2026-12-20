@@ -70,7 +70,7 @@ export function StitchInteractions() {
             if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
           });
         }
-        if (!reducedMotion.matches && innerWidth >= 768) {
+        if (!reducedMotion.matches && innerWidth >= 1024) {
           document.documentElement.style.setProperty('--scroll-depth', `${Math.min(scrollY * 0.055, 48)}px`);
         }
       });
