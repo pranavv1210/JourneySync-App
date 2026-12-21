@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../services/social_service.dart';
 import '../theme/app_theme.dart';
@@ -147,15 +148,15 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
                   onAction: _retry,
                 );
               }
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount:
-                      MediaQuery.sizeOf(context).width >= 600 ? 3 : 2,
+                  crossAxisCount: textScale > 1.35 ? 1 : 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.35,
+                  mainAxisExtent: 112 * textScale,
                 ),
                 itemCount: rows.length,
                 itemBuilder: (context, index) {
@@ -200,7 +201,13 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
     AdminInsightKind kind,
     Map<String, dynamic> data,
   ) {
-    String value(String key) => (data[key] ?? 0).toString();
+    String value(String key) =>
+        data[key] is num
+            ? NumberFormat.decimalPattern().format(data[key])
+            : '—';
+    final measuredAt = DateTime.tryParse(
+      data['generated_at']?.toString() ?? '',
+    );
     return switch (kind) {
       AdminInsightKind.users => [
         ('Total registered riders', value('total_users')),
@@ -221,7 +228,12 @@ class _AdminInsightScreenState extends State<AdminInsightScreen> {
       AdminInsightKind.health => [
         ('Backend API', 'Reachable'),
         ('Database', 'Responding'),
-        ('Metrics generated', (data['generated_at'] ?? 'Now').toString()),
+        (
+          'Metrics generated',
+          measuredAt == null
+              ? '—'
+              : DateFormat.MMMd().add_Hm().format(measuredAt.toLocal()),
+        ),
       ],
       AdminInsightKind.moderation => const [],
     };

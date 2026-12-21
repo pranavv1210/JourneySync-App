@@ -393,7 +393,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Text(
             title,
             style: AppTypography.headlineSmall.copyWith(
-              color: AppColors.forest,
+              color: AppColors.textPrimary,
             ),
           ),
         ),

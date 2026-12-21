@@ -12,12 +12,14 @@ import '../services/ride_analytics_engine.dart';
 import '../services/ride_service.dart';
 import '../services/app_navigation.dart';
 import '../services/supabase_service.dart';
+import '../services/social_service.dart';
 import '../services/photo_crop_service.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/premium/premium_toast.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/ride_loading_indicator.dart';
 import '../widgets/app_main_bottom_nav.dart';
+import '../widgets/stitch_shell_components.dart';
 import 'edit_profile_screen.dart';
 import 'settings_screen.dart';
 import 'ride_history_screen.dart';
@@ -37,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   // Profile data
   String userName = 'Rider';
-  String bio = 'Ready for the first synced ride.';
+  String bio = '';
   String experienceLevel = 'New Rider';
   String homeCity = '';
   String avatarUrl = '';
@@ -62,6 +64,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   // Loading state
   bool _loading = true;
+  ({int followers, int following})? _followCounts;
+  int _profileLoad = 0;
 
   @override
   void initState() {
@@ -77,7 +81,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _loadProfileData() async {
+    final load = ++_profileLoad;
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted || load != _profileLoad) return;
 
     var loadedBikes = _decodeGaragePrefs(
       prefs.getStringList('garageBikes') ?? const <String>[],
@@ -120,6 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     final userId = (prefs.getString('userId') ?? '').trim();
     if (userId.isNotEmpty) {
+      unawaited(_loadFollowCounts(userId, load));
       try {
         final remoteProfile = await _supabaseService
             .fetchOrCreateCurrentUserProfile(
@@ -145,7 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           await prefs.setString('userHomeCity', remoteHomeCity);
         }
         final remoteGarage = await _supabaseService.fetchGarage(userId: userId);
-        if (remoteGarage != null && remoteGarage.bikes.isNotEmpty) {
+        if (remoteGarage != null) {
           loadedBikes = await _upgradeLocalGaragePhotos(
             remoteGarage.bikes,
             userId,
@@ -175,6 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             );
     final achievements = await RideAnalyticsEngine.unlockedAchievements();
     final useSignedInRideStats = userId.isNotEmpty;
+    if (!mounted || load != _profileLoad) return;
 
     setState(() {
       _refreshBikeImageCache(loadedBikes);
@@ -760,398 +768,171 @@ class _ProfileScreenState extends State<ProfileScreen>
     await _persistGarage();
   }
 
-  // Kept temporarily while garage/profile-photo editing still reuses its
-  // underlying image data; the production profile renders the compact Stitch
-  // identity block below.
-  // ignore: unused_element
-  Widget _buildProfileHero(BuildContext context) {
-    final image = profileHeroImage;
-    final motorcycle = _activeMotorcycleLabel();
-    final riderLocation = _riderLocationLabel();
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final heroHeight =
-            (constraints.maxWidth * 0.98).clamp(320.0, 410.0).toDouble();
-        return Container(
-          height: heroHeight,
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-          child: ClipRect(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (image != null)
-                  Image(
-                    image: image,
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.28),
-                    filterQuality: FilterQuality.medium,
-                  )
-                else
-                  _buildHeroFallback(),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        AppColors.forestDark.withValues(alpha: 0.18),
-                        AppColors.forestDark.withValues(alpha: 0.72),
-                        AppColors.background.withValues(alpha: 0.98),
-                      ],
-                      stops: const [0.22, 0.52, 0.82, 1],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 120,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          AppColors.background.withValues(alpha: 0.92),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: AppSpacing.xl,
-                  right: AppSpacing.xl,
-                  bottom: AppSpacing.huge,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          _buildHeroChip(
-                            experienceLevel.toUpperCase(),
-                            AppColors.primary,
-                          ),
-                          _buildHeroChip(
-                            riderLocation,
-                            AppColors.forest,
-                            icon: Icons.location_on_rounded,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        userName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.displayMedium.copyWith(
-                          color: AppColors.textOnDark,
-                          fontWeight: FontWeight.w700,
-                          height: 1.02,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black.withValues(alpha: 0.34),
-                              blurRadius: 20,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        bio.trim().isEmpty
-                            ? 'Ready for the first synced ride.'
-                            : bio.trim(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textOnDark.withValues(alpha: 0.9),
-                          height: 1.38,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 12,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.two_wheeler_rounded,
-                            color: AppColors.primaryLight,
-                            size: 18,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              motorcycle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleSmall.copyWith(
-                                color: AppColors.textOnDark,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildHeroFallback() {
-    final initial = userName.trim().isNotEmpty ? userName.trim()[0] : 'R';
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF6EFE7), Color(0xFFEAF0E9), Color(0xFF211C17)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: 56,
-            right: -48,
-            child: Icon(
-              Icons.route_rounded,
-              size: 220,
-              color: AppColors.forest.withValues(alpha: 0.12),
-            ),
-          ),
-          Positioned(
-            left: -32,
-            bottom: 72,
-            child: Icon(
-              Icons.two_wheeler_rounded,
-              size: 180,
-              color: AppColors.primary.withValues(alpha: 0.16),
-            ),
-          ),
-          Center(
-            child: Text(
-              initial.toUpperCase(),
-              style: AppTypography.displayLarge.copyWith(
-                color: AppColors.primary.withValues(alpha: 0.62),
-                fontSize: 96,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroChip(String label, Color color, {IconData? icon}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.26),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, color: color, size: 14),
-              const SizedBox(width: AppSpacing.xs),
-            ],
-            Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textOnDark,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  Future<void> _loadFollowCounts(String userId, int load) async {
+    try {
+      final counts = await SocialService().fetchMyFollowCounts(userId);
+      if (mounted && load == _profileLoad) {
+        setState(() => _followCounts = counts);
+      }
+    } catch (error) {
+      debugPrint('Profile follower counts unavailable: ${error.runtimeType}');
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: RideLoadingIndicator(label: 'Loading profile')),
-      );
-    }
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: Column(
+        children: [
+          StitchShellHeader(
+            title: 'You',
+            actionIcon: Icons.settings_outlined,
+            actionLabel: 'Open settings',
+            onAction: () => pushAppRoute(context, const SettingsScreen()),
+          ),
+          Expanded(
+            child:
+                _loading
+                    ? const Center(
+                      child: RideLoadingIndicator(label: 'Loading profile'),
+                    )
+                    : NestedScrollView(
+                      headerSliverBuilder:
+                          (context, innerBoxIsScrolled) => [
+                            SliverToBoxAdapter(child: _buildStitchIdentity()),
+                          ],
+                      body: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildBioStatsTab(),
+                          _buildActivitiesTab(),
+                          _buildGarageTab(),
+                        ],
+                      ),
+                    ),
+          ),
+        ],
+      ),
+    ),
+    bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
+  );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
-                children: [
-                  Text(
-                    'You',
+  Widget _buildStitchIdentity() {
+    final counts = _followCounts;
+    final description = [
+      homeCity.trim(),
+      bio.trim(),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    final outlined = OutlinedButton.styleFrom(
+      backgroundColor: AppColors.surfaceAlt,
+      minimumSize: const Size(44, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      textStyle: AppTypography.labelLarge,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(1),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: CircleAvatar(
+                  radius: 31,
+                  backgroundColor: AppColors.primaryDark,
+                  foregroundImage: profileHeroImage,
+                  onForegroundImageError:
+                      profileHeroImage == null ? null : (_, __) {},
+                  child: Text(
+                    _profileInitials(),
                     style: AppTypography.headlineMedium.copyWith(
-                      color: AppColors.textPrimary,
+                      color: AppColors.onPrimaryContainer,
                     ),
                   ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Open settings',
-                    onPressed:
-                        () => Navigator.push(
-                          context,
-                          buildAppRoute(const SettingsScreen()),
-                        ),
-                    icon: const Icon(Icons.settings_outlined),
-                    color: AppColors.textPrimary,
-                  ),
-                ],
+                ),
               ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 34,
-                        backgroundColor: AppColors.surfaceAlt,
-                        foregroundImage: profileHeroImage,
-                        child:
-                            profileHeroImage == null
-                                ? Text(
-                                  _profileInitials(),
-                                  style: AppTypography.headlineMedium.copyWith(
-                                    color: AppColors.textPrimary,
-                                  ),
-                                )
-                                : null,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(userName, style: AppTypography.headlineMedium),
+                    if (description.isNotEmpty)
+                      Text(
+                        description,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              userName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.headlineMedium.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${_riderLocationLabel()} · ${bio.trim().isEmpty ? experienceLevel : bio.trim()}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '$totalRides activities · ${totalDistance.toStringAsFixed(0)} km',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
+                    if (counts != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '${counts.following} Following · ${counts.followers} Followers',
+                        style: AppTypography.labelMedium.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: outlined,
+                  onPressed: () async {
+                    final updated = await pushAppRoute<bool>(
+                      context,
+                      const EditProfileScreen(),
+                    );
+                    if (updated == true && mounted) {
+                      unawaited(_loadProfileData());
+                    }
+                  },
+                  child: const Text(
+                    'Edit profile',
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () async {
-                            final updated = await Navigator.push(
-                              context,
-                              buildAppRoute<bool>(const EditProfileScreen()),
-                            );
-                            if (updated == true) unawaited(_loadProfileData());
-                          },
-                          child: const Text('Edit profile'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: outlined,
+                  onPressed:
+                      () => SharePlus.instance.share(
+                        ShareParams(
+                          subject: 'JourneySync rider profile',
+                          text:
+                              'Ride with $userName on JourneySync · $totalRides rides · ${totalDistance.toStringAsFixed(0)} km.',
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed:
-                              () => SharePlus.instance.share(
-                                ShareParams(
-                                  subject: 'JourneySync rider profile',
-                                  text:
-                                      'Ride with $userName on JourneySync · $totalRides rides · ${totalDistance.toStringAsFixed(0)} km.',
-                                ),
-                              ),
-                          icon: const Icon(Icons.share_outlined, size: 18),
-                          label: const Text('Share profile'),
-                        ),
-                      ),
-                    ],
+                  icon: const Icon(Icons.share_outlined, size: 18),
+                  label: const Text(
+                    'Share profile',
+                    textAlign: TextAlign.center,
                   ),
-                ],
+                ),
               ),
-            ),
-
-            TabBar(
-              controller: _tabController,
-              indicatorColor: AppColors.primary,
-              labelColor: AppColors.textPrimary,
-              unselectedLabelColor: AppColors.textSecondary,
-              labelStyle: AppTypography.labelMedium,
-              tabs: const [
-                Tab(text: 'Overview'),
-                Tab(text: 'Activities'),
-                Tab(text: 'Garage'),
-              ],
-            ),
-
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildBioStatsTab(),
-                  _buildActivitiesTab(),
-                  _buildGarageTab(),
-                ],
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          StitchSegmentedTabs(
+            controller: _tabController,
+            labels: const ['Overview', 'Activities', 'Garage'],
+          ),
+        ],
       ),
-      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
     );
   }
 
@@ -1160,112 +941,9 @@ class _ProfileScreenState extends State<ProfileScreen>
         .trim()
         .split(RegExp(r'\s+'))
         .where((part) => part.isNotEmpty);
-    final value = parts.take(2).map((part) => part[0]).join();
+    final value = parts.take(2).map((part) => part.characters.first).join();
     return value.isEmpty ? 'R' : value.toUpperCase();
   }
-
-  /*
-   * The former full-bleed photographic hero was deliberately removed here.
-   * Stitch defines Profile as a compact identity block so live rider details,
-   * actions, and tabs remain visible without being obscured by an image.
-   */
-  // ignore: unused_element
-  Widget _legacyProfileLayoutMarker() {
-    return const SizedBox.shrink();
-  }
-  /*
-                trailing: IconButton(
-                  onPressed: () async {
-                    final updated = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditProfileScreen(),
-                      ),
-                    );
-                    if (updated == true) {
-                      unawaited(_loadProfileData());
-                    }
-                  },
-                  icon: const Icon(Icons.edit_rounded),
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-
-            _buildProfileHero(context),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        final updated = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const EditProfileScreen(),
-                          ),
-                        );
-                        if (updated == true) unawaited(_loadProfileData());
-                      },
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edit profile'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed:
-                          () => SharePlus.instance.share(
-                            ShareParams(
-                              subject: 'JourneySync rider profile',
-                              text:
-                                  'Ride with $userName on JourneySync · $totalRides rides · ${totalDistance.toStringAsFixed(0)} km.',
-                            ),
-                          ),
-                      icon: const Icon(Icons.share_outlined),
-                      label: const Text('Share profile'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Tab Bar
-            TabBar(
-              controller: _tabController,
-              indicatorColor: AppColors.primary,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.textTertiary,
-              labelStyle: AppTypography.labelMedium.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-              tabs: const [
-                Tab(text: 'Overview'),
-                Tab(text: 'Garage'),
-                Tab(text: 'Milestones'),
-              ],
-            ),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildBioStatsTab(),
-                  _buildGarageTab(),
-                  _buildAchievementsTab(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: const AppMainBottomNav(currentTab: AppMainTab.you),
-    );
-  }
-*/
 
   String _riderBio(SharedPreferences prefs) =>
       (Supabase.instance.client.auth.currentUser?.userMetadata?['rider_bio'] ??
@@ -1273,134 +951,140 @@ class _ProfileScreenState extends State<ProfileScreen>
               '')
           .toString();
 
-  Widget _historyTile() => ListTile(
-    leading: const Icon(Icons.history_rounded),
-    title: const Text('Ride history'),
-    subtitle: Text('$totalRides completed activities'),
-    trailing: const Icon(Icons.chevron_right_rounded),
+  Widget _historyTile() => _profileLink(
+    icon: Icons.history_rounded,
+    title: 'Ride history',
+    subtitle: '$totalRides completed activities',
     onTap: () => pushAppRoute(context, const RideHistoryScreen()),
   );
 
-  Widget _buildActivitiesTab() => Column(
-    children: [_historyTile(), Expanded(child: _buildAchievementsTab())],
-  );
-
-  Widget _buildBioStatsTab() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+  Widget _profileLink({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    Color iconColor = AppColors.textSecondary,
+  }) => PremiumCard(
+    onTap: onTap,
+    child: Row(
       children: [
-        PremiumCard(
-          padding: EdgeInsets.zero,
+        Icon(icon, size: 22, color: iconColor),
+        const SizedBox(width: 12),
+        Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListTile(
-                leading: const Icon(Icons.two_wheeler_outlined),
-                title: Text('Garage · ${_activeMotorcycleLabel()}'),
-                subtitle: Text(
-                  bikes.isEmpty ? 'Add your motorcycle' : 'Primary motorcycle',
+              Text(title, style: AppTypography.titleMedium),
+              Text(
+                subtitle,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap:
-                    () => _tabController.animateTo(
-                      2,
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutCubic,
-                    ),
               ),
-              const Divider(height: 1),
-              _historyTile(),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          'Ride totals',
-          style: AppTypography.titleMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
+        const SizedBox(width: 8),
+        const Icon(
+          Icons.chevron_right_rounded,
+          size: 20,
+          color: AppColors.textSecondary,
         ),
-        const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 1.6,
+      ],
+    ),
+  );
+
+  Widget _buildActivitiesTab() => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    children: [
+      _historyTile(),
+      const SizedBox(height: 16),
+      Text('Riding patterns', style: AppTypography.titleMedium),
+      const SizedBox(height: 8),
+      PremiumCard(
+        child: Column(
           children: [
-            _buildStatCard(
-              'Total Rides',
-              '$totalRides',
-              Icons.directions_bike_rounded,
-              const Color(0xFF2563EB),
-            ),
-            _buildStatCard(
-              'Total Distance',
-              '${totalDistance.toStringAsFixed(0)} km',
+            _buildPreferenceRow(
+              'Favorite route',
+              favoriteRoute,
               Icons.route_outlined,
-              const Color(0xFF10B981),
             ),
-            _buildStatCard(
-              'Longest Ride',
-              '${longestRide.toStringAsFixed(0)} km',
-              Icons.landscape_rounded,
-              const Color(0xFFD97706),
+            const Divider(height: 20),
+            _buildPreferenceRow(
+              'Frequent day',
+              frequentRidingDay,
+              Icons.calendar_today_outlined,
             ),
-            _buildStatCard(
-              'Hours Ridden',
-              '${hoursRidden.toStringAsFixed(1)} h',
-              Icons.timer_outlined,
-              const Color(0xFF8B5CF6),
-            ),
-            _buildStatCard(
-              'Fastest Ride',
-              '${fastestRide.toStringAsFixed(0)} km/h',
-              Icons.bolt_rounded,
-              const Color(0xFFEF4444),
-            ),
-            _buildStatCard(
-              'Avg Score',
-              averageRideScore.toStringAsFixed(0),
-              Icons.auto_graph_rounded,
-              const Color(0xFF00A8B0),
+            const Divider(height: 20),
+            _buildPreferenceRow(
+              'Group rides',
+              '$groupRidesCompleted',
+              Icons.groups_outlined,
             ),
           ],
         ),
-        const SizedBox(height: 24),
-        Text(
-          'Riding patterns',
-          style: AppTypography.titleMedium.copyWith(
-            color: AppColors.textPrimary,
+      ),
+      const SizedBox(height: 16),
+      Text('Ride totals', style: AppTypography.titleMedium),
+      const SizedBox(height: 8),
+      _buildStatCard(
+        'Longest ride',
+        '${longestRide.toStringAsFixed(0)} km',
+        Icons.route_outlined,
+        AppColors.primary,
+      ),
+      const SizedBox(height: 8),
+      _buildStatCard(
+        'Top speed',
+        '${fastestRide.toStringAsFixed(0)} km/h',
+        Icons.speed_outlined,
+        AppColors.primary,
+      ),
+      const SizedBox(height: 8),
+      _buildStatCard(
+        'Average score',
+        averageRideScore.toStringAsFixed(0),
+        Icons.insights_outlined,
+        AppColors.primary,
+      ),
+      const SizedBox(height: 16),
+      Text('Milestones', style: AppTypography.titleMedium),
+      const SizedBox(height: 8),
+      _buildAchievementsTab(),
+    ],
+  );
+
+  Widget _buildBioStatsTab() => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    children: [
+      StitchMetricStrip(
+        metrics: [
+          (
+            label: 'Total distance',
+            value: '${totalDistance.toStringAsFixed(0)} km',
           ),
-        ),
-        const SizedBox(height: 12),
-        GlassCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _buildPreferenceRow(
-                'Favorite Route',
-                favoriteRoute,
-                Icons.star_rounded,
-              ),
-              const Divider(height: 20),
-              _buildPreferenceRow(
-                'Frequent Day',
-                frequentRidingDay,
-                Icons.calendar_month_rounded,
-              ),
-              const Divider(height: 20),
-              _buildPreferenceRow(
-                'Group Rides',
-                '$groupRidesCompleted',
-                Icons.groups_rounded,
-              ),
-            ],
+          (label: 'Rides', value: '$totalRides'),
+          (
+            label: 'Ride time',
+            value: RideAnalyticsEngine.durationText(
+              (hoursRidden * 3600).round(),
+            ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      ),
+      const SizedBox(height: 16),
+      _profileLink(
+        icon: Icons.two_wheeler_outlined,
+        iconColor: AppColors.primary,
+        title:
+            bikes.isEmpty ? 'Garage' : 'Garage · ${_activeMotorcycleLabel()}',
+        subtitle: bikes.isEmpty ? 'Add your motorcycle' : 'Primary motorcycle',
+        onTap: () => _tabController.animateTo(2),
+      ),
+      const SizedBox(height: 8),
+      _historyTile(),
+    ],
+  );
 
   Widget _buildPreferenceRow(String label, String value, IconData icon) {
     return Row(
@@ -1495,7 +1179,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             Text(
               'My garage',
               style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.forest,
+                color: AppColors.textPrimary,
               ),
             ),
             IconButton(
@@ -1745,7 +1429,9 @@ class _ProfileScreenState extends State<ProfileScreen>
     ];
 
     return GridView.builder(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 16,
@@ -1866,10 +1552,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (name.isNotEmpty) return name;
     }
     return 'JourneySync Rider';
-  }
-
-  String _riderLocationLabel() {
-    return homeCity.trim().isEmpty ? 'Location not added' : homeCity.trim();
   }
 }
 

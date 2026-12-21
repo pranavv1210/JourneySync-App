@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
@@ -23,7 +24,6 @@ import 'ride_history_screen.dart';
 import 'ride_lobby_screen.dart';
 import 'ride_summary_screen.dart';
 import 'ride_mode_screen.dart';
-import '../widgets/empty_state_card.dart';
 import '../widgets/feedback_sheet.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_bottom_sheet.dart';
@@ -40,7 +40,7 @@ import '../widgets/bike_mode_switch.dart';
 import 'notification_center_screen.dart';
 import 'ride_mode_settings_screen.dart';
 import 'ride_now_screen.dart';
-import '../widgets/stitch_brand_symbol.dart';
+import '../widgets/stitch_shell_components.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -55,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   final WeatherService _weatherService = WeatherService();
 
   String name = 'Rider';
+  String _homeCity = '';
   String bike = 'No bike added';
   String userPhone = '';
   String userId = '';
@@ -73,6 +74,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _feedbackPromptShowing = false;
   Timer? _rideModeTicker;
   DateTime? weatherUpdatedAt;
+  List<RideAnalyticsSnapshot>? _activity;
+  RealtimeChannel? _homeChannel;
+  String? _watchedProfile;
+  Timer? _dataRefresh;
+  bool _realtimeRefreshPending = false;
+  bool _rideRefreshInFlight = false;
 
   @override
   void initState() {
@@ -100,6 +107,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     appRouteObserver.unsubscribe(this);
     BikeModeService.instance.removeListener(_onBikeModeChanged);
     _rideModeTicker?.cancel();
+    _dataRefresh?.cancel();
+    final channel = _homeChannel;
+    if (channel != null) {
+      unawaited(Supabase.instance.client.removeChannel(channel));
+    }
     super.dispose();
   }
 
@@ -113,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Future<void> _loadHomeData({bool showBlockingLoader = false}) async {
-    if (!mounted) return;
+    if (!mounted || refreshingHome || loading) return;
     if (Supabase.instance.client.auth.currentSession == null) {
       await AuthService().clearSession();
       if (!mounted) return;
@@ -141,12 +153,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       var resolvedBike = cachedBike.trim();
       var profileErrorText = '';
       var fetchedRecent = <RideRecord>[];
-      var fetchedNearby = <RideRecord>[];
-      var weatherValue =
-          weatherSnapshot?.displayText.trim().isNotEmpty == true
-              ? weatherSnapshot!.displayText.trim()
-              : weatherText;
-      var fetchedProfileFromServer = false;
       Map<String, String>? fetchedActiveBike;
 
       Map<String, dynamic>? userRow;
@@ -157,7 +163,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           cachedName: cachedName,
           cachedBike: cachedBike,
         );
-        fetchedProfileFromServer = userRow != null;
         if (userRow == null) {
           profileErrorText =
               'Please sign in again. No active profile session was found.';
@@ -218,41 +223,17 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         await prefs.setString('userAvatarUrl', resolvedAvatarUrl);
       }
 
-      Future<List<RideRecord>>? recentFuture;
-      Future<List<NearbyRide>>? nearbyFuture;
+      var ridesLoaded = false;
       if (resolvedId.isNotEmpty) {
-        recentFuture = _rideService.fetchRecentRides(resolvedId, limit: 3);
-        nearbyFuture = _rideService.searchNearbyRides(resolvedId);
-      }
-      final weatherFuture = _weatherService.fetchCurrentWeather();
-
-      if (recentFuture != null && nearbyFuture != null) {
         try {
-          fetchedRecent = await recentFuture;
-          final nearby = await nearbyFuture;
-          fetchedNearby = nearby.map((item) => item.ride).toList();
-        } catch (error) {
-          debugPrint('Home ride fetch failed: $error');
-        }
-      }
-      try {
-        final weather = await weatherFuture;
-        if (weather != null && weather.displayText.trim().isNotEmpty) {
-          weatherValue = weather.displayText.trim();
-          weatherSnapshot = weather;
-          weatherUpdatedAt = DateTime.now();
-          await prefs.setString('cachedWeatherText', weatherValue);
-          await prefs.setString(
-            'cachedWeatherUpdatedAt',
-            weatherUpdatedAt!.toIso8601String(),
+          fetchedRecent = await _rideService.fetchRecentRides(
+            resolvedId,
+            limit: 50,
           );
-        } else if (weatherSnapshot == null) {
-          weatherValue = 'Weather unavailable';
-        }
-      } catch (error) {
-        debugPrint('Weather fetch failed: $error');
-        if (weatherSnapshot == null) {
-          weatherValue = 'Weather unavailable';
+          ridesLoaded = true;
+        } catch (error) {
+          debugPrint('Home ride fetch failed: ${error.runtimeType}');
+          profileErrorText = 'Could not refresh rides. Pull down to try again.';
         }
       }
       final updatedBikeImagePath = _resolveActiveBikeImagePath(prefs);
@@ -261,19 +242,22 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       if (!mounted) return;
       setState(() {
         name = resolvedName.isNotEmpty ? resolvedName : 'Rider';
+        _homeCity =
+            (userRow?['home_city'] ?? prefs.getString('userHomeCity') ?? '')
+                .toString()
+                .trim();
         bike = resolvedBike.isNotEmpty ? resolvedBike : 'No bike added';
         activeBikeImagePath = updatedBikeImagePath;
         activeGarageBike = fetchedActiveBike;
         userId = resolvedId;
         userPhone = resolvedPhone;
-        recentRides = fetchedRecent;
-        nearbyRides = fetchedNearby;
-        weatherText = weatherValue;
-        loadError =
-            !fetchedProfileFromServer && profileErrorText.isNotEmpty
-                ? profileErrorText
-                : '';
+        if (ridesLoaded) recentRides = fetchedRecent;
+        loadError = profileErrorText;
       });
+      if (resolvedId.isNotEmpty) {
+        _watchHomeRides(resolvedId);
+        if (ridesLoaded) await _loadActivityFor(fetchedRecent);
+      }
       unawaited(BikeModeService.instance.initialize(profileId: resolvedId));
     } catch (error, stackTrace) {
       _logProfileLoadError(error, stackTrace);
@@ -285,9 +269,89 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           loading = false;
           refreshingHome = false;
         });
+        if (_realtimeRefreshPending) _scheduleRideRefresh();
         unawaited(_maybeShowFeedbackPrompt());
       }
     }
+  }
+
+  void _watchHomeRides(String profileId) {
+    if (_watchedProfile == profileId) return;
+    final client = Supabase.instance.client;
+    final oldChannel = _homeChannel;
+    if (oldChannel != null) unawaited(client.removeChannel(oldChannel));
+    _watchedProfile = profileId;
+    final ownerFilter = PostgresChangeFilter(
+      type: PostgresChangeFilterType.eq,
+      column: 'host_id',
+      value: profileId,
+    );
+    final memberFilter = PostgresChangeFilter(
+      type: PostgresChangeFilterType.eq,
+      column: 'member_id',
+      value: profileId,
+    );
+    _homeChannel = client
+        .channel('home-rides:${identityHashCode(this)}:$profileId')
+        .onPostgresChanges(
+          schema: 'public',
+          table: 'rides',
+          event: PostgresChangeEvent.all,
+          filter: ownerFilter,
+          callback: (_) => _scheduleRideRefresh(),
+        )
+        .onPostgresChanges(
+          schema: 'public',
+          table: 'ride_members',
+          event: PostgresChangeEvent.all,
+          filter: memberFilter,
+          callback: (_) => _scheduleRideRefresh(),
+        )
+        .subscribe((status, [error]) {
+          if (status == RealtimeSubscribeStatus.subscribed) {
+            _scheduleRideRefresh();
+          }
+        });
+  }
+
+  void _scheduleRideRefresh() {
+    if (!mounted) return;
+    _realtimeRefreshPending = true;
+    _dataRefresh?.cancel();
+    _dataRefresh = Timer(const Duration(milliseconds: 350), () {
+      if (mounted && !loading && !refreshingHome && !_rideRefreshInFlight) {
+        unawaited(_refreshRideActivity());
+      }
+    });
+  }
+
+  Future<void> _refreshRideActivity() async {
+    final profileId = userId;
+    if (profileId.isEmpty) return;
+    _realtimeRefreshPending = false;
+    _rideRefreshInFlight = true;
+    try {
+      final rides = await _rideService.fetchRecentRides(profileId, limit: 50);
+      if (!mounted || userId != profileId) return;
+      setState(() => recentRides = rides);
+      await _loadActivityFor(rides);
+    } catch (error) {
+      debugPrint('Home ride refresh failed: ${error.runtimeType}');
+    } finally {
+      _rideRefreshInFlight = false;
+      if (_realtimeRefreshPending) _scheduleRideRefresh();
+    }
+  }
+
+  Future<void> _loadActivityFor(List<RideRecord> rides) async {
+    final ids =
+        rides.where((ride) => ride.isCompleted).map((ride) => ride.id).toSet();
+    final snapshots = await RideAnalyticsEngine.loadAll();
+    if (!mounted || !identical(recentRides, rides)) return;
+    setState(() {
+      _activity =
+          snapshots.where((snapshot) => ids.contains(snapshot.rideId)).toList();
+    });
   }
 
   bool get _weatherUnavailable {
@@ -411,6 +475,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       userId = (prefs.getString('userId') ?? '').trim();
       userPhone = (prefs.getString('userPhone') ?? '').trim();
       name = (prefs.getString('userName') ?? 'Rider').trim();
+      _homeCity = (prefs.getString('userHomeCity') ?? '').trim();
       bike = (prefs.getString('userBike') ?? 'No bike added').trim();
       activeBikeImagePath = _resolveActiveBikeImagePath(prefs);
       activeGarageBike = _resolveActiveBikeDetails(prefs);
@@ -549,59 +614,84 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             SafeArea(
               child: Column(
                 children: [
+                  AnimatedBuilder(
+                    animation: NotificationCoordinator.instance,
+                    builder: (context, _) {
+                      final unread =
+                          NotificationCoordinator.instance.unreadCount;
+                      return StitchShellHeader(
+                        title: 'JourneySync',
+                        actionIcon: Icons.notifications_none_rounded,
+                        actionLabel:
+                            unread == 0
+                                ? 'Notifications'
+                                : 'Notifications, $unread unread',
+                        preview: true,
+                        notificationDot: unread > 0,
+                        onAction:
+                            () => pushAppRoute(
+                              context,
+                              const NotificationCenterScreen(),
+                            ),
+                      );
+                    },
+                  ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (loadError.isNotEmpty)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.md,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.2,
+                    child: RefreshIndicator(
+                      onRefresh: _loadHomeData,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (loadError.isNotEmpty)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
                                   ),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline_rounded,
-                                    color: AppColors.primary,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      loadError,
-                                      style: AppTypography.bodySmall.copyWith(
-                                        color: AppColors.textSecondary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  border: Border.all(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.2,
                                     ),
                                   ),
-                                ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline_rounded,
+                                      color: AppColors.primary,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        loadError,
+                                        style: AppTypography.bodySmall.copyWith(
+                                          color: AppColors.textSecondary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          _buildHeader(),
-                          const SizedBox(height: 16),
-                          _buildStitchQuickActions(),
-                          const SizedBox(height: 24),
-                          _buildWeeklySummary(),
-                          const SizedBox(height: 24),
-                          _buildUpcomingGroupRide(),
-                          const SizedBox(height: 24),
-                          _buildResumeRideCard(),
-                          const SizedBox(height: 24),
-                          _buildRecentJourneys(),
-                        ],
+                            _buildGreeting(),
+                            const SizedBox(height: 12),
+                            _buildStitchQuickActions(),
+                            const SizedBox(height: 24),
+                            _buildWeeklySummary(),
+                            const SizedBox(height: 24),
+                            _buildUpcomingGroupRide(),
+                            _buildResumeRideCard(),
+                            const SizedBox(height: 24),
+                            _buildRecentJourneys(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -619,7 +709,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   String _humanizeLoadError(Object error) {
     if (error is TimeoutException) {
-      return 'Offline Mode. Using cached profile.';
+      return 'You’re offline. Pull down to try again.';
     }
     if (error is PostgrestException) {
       final code = (error.code ?? '').trim();
@@ -628,7 +718,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         return 'Creating your profile...';
       }
       if (code == '42501' || message.contains('row-level security')) {
-        return 'Supabase RLS is blocking profile reads. Add own-profile SELECT/INSERT/UPDATE policies.';
+        return 'Your profile is unavailable. Sign in again to restore access.';
       }
       if (code == '401' ||
           code == '403' ||
@@ -638,162 +728,38 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           message.contains('forbidden')) {
         return 'Please sign in again.';
       }
-      if (code == '42P01' || message.contains('does not exist')) {
-        return 'Profile table is missing in Supabase.';
-      }
-      return 'Could not load profile from Supabase: ${error.message}';
+      return 'Could not refresh your profile. Pull down to try again.';
     }
     final raw = error.toString().toLowerCase();
     if (raw.contains('socket') || raw.contains('timeout')) {
-      return 'Offline Mode. Using cached profile.';
+      return 'You’re offline. Pull down to try again.';
     }
     if (raw.contains('no active profile session') ||
         raw.contains('session expired')) {
       return 'Please sign in again.';
     }
-    return 'Could not load profile from Supabase.';
+    return 'Could not refresh your profile. Pull down to try again.';
   }
 
-  Widget _buildHeader() {
+  Widget _buildGreeting() {
     final now = DateTime.now();
-    const months = <String>[
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final place =
-        recentRides.isNotEmpty ? recentRides.first.startLocation.trim() : '';
+    final place = _homeCity;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  const StitchBrandSymbol(size: 28),
-                  const SizedBox(width: 8),
-                  Text(
-                    'JourneySync',
-                    style: AppTypography.titleLarge.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'PREVIEW',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            AnimatedBuilder(
-              animation: NotificationCoordinator.instance,
-              builder: (context, _) {
-                final unread = NotificationCoordinator.instance.unreadCount;
-                return Semantics(
-                  button: true,
-                  label:
-                      unread == 0
-                          ? 'Open notifications'
-                          : 'Open notifications, $unread unread',
-                  child: GestureDetector(
-                    onTap:
-                        () => Navigator.push(
-                          context,
-                          buildAppRoute(const NotificationCenterScreen()),
-                        ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.divider),
-                          ),
-                          child: const Icon(
-                            Icons.notifications_none_rounded,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        if (unread > 0)
-                          Positioned(
-                            right: -4,
-                            top: -4,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                unread > 9 ? '9+' : unread.toString(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
         Text(
-          '${months[now.month - 1]} ${now.day}${place.isEmpty ? '' : '  ·  $place'}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.labelMedium.copyWith(
-            color: AppColors.textTertiary,
+          '${DateFormat('EEEE, d MMM').format(now)}${place.isEmpty ? '' : ' · $place'}',
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 5),
         Text(
           'Good ${now.hour < 12
               ? 'morning'
               : now.hour < 17
               ? 'afternoon'
               : 'evening'}, $name',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.headlineLarge.copyWith(
-            color: AppColors.textPrimary,
-          ),
+          style: AppTypography.headlineLarge,
         ),
       ],
     );
@@ -836,7 +802,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         const SizedBox(width: 12),
         action(
           'Group ride',
-          Icons.group_add_rounded,
+          Icons.groups_outlined,
           () =>
               Navigator.push(context, buildAppRoute(const CreateRideScreen())),
         ),
@@ -845,86 +811,79 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Widget _buildWeeklySummary() {
-    return FutureBuilder<List<RideAnalyticsSnapshot>>(
-      future: RideAnalyticsEngine.loadAll(),
-      builder: (context, snapshot) {
-        final cutoff = DateTime.now().subtract(const Duration(days: 7));
-        final rides = (snapshot.data ?? const <RideAnalyticsSnapshot>[]).where(
-          (item) => item.startedAt.isAfter(cutoff),
-        );
-        final distance = rides.fold<double>(
-          0,
-          (sum, item) => sum + item.distanceKm,
-        );
-        final seconds = rides.fold<int>(
-          0,
-          (sum, item) => sum + item.durationSeconds,
-        );
-        final elevation = rides.fold<double>(
-          0,
-          (sum, item) => sum + item.elevationGainM,
-        );
-        Widget metric(String value, String label) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: AppTypography.headlineMedium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textTertiary,
-                ),
-              ),
-            ],
-          ),
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    final rides = _activity?.where((item) => item.startedAt.isAfter(cutoff));
+    final distance = rides?.fold<double>(
+      0,
+      (sum, ride) => sum + ride.distanceKm,
+    );
+    final seconds = rides?.fold<int>(
+      0,
+      (sum, ride) => sum + ride.durationSeconds,
+    );
+    final elevation = rides?.fold<double>(
+      0,
+      (sum, ride) => sum + ride.elevationGainM,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'This week',
-              style: AppTypography.titleMedium.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            PremiumCard(
-              child: Row(
-                children: [
-                  metric('${distance.toStringAsFixed(1)} km', 'Distance'),
-                  metric(RideAnalyticsEngine.durationText(seconds), 'Duration'),
-                  metric('${elevation.round()} m', 'Elevation'),
-                ],
-              ),
+            Text('This week', style: AppTypography.titleMedium),
+            TextButton(
+              onPressed: () => pushAppRoute(context, const RideHistoryScreen()),
+              child: const Text('History'),
             ),
           ],
-        );
-      },
+        ),
+        StitchMetricStrip(
+          large: true,
+          metrics: [
+            (
+              label: 'Distance',
+              value:
+                  distance == null ? '—' : '${distance.toStringAsFixed(1)} km',
+            ),
+            (
+              label: 'Duration',
+              value:
+                  seconds == null
+                      ? '—'
+                      : RideAnalyticsEngine.durationText(seconds),
+            ),
+            (
+              label: 'Elevation',
+              value: elevation == null ? '—' : '+${elevation.round()} m',
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildUpcomingGroupRide() {
-    final upcoming =
+    final scheduled =
         recentRides
-            .where((ride) => ride.isScheduled && !ride.isCancelled)
-            .cast<RideRecord?>()
-            .firstOrNull;
+            .where(
+              (ride) =>
+                  ride.isScheduled &&
+                  !ride.isCancelled &&
+                  ride.rideMode.toLowerCase() == 'group',
+            )
+            .toList()
+          ..sort(
+            (a, b) => (a.startTime ?? DateTime(9999)).compareTo(
+              b.startTime ?? DateTime(9999),
+            ),
+          );
+    final upcoming = scheduled.firstOrNull;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Upcoming group ride',
-          style: AppTypography.titleMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
+        Text('Upcoming group ride', style: AppTypography.titleMedium),
+        const SizedBox(height: 8),
         PremiumCard(
           child:
               upcoming == null
@@ -933,62 +892,120 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     children: [
                       Text(
                         'Your next adventure starts here',
-                        style: AppTypography.titleLarge.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTypography.titleLarge,
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         'Create a group ride and invite your crew.',
                         style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textTertiary,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       FilledButton.icon(
                         onPressed:
-                            () => Navigator.push(
-                              context,
-                              buildAppRoute(const CreateRideScreen()),
-                            ),
-                        icon: const Icon(Icons.add_rounded),
+                            () =>
+                                pushAppRoute(context, const CreateRideScreen()),
+                        icon: const Icon(Icons.add_rounded, size: 20),
                         label: const Text('Create your first ride'),
                       ),
                     ],
                   )
-                  : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _rideDisplayName(upcoming),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleLarge.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                  : _buildUpcomingRideCard(upcoming),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUpcomingRideCard(RideRecord ride) {
+    final count = ride.participantCount;
+    final start = ride.startTime?.toLocal();
+    final meetingPoint = _shortPlace(ride.startLocation);
+    final metadata = [
+      if (ride.creatorId == userId) 'Hosting',
+      if (count > 0) count == 1 ? '1 rider joined' : '$count riders joined',
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_rideDisplayName(ride), style: AppTypography.titleLarge),
+                  if (metadata.isNotEmpty)
+                    Text(
+                      metadata,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        _rideRouteLabel(upcoming),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      FilledButton(
-                        onPressed: () async {
-                          await Navigator.push(
-                            context,
-                            buildAppRoute(RideLobbyScreen(rideId: upcoming.id)),
-                          );
-                          await _loadHomeData();
-                        },
-                        child: const Text('Open lobby'),
-                      ),
-                    ],
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.forestDark,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(
+                  ride.status.toLowerCase() == 'ready' ? 'Ready' : 'Scheduled',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.forestLight,
                   ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (start != null) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(
+                Icons.schedule_outlined,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  DateFormat('EEE, d MMM · h:mm a').format(start),
+                  style: AppTypography.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        const Divider(),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                meetingPoint.isEmpty
+                    ? 'Meeting point in lobby'
+                    : 'Meet at $meetingPoint',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(40, 40)),
+              onPressed:
+                  () => pushAppRoute(context, RideLobbyScreen(rideId: ride.id)),
+              child: const Text('Open lobby'),
+            ),
+          ],
         ),
       ],
     );
@@ -1158,7 +1175,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.titleMedium.copyWith(
-                            color: AppColors.forest,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -1275,7 +1292,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   Text(
                     'Ride Mode status',
                     style: AppTypography.headlineMedium.copyWith(
-                      color: AppColors.forest,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -1329,7 +1346,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   Text(
                     'Selected reply',
                     style: AppTypography.labelMedium.copyWith(
-                      color: AppColors.forest,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -1773,7 +1790,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     Text(
                       'Nearby Active Rides',
                       style: AppTypography.headlineSmall.copyWith(
-                        color: AppColors.forest,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1901,185 +1918,149 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Widget _buildRecentJourneys() {
+    final completed =
+        recentRides.where((ride) => ride.isCompleted).toList()..sort(
+          (a, b) => (b.endedAt ??
+                  b.createdAt ??
+                  DateTime.fromMillisecondsSinceEpoch(0))
+              .compareTo(
+                a.endedAt ??
+                    a.createdAt ??
+                    DateTime.fromMillisecondsSinceEpoch(0),
+              ),
+        );
+    final ride = completed.firstOrNull;
+    final stats =
+        _activity?.where((item) => item.rideId == ride?.id).firstOrNull;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Recent activity',
-              style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  buildAppRoute(const RideHistoryScreen()),
-                );
-              },
-              child: Text(
-                'View All',
-                style: AppTypography.buttonMedium.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (recentRides.isEmpty)
+        Text('Recent activity', style: AppTypography.titleMedium),
+        const SizedBox(height: 8),
+        if (ride == null)
           PremiumCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: EmptyStateCard(
-              title: 'Start your journey',
-              message:
-                  'Record your first ride and your activity will appear here.',
-              icon: Icons.route_outlined,
-              foreground: AppColors.textPrimary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Start your journey', style: AppTypography.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  'Your first recorded ride will appear here.',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => pushAppRoute(context, const RideNowScreen()),
+                  child: const Text('Record a ride'),
+                ),
+              ],
             ),
           )
         else
-          Column(
-            children:
-                recentRides.take(3).map((ride) {
-                  final title = _rideDisplayName(ride);
-                  final routeLabel = _rideRouteLabel(ride);
-                  final riderCount = ride.participantCount;
-                  final ridersLabel =
-                      riderCount == 1 ? '1 rider' : '$riderCount riders';
-                  final dateLabel = _formatDate(ride.createdAt);
-                  final isBusy = rideActionLoadingId == ride.id;
-                  const canDelete = true;
-                  final statusLabel = _rideStatusLabel(ride);
-                  final statusColors = _rideStatusColors(statusLabel);
-                  return InkWell(
-                    onTap: () async {
-                      if (ride.isActive) {
-                        await Navigator.push(
-                          context,
-                          buildAppRoute(RideModeScreen(rideId: ride.id)),
-                        );
-                      } else if (ride.isCompleted) {
-                        await Navigator.push(
-                          context,
-                          buildAppRoute(RideSummaryScreen(rideId: ride.id)),
-                        );
-                      } else {
-                        await Navigator.push(
-                          context,
-                          buildAppRoute(RideLobbyScreen(rideId: ride.id)),
-                        );
-                      }
-                      await _loadHomeData();
-                    },
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                    child: PremiumCard(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Row(
+          PremiumCard(
+            onTap:
+                () => pushAppRoute(context, RideSummaryScreen(rideId: ride.id)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          RideMapThumbnail(ride: ride),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.titleMedium.copyWith(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '$routeLabel  ·  $ridersLabel',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.caption.copyWith(
-                                    color: AppColors.textTertiary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: statusColors.bg,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    statusLabel,
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: statusColors.fg,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          Text(
+                            _rideDisplayName(ride),
+                            style: AppTypography.titleLarge,
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                dateLabel,
-                                style: AppTypography.caption.copyWith(
-                                  color: AppColors.textTertiary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              if (isBusy)
-                                SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                              else if (canDelete)
-                                PopupMenuButton<String>(
-                                  icon: Icon(
-                                    Icons.more_vert_rounded,
-                                    color: AppColors.textTertiary,
-                                    size: 18,
-                                  ),
-                                  onSelected: (value) async {
-                                    if (value == 'delete') {
-                                      await _confirmPermanentDeleteRide(ride);
-                                    }
-                                  },
-                                  itemBuilder:
-                                      (context) => [
-                                        if (canDelete)
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Text(
-                                              'Delete Permanently',
-                                              style: TextStyle(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                ),
-                            ],
+                          Text(
+                            '${_formatDate(ride.endedAt ?? ride.createdAt)} · ${ride.rideMode.toLowerCase() == 'solo' ? 'Solo ride' : 'Group ride'}',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  );
-                }).toList(),
+                    const Icon(
+                      Icons.two_wheeler_outlined,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    if (ride.creatorId == userId)
+                      PopupMenuButton<String>(
+                        tooltip: 'Activity options',
+                        enabled: rideActionLoadingId != ride.id,
+                        onSelected: (_) => _confirmPermanentDeleteRide(ride),
+                        itemBuilder:
+                            (context) => const [
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text('Delete permanently'),
+                              ),
+                            ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                RideMapThumbnail(
+                  ride: ride,
+                  size: 96,
+                  width: double.infinity,
+                  radius: AppRadius.md,
+                ),
+                if (stats != null) ...[
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _recentMetric(
+                        'Distance',
+                        '${stats.distanceKm.toStringAsFixed(1)} km',
+                      ),
+                      _recentMetric(
+                        'Duration',
+                        RideAnalyticsEngine.durationText(stats.durationSeconds),
+                      ),
+                      _recentMetric(
+                        'Elevation',
+                        '+${stats.elevationGainM.round()} m',
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
       ],
     );
   }
+
+  Widget _recentMetric(String label, String value) => Expanded(
+    child: Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: AppTypography.titleMedium.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   /// Shortens a stored location to something that fits on a card.
   ///
@@ -2095,16 +2076,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     return first.isEmpty ? trimmed : first;
   }
 
-  /// "Bandra to Mysuru", or whichever half is known.
-  String _rideRouteLabel(RideRecord ride) {
-    final start = _shortPlace(ride.startLocation);
-    final end = _shortPlace(ride.endLocation);
-    if (start.isNotEmpty && end.isNotEmpty) return '$start to $end';
-    if (end.isNotEmpty) return end;
-    if (start.isNotEmpty) return start;
-    return 'Route not set';
-  }
-
   /// The ride's own name, falling back to its route rather than a bare "Ride"
   /// so every card is still identifiable when the host left the name blank.
   String _rideDisplayName(RideRecord ride) {
@@ -2113,45 +2084,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     final end = _shortPlace(ride.endLocation);
     if (end.isNotEmpty) return 'Ride to $end';
     return 'Untitled ride';
-  }
-
-  String _rideStatusLabel(RideRecord ride) {
-    final raw = ride.status.trim().toLowerCase();
-    if (ride.isCompleted) return 'Completed';
-    if (raw == 'active' || raw == 'live') return 'Live';
-    if (raw == 'scheduled' || raw == 'pending') return 'Scheduled';
-    if (raw.isEmpty) return 'Scheduled';
-    return '${raw[0].toUpperCase()}${raw.substring(1)}';
-  }
-
-  ({Color bg, Color fg}) _rideStatusColors(String statusLabel) {
-    final normalized = statusLabel.trim().toLowerCase();
-    if (normalized == 'live') {
-      return (
-        bg: AppColors.success.withValues(alpha: 0.14),
-        fg: AppColors.success,
-      );
-    }
-    if (normalized == 'scheduled') {
-      return (
-        bg: AppColors.warning.withValues(alpha: 0.16),
-        fg: const Color(0xFFD88300),
-      );
-    }
-    if (normalized == 'completed') {
-      // Muted forest rather than the old cyan, which sat outside the app's
-      // orange/forest palette. Deep enough not to be mistaken for the bright
-      // success green on a Live pill, so a finished ride never reads as an
-      // ongoing one.
-      return (
-        bg: AppColors.forest.withValues(alpha: 0.10),
-        fg: AppColors.forest,
-      );
-    }
-    return (
-      bg: AppColors.primary.withValues(alpha: 0.12),
-      fg: AppColors.primary,
-    );
   }
 
   Future<void> _confirmPermanentDeleteRide(RideRecord ride) async {

@@ -33,32 +33,36 @@ class JourneyBottomNav extends StatelessWidget {
       color: Colors.transparent,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottom),
-        child: RepaintBoundary(
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 358),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(
-                color: AppColors.textPrimary.withValues(alpha: 0.15),
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x66000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: RepaintBoundary(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 358),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.surface.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: AppColors.textPrimary.withValues(alpha: 0.15),
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                _NavItem(destination: destinations[0]),
-                _NavItem(destination: destinations[1]),
-                Expanded(child: _CreateRideButton(onPressed: onCreate)),
-                _NavItem(destination: destinations[2]),
-                _NavItem(destination: destinations[3]),
-              ],
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  _NavItem(destination: destinations[0]),
+                  _NavItem(destination: destinations[1]),
+                  Expanded(child: _CreateRideButton(onPressed: onCreate)),
+                  _NavItem(destination: destinations[2]),
+                  _NavItem(destination: destinations[3]),
+                ],
+              ),
             ),
           ),
         ),

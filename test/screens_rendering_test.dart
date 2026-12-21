@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:journeysync/services/app_config.dart';
 import 'package:journeysync/screens/login_screen.dart';
 import 'package:journeysync/screens/home_screen.dart';
+import 'package:journeysync/screens/profile_screen.dart';
 import 'package:journeysync/screens/ride_mode_settings_screen.dart';
 import 'package:journeysync/screens/active_ride_settings_screen.dart';
 import 'package:journeysync/screens/activity_detail_screen.dart';
@@ -22,6 +23,7 @@ import 'package:journeysync/screens/splash_screen.dart';
 import 'package:journeysync/widgets/brand_signature.dart';
 import 'package:journeysync/widgets/ride_loading_indicator.dart';
 import 'package:journeysync/widgets/journey_bottom_nav.dart';
+import 'package:journeysync/widgets/stitch_shell_components.dart';
 
 void main() {
   testWidgets('JourneySync brand signature remains readable on mobile', (
@@ -60,6 +62,49 @@ void main() {
   });
 
   group('Screen Rendering Tests', () {
+    testWidgets('authentication routes open the in-app privacy document', (
+      tester,
+    ) async {
+      for (final screen in [const LoginScreen(), const SignInScreen()]) {
+        await tester.pumpWidget(MaterialApp(home: screen));
+        await tester.pumpAndSettle();
+        final privacy = find.text('Privacy Policy');
+        await tester.ensureVisible(privacy);
+        await tester.tap(privacy);
+        await tester.pumpAndSettle();
+        expect(find.text('Location & Activity Data'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets(
+      'Stitch profile identity, actions and segments fit a compact phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        SharedPreferences.setMockInitialValues({'userName': 'Test Rider'});
+
+        await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(StitchShellHeader), findsOneWidget);
+        expect(find.text('Test Rider'), findsOneWidget);
+        expect(find.text('Edit profile'), findsOneWidget);
+        expect(find.text('Share profile'), findsOneWidget);
+        expect(find.text('Total distance'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(Tab, 'Activities'));
+        await tester.pumpAndSettle();
+        expect(find.text('Riding patterns'), findsOneWidget);
+        expect(find.text('Ride history'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        SharedPreferences.setMockInitialValues({});
+      },
+    );
+
     testWidgets('supplied onboarding screens render their Stitch contracts', (
       tester,
     ) async {

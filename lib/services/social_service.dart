@@ -26,10 +26,14 @@ class SocialService {
     }
     final result = await _client.rpc(
       'js_activity_feed',
-      params: {'feed_limit': limit},
+      params: {'feed_limit': limit.clamp(1, 100)},
     );
     return (result as List<dynamic>? ?? const <dynamic>[])
         .whereType<Map<String, dynamic>>()
+        .map(
+          (ride) =>
+              ride['show_route'] == true ? ride : {...ride, 'end_location': ''},
+        )
         .toList(growable: false);
   }
 
@@ -91,6 +95,9 @@ class SocialService {
   Future<void> addActivityComment(String rideId, String body) async {
     final text = body.trim();
     if (text.isEmpty) throw ArgumentError('Write a comment first.');
+    if (text.runes.length > 500) {
+      throw ArgumentError('Comments can contain up to 500 characters.');
+    }
     await _client.from('activity_comments').insert({
       'ride_id': rideId,
       'profile_id': await _currentProfileId(),
@@ -108,6 +115,18 @@ class SocialService {
             .eq('followed_id', riderId)
             .maybeSingle();
     return row != null;
+  }
+
+  Future<({int followers, int following})> fetchMyFollowCounts(
+    String profileId,
+  ) async {
+    final current = await _currentProfileId();
+    if (current != profileId) throw StateError('Rider profile has changed.');
+    final counts = await Future.wait([
+      _client.from('rider_follows').count().eq('followed_id', current),
+      _client.from('rider_follows').count().eq('follower_id', current),
+    ]);
+    return (followers: counts[0], following: counts[1]);
   }
 
   Future<bool> toggleFollow(String riderId) async {

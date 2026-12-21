@@ -36,6 +36,9 @@ class _JoinRequestStatusScreenState extends State<JoinRequestStatusScreen> {
   bool _checking = false;
   String? _lastStatus;
   Timer? _updates;
+  RealtimeChannel? _membership;
+  String? _viewerAuthId;
+  String? _viewerProfileId;
 
   @override
   void initState() {
@@ -51,6 +54,10 @@ class _JoinRequestStatusScreenState extends State<JoinRequestStatusScreen> {
   @override
   void dispose() {
     _updates?.cancel();
+    final channel = _membership;
+    if (channel != null) {
+      unawaited(Supabase.instance.client.removeChannel(channel));
+    }
     super.dispose();
   }
 
@@ -58,6 +65,8 @@ class _JoinRequestStatusScreenState extends State<JoinRequestStatusScreen> {
     final client = Supabase.instance.client;
     final user = client.auth.currentUser;
     if (user == null) throw StateError('Authentication required.');
+    final cached = _viewerProfileId;
+    if (_viewerAuthId == user.id && cached != null) return cached;
     final row =
         await client
             .from('profiles')
@@ -66,6 +75,29 @@ class _JoinRequestStatusScreenState extends State<JoinRequestStatusScreen> {
             .maybeSingle();
     final id = (row?['id'] ?? '').toString();
     if (id.isEmpty) throw StateError('Profile unavailable.');
+    _viewerAuthId = user.id;
+    _viewerProfileId = id;
+    if (mounted && _membership == null) {
+      _membership =
+          client
+              .channel('join-request:${identityHashCode(this)}')
+              .onPostgresChanges(
+                event: PostgresChangeEvent.all,
+                schema: 'public',
+                table: 'ride_members',
+                filter: PostgresChangeFilter(
+                  type: PostgresChangeFilterType.eq,
+                  column: 'ride_id',
+                  value: widget.rideId,
+                ),
+                callback: (_) {
+                  if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+                    _refresh();
+                  }
+                },
+              )
+              .subscribe();
+    }
     return id;
   }
 

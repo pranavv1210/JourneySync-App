@@ -580,7 +580,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       children: [
         Text(
           'Name your ride',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 8),
         Container(
@@ -629,7 +631,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
             Text(
               'Choose a destination',
               style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.forest,
+                color: AppColors.textPrimary,
               ),
             ),
             Row(
@@ -680,7 +682,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.forest,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -725,7 +727,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                             cursorColor: AppColors.primary,
                             style: AppTypography.bodyMedium.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: AppColors.forest,
+                              color: AppColors.textPrimary,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Search destination',
@@ -778,7 +780,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.bodySmall.copyWith(
-                                          color: AppColors.forest,
+                                          color: AppColors.textPrimary,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -959,7 +961,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       children: [
         Text(
           'Optional stops',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -968,7 +972,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
           maxLines: 4,
           cursorColor: AppColors.primary,
           style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.forest,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
@@ -1006,7 +1010,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       children: [
         Text(
           'Group size',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         Container(
@@ -1031,7 +1037,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                       Text(
                         'Max Riders',
                         style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.forest,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -1161,7 +1167,9 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
       children: [
         Text(
           'Motorcycle',
-          style: AppTypography.headlineSmall.copyWith(color: AppColors.forest),
+          style: AppTypography.headlineSmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
         Container(
@@ -1204,7 +1212,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                         child: Text(
                           'No vehicle found in garage. Add a vehicle from Profile before creating a ride.',
                           style: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.forest,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -1235,7 +1243,7 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.titleMedium.copyWith(
-                                        color: AppColors.forest,
+                                        color: AppColors.textPrimary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),

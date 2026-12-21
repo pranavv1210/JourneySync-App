@@ -37,9 +37,7 @@ class SupabaseService {
 
   Future<Map<String, dynamic>?> fetchUserById(String userId) async {
     final normalized = userId.trim();
-    if (normalized.isEmpty) {
-      return null;
-    }
+    if (normalized.isEmpty) return null;
 
     if (_looksLikeUuid(normalized)) {
       final byAuthUserId = await _fetchUserSingle(
@@ -47,6 +45,8 @@ class SupabaseService {
         eqValue: normalized,
       );
       if (byAuthUserId != null) return byAuthUserId;
+    } else if (int.tryParse(normalized) == null) {
+      return null;
     }
 
     return _fetchUserSingle(eqColumn: 'id', eqValue: normalized);
@@ -95,8 +95,20 @@ class SupabaseService {
     if (preferredId.isNotEmpty) {
       row = await fetchUserById(preferredId);
     }
-    if (row == null && preferredPhone.isNotEmpty) {
-      row = await fetchUserByPhone(preferredPhone);
+    final owner = (row?['auth_user_id'] ?? '').toString();
+    if (authUserId.isNotEmpty && owner.isNotEmpty && owner != authUserId) {
+      row = null;
+    }
+    final lookupPhone = authUserId.isEmpty ? preferredPhone : authPhone;
+    if (row == null && lookupPhone.isNotEmpty) {
+      final candidate = await fetchUserByPhone(lookupPhone);
+      final candidateOwner = (candidate?['auth_user_id'] ?? '').toString();
+      if (authUserId.isEmpty ||
+          candidateOwner == authUserId ||
+          (candidateOwner.isEmpty &&
+              candidate?['phone']?.toString() == authPhone)) {
+        row = candidate;
+      }
     }
     if (row != null) {
       return row;
@@ -1374,25 +1386,33 @@ class SupabaseService {
       final hasAuthUserId = await _profileColumnExists('auth_user_id');
       if (!hasAuthUserId) return null;
     }
-    if (eqColumn == 'id' && _looksLikeUuid(eqValue)) {
-      final idIsUuid = await _profileIdLooksUuid();
-      if (!idIsUuid) return null;
-    }
     try {
       return await _client
           .from('profiles')
-          .select('id,auth_user_id,phone,name,bike,avatar_url')
+          .select('id,auth_user_id,phone,name,bike,avatar_url,home_city')
           .eq(eqColumn, eqValue)
           .maybeSingle();
     } on PostgrestException catch (error) {
-      if (_isMissingColumnError(error)) {
+      if (eqColumn == 'id' && error.code == '22P02') return null;
+      if (!_isMissingColumnError(error)) rethrow;
+      try {
+        return await _client
+            .from('profiles')
+            .select('id,auth_user_id,phone,name,bike,avatar_url')
+            .eq(eqColumn, eqValue)
+            .maybeSingle();
+      } on PostgrestException catch (legacyError) {
+        if (eqColumn == 'id' && legacyError.code == '22P02') return null;
+        if (!_isMissingColumnError(legacyError)) rethrow;
         try {
           return await _client
               .from('profiles')
               .select('id,auth_user_id,phone,name')
               .eq(eqColumn, eqValue)
               .maybeSingle();
-        } catch (_) {
+        } on PostgrestException catch (minimalError) {
+          if (eqColumn == 'id' && minimalError.code == '22P02') return null;
+          if (!_isMissingColumnError(minimalError)) rethrow;
           return await _client
               .from('profiles')
               .select('id,phone')
@@ -1400,7 +1420,6 @@ class SupabaseService {
               .maybeSingle();
         }
       }
-      rethrow;
     }
   }
 

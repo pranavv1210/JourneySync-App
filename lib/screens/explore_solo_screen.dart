@@ -6,13 +6,18 @@ import '../widgets/openstreetmap_layers.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../services/app_navigation.dart';
+import '../services/geocoding_service.dart';
+import '../services/ride_analytics_engine.dart';
+import '../services/routing_service.dart';
 import '../services/ride_flow_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/premium/premium_toast.dart';
 import 'ride_mode_screen.dart';
 
 class ExploreSoloScreen extends StatefulWidget {
-  const ExploreSoloScreen({super.key});
+  const ExploreSoloScreen({super.key, this.initialDestination = ''});
+
+  final String initialDestination;
   @override
   State<ExploreSoloScreen> createState() => _ExploreSoloScreenState();
 }
@@ -22,22 +27,33 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
   final _destinationController = TextEditingController();
   final _mapController = MapController();
   LatLng? _mapCenter;
+  LatLng? _destinationPoint;
+  RoadRoute? _preview;
+  bool _previewLoading = false;
+  int _destinationRevision = 0;
   bool _starting = false;
 
   @override
   void initState() {
     super.initState();
+    _destinationController.text = widget.initialDestination;
     _destinationController.addListener(_refresh);
   }
 
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      _destinationRevision++;
+      _previewLoading = false;
+      _destinationPoint = null;
+      _preview = null;
+    });
   }
 
-  Future<void> _loadCurrentPosition() async {
+  Future<LatLng?> _loadCurrentPosition() async {
     try {
       final position = await _rideFlowService.resolveCurrentLocation();
-      if (!mounted) return;
+      if (!mounted) return null;
       final latitude = position.latitude;
       final longitude = position.longitude;
       if (latitude == null || longitude == null) {
@@ -47,6 +63,7 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
       final hadMap = _mapCenter != null;
       setState(() => _mapCenter = point);
       if (hadMap) _mapController.move(point, 13.5);
+      return point;
     } catch (_) {
       if (mounted) {
         showPremiumToast(
@@ -54,6 +71,47 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
           'Enable location to show your position.',
           type: PremiumToastType.info,
         );
+      }
+      return null;
+    }
+  }
+
+  Future<void> _previewDestination() async {
+    final query = _destinationController.text.trim();
+    if (query.isEmpty || _previewLoading) return;
+    final revision = _destinationRevision;
+    setState(() => _previewLoading = true);
+    try {
+      final start = _mapCenter ?? await _loadCurrentPosition();
+      if (start == null || !mounted || revision != _destinationRevision) return;
+      final destination = await GeocodingService().resolve(query);
+      if (!mounted || revision != _destinationRevision) return;
+      if (destination == null) {
+        showPremiumToast(
+          context,
+          'Could not find that destination. Try adding a city or using coordinates.',
+          type: PremiumToastType.info,
+        );
+        return;
+      }
+      final preview = await RoutingService().fetchRoute(start, destination);
+      if (!mounted || revision != _destinationRevision) return;
+      setState(() {
+        _preview = preview;
+        _destinationPoint = destination;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || revision != _destinationRevision) return;
+        _mapController.fitCamera(
+          CameraFit.coordinates(
+            coordinates: [start, ...?preview?.points, destination],
+            padding: const EdgeInsets.fromLTRB(32, 88, 32, 210),
+          ),
+        );
+      });
+    } finally {
+      if (mounted && revision == _destinationRevision) {
+        setState(() => _previewLoading = false);
       }
     }
   }
@@ -135,7 +193,30 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
               ),
               children: [
                 openStreetMapTiles(),
-                MarkerLayer(markers: [_locationMarker()]),
+                if (_preview case final route?)
+                  PolylineLayer(
+                    polylines: [
+                      Polyline(
+                        points: route.points,
+                        color: AppColors.primaryLight,
+                        strokeWidth: 4,
+                      ),
+                    ],
+                  ),
+                MarkerLayer(
+                  markers: [
+                    _locationMarker(),
+                    if (_destinationPoint case final destination?)
+                      Marker(
+                        point: destination,
+                        child: const Icon(
+                          Icons.location_on,
+                          color: AppColors.primaryLight,
+                          size: 34,
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           if (_mapCenter != null)
@@ -207,11 +288,23 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
     ),
     child: TextField(
       controller: _destinationController,
-      textInputAction: TextInputAction.done,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _previewDestination(),
       style: AppTypography.bodyMedium,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         hintText: 'Where do you want to ride?',
-        prefixIcon: Icon(Icons.search_rounded),
+        prefixIcon: const Icon(Icons.search_rounded),
+        suffixIcon: IconButton(
+          tooltip: 'Preview route',
+          onPressed: _previewLoading ? null : _previewDestination,
+          icon:
+              _previewLoading
+                  ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Icon(Icons.arrow_forward_rounded),
+        ),
         border: InputBorder.none,
         filled: false,
       ),
@@ -244,19 +337,35 @@ class _ExploreSoloScreenState extends State<ExploreSoloScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: _Metric(
-                value: _mapCenter == null ? 'Awaiting fix' : 'Position found',
-                label: 'GPS',
+        if (_preview case final route?)
+          Row(
+            children: [
+              Expanded(
+                child: _Metric(
+                  value:
+                      '${(route.distanceMeters / 1000).toStringAsFixed(1)} km',
+                  label: 'Distance',
+                ),
               ),
+              Expanded(
+                child: _Metric(
+                  value: RideAnalyticsEngine.durationText(
+                    route.durationSeconds.round(),
+                  ),
+                  label: 'Est. time',
+                ),
+              ),
+            ],
+          )
+        else
+          Text(
+            _destinationPoint == null
+                ? 'Search for a destination to preview the route.'
+                : 'The destination is marked. Road directions are unavailable.',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
             ),
-            const Expanded(
-              child: _Metric(value: 'Private', label: 'Visibility'),
-            ),
-          ],
-        ),
+          ),
         const SizedBox(height: 18),
         SizedBox(
           width: double.infinity,

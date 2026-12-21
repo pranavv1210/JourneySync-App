@@ -14,7 +14,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_main_bottom_nav.dart';
 import '../widgets/app_button.dart';
 import '../widgets/empty_state_card.dart';
-import '../widgets/journey_screen.dart';
+import '../widgets/stitch_shell_components.dart';
 import '../widgets/premium/glass_card.dart';
 import '../widgets/ride_loading_indicator.dart';
 import 'ride_lobby_screen.dart';
@@ -39,13 +39,16 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   int _selectedTab = 0;
   final List<RealtimeChannel> _channels = <RealtimeChannel>[];
   Timer? _reloadDebounce;
+  int _loadRevision = 0;
 
   @override
   void initState() {
     super.initState();
     _loadRides();
     for (final table in const ['rides', 'ride_members']) {
-      final channel = Supabase.instance.client.channel('my-rides:$table');
+      final channel = Supabase.instance.client.channel(
+        'my-rides:${identityHashCode(this)}:$table',
+      );
       channel
           .onPostgresChanges(
             event: PostgresChangeEvent.all,
@@ -67,12 +70,14 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   void dispose() {
     _reloadDebounce?.cancel();
     for (final channel in _channels) {
-      unawaited(channel.unsubscribe());
+      unawaited(Supabase.instance.client.removeChannel(channel));
     }
     super.dispose();
   }
 
   Future<void> _loadRides({bool showLoading = true}) async {
+    if (!mounted) return;
+    final revision = ++_loadRevision;
     if (showLoading) {
       setState(() {
         _loading = true;
@@ -96,18 +101,20 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
               : await RideAnalyticsEngine.aggregateProfileStatsForRideIds(
                 historyIds,
               );
+      if (!mounted || revision != _loadRevision) return;
       final activeSnapshot = ActiveRideCoordinator.instance.snapshot;
       if (activeSnapshot.hasActiveRide &&
           !rides.any((ride) => ride.id == activeSnapshot.rideId)) {
         await ActiveRideCoordinator.instance.clear();
       }
-      if (!mounted) return;
+      if (!mounted || revision != _loadRevision) return;
       setState(() {
         _rides = rides;
         _totalDistanceKm = stats?.totalDistanceKm ?? 0;
+        _loadError = '';
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && revision == _loadRevision) {
         setState(
           () =>
               _loadError =
@@ -115,7 +122,9 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
         );
       }
     } finally {
-      if (mounted && showLoading) setState(() => _loading = false);
+      if (mounted && revision == _loadRevision && _loading) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -191,118 +200,96 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
     final activeSnapshot = ActiveRideCoordinator.instance.snapshot;
     return Scaffold(
       backgroundColor: AppColors.background,
-      body:
-          _loading
-              ? const Center(
-                child: RideLoadingIndicator(label: 'Loading rides'),
-              )
-              : _loadError.isNotEmpty
-              ? SafeArea(
-                child: JourneyScreen(
-                  scrollable: false,
-                  child: Column(
-                    children: [
-                      const JourneyHeader(
-                        surface: true,
-                        leading: JourneyBackButton(),
-                        title: 'My rides',
+      body: SafeArea(
+        child: Column(
+          children: [
+            StitchShellHeader(
+              title: 'My rides',
+              showBrand: false,
+              actionIcon: Icons.add_rounded,
+              actionLabel: 'Create new ride',
+              onAction: _createRide,
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _loadRides,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(color: AppColors.divider),
                       ),
-                      Expanded(
-                        child: EmptyStateCard(
-                          title: 'Rides unavailable',
-                          message: _loadError,
-                          icon: Icons.cloud_off_rounded,
-                          foreground: AppColors.forest,
-                          action: AppButton(
-                            label: 'Try again',
-                            expand: false,
-                            size: AppButtonSize.small,
-                            onPressed: _loadRides,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              : SafeArea(
-                child: RefreshIndicator(
-                  onRefresh: _loadRides,
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      20,
-                      12,
-                      20,
-                      120 + MediaQuery.viewPaddingOf(context).bottom,
-                    ),
-                    children: [
-                      JourneyHeader(
-                        surface: true,
-                        leading: const JourneyBackButton(),
-                        title: 'My rides',
-                        trailing: IconButton.outlined(
-                          tooltip: 'Create new ride',
-                          onPressed: () async {
-                            await Navigator.push(
-                              context,
-                              buildAppRoute(const CreateRideScreen()),
-                            );
-                            await _loadRides();
-                          },
-                          icon: const Icon(Icons.add_rounded),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
+                      child: Row(
                         children: [
                           _rideTab(0, 'Upcoming'),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           _rideTab(1, 'Hosted'),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           _rideTab(2, 'Completed'),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      if (_selectedTab == 0 && activeSnapshot.hasActiveRide)
-                        _resumeCard(
-                          'Active ride',
-                          activeSnapshot.status.name.toUpperCase(),
-                          activeSnapshot.rideId,
+                    ),
+                    const SizedBox(height: 16),
+                    if (_loading && _rides.isEmpty)
+                      const RideLoadingIndicator(label: 'Loading rides')
+                    else if (_loadError.isNotEmpty)
+                      EmptyStateCard(
+                        title: 'Could not refresh rides',
+                        message: _loadError,
+                        icon: Icons.cloud_off_outlined,
+                        foreground: AppColors.textPrimary,
+                        action: AppButton(
+                          label: 'Try again',
+                          expand: false,
+                          onPressed: _loadRides,
                         ),
-                      if (_visibleRides.isEmpty)
-                        EmptyStateCard(
-                          title:
-                              _selectedTab == 2
-                                  ? 'Start your ride story'
-                                  : 'Plan your first journey',
-                          message:
-                              _selectedTab == 2
-                                  ? 'Your finished rides and route summaries will collect here.'
-                                  : 'Create a ride and invite your crew when you are ready.',
-                          icon: Icons.route_rounded,
-                          foreground: AppColors.primary,
-                          action: AppButton(
-                            label: 'Create your first ride',
-                            expand: false,
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                buildAppRoute(const CreateRideScreen()),
-                              );
-                              await _loadRides();
-                            },
-                          ),
-                        )
-                      else
-                        ..._visibleRides.map(_rideCard),
-                    ],
-                  ),
+                      )
+                    else if (_visibleRides.isEmpty)
+                      EmptyStateCard(
+                        title:
+                            _selectedTab == 2
+                                ? 'Start your ride story'
+                                : 'Plan your first journey',
+                        message:
+                            _selectedTab == 2
+                                ? 'Your completed rides and summaries will appear here.'
+                                : 'Create a ride and invite your crew.',
+                        icon: Icons.route_outlined,
+                        foreground: AppColors.textPrimary,
+                        action: AppButton(
+                          label: 'Create your first ride',
+                          expand: false,
+                          onPressed: _createRide,
+                        ),
+                      ),
+                    if (_selectedTab == 0 && activeSnapshot.hasActiveRide)
+                      _resumeCard(
+                        'Active ride',
+                        activeSnapshot.status.name,
+                        activeSnapshot.rideId,
+                      ),
+                    ..._visibleRides.map(_rideCard),
+                  ],
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
       bottomNavigationBar: const AppMainBottomNav(
         currentTab: AppMainTab.groups,
       ),
     );
+  }
+
+  Future<void> _createRide() async {
+    await pushAppRoute(context, const CreateRideScreen());
+    if (mounted) await _loadRides(showLoading: false);
   }
 
   Widget _rideTab(int index, String label) {
@@ -321,9 +308,6 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
             decoration: BoxDecoration(
               color: selected ? AppColors.surfaceAlt : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected ? AppColors.outline : AppColors.divider,
-              ),
             ),
             child: Text(
               label,
@@ -429,7 +413,7 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
           Text(
             title,
             style: AppTypography.headlineSmall.copyWith(
-              color: AppColors.forest,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),

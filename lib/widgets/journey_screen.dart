@@ -95,17 +95,10 @@ class JourneyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = LayoutBuilder(
       builder: (context, constraints) {
-        final compactTitle = constraints.maxWidth < 330;
-        final titleStyle =
-            compactTitle
-                ? AppTypography.headlineMedium.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                )
-                : AppTypography.headlineLarge.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                );
+        final titleStyle = (leading != null || trailing != null
+                ? AppTypography.titleLarge
+                : AppTypography.headlineMedium)
+            .copyWith(color: AppColors.textPrimary);
 
         return Column(
           crossAxisAlignment:

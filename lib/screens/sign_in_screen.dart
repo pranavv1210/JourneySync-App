@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'legal_document_screen.dart';
 
 import '../services/app_navigation.dart';
 import '../services/auth_service.dart';
@@ -283,17 +284,21 @@ class _SignInLegalFooter extends StatelessWidget {
         'Review our ',
         style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
       ),
-      const _LegalLink(
+      _LegalLink(
         label: 'Terms of Service',
-        url: 'https://journeysyncrideapp.in/terms',
+        onTap:
+            () => launchUrl(
+              Uri.parse('https://journeysyncrideapp.in/terms'),
+              mode: LaunchMode.externalApplication,
+            ),
       ),
       Text(
         ' and ',
         style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
       ),
-      const _LegalLink(
+      _LegalLink(
         label: 'Privacy Policy',
-        url: 'https://journeysyncrideapp.in/privacy',
+        onTap: () => pushAppRoute(context, const LegalDocumentScreen()),
       ),
       Text(
         '.',
@@ -304,15 +309,14 @@ class _SignInLegalFooter extends StatelessWidget {
 }
 
 class _LegalLink extends StatelessWidget {
-  const _LegalLink({required this.label, required this.url});
+  const _LegalLink({required this.label, required this.onTap});
 
   final String label;
-  final String url;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap:
-        () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+    onTap: onTap,
     child: Text(
       label,
       style: AppTypography.bodySmall.copyWith(

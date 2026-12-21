@@ -368,7 +368,7 @@ class _RideModeSettingsScreenState extends State<RideModeSettingsScreen> {
                 Text(
                   active ? 'Ride Mode active' : 'Ride Mode is off',
                   style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.forest,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 Text(

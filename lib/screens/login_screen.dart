@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/app_navigation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stitch_brand_symbol.dart';
+import 'legal_document_screen.dart';
 import 'sign_in_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -216,7 +217,11 @@ class _LegalNotice extends StatelessWidget {
       ),
       _LegalLink(
         label: termsLabel,
-        uri: Uri.parse('https://journeysyncrideapp.in/terms'),
+        onTap:
+            () => launchUrl(
+              Uri.parse('https://journeysyncrideapp.in/terms'),
+              mode: LaunchMode.externalApplication,
+            ),
       ),
       Text(
         connector,
@@ -224,7 +229,7 @@ class _LegalNotice extends StatelessWidget {
       ),
       _LegalLink(
         label: privacyLabel,
-        uri: Uri.parse('https://journeysyncrideapp.in/privacy'),
+        onTap: () => pushAppRoute(context, const LegalDocumentScreen()),
       ),
       Text(
         suffix,
@@ -235,14 +240,14 @@ class _LegalNotice extends StatelessWidget {
 }
 
 class _LegalLink extends StatelessWidget {
-  const _LegalLink({required this.label, required this.uri});
+  const _LegalLink({required this.label, required this.onTap});
 
   final String label;
-  final Uri uri;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => InkWell(
-    onTap: () => launchUrl(uri, mode: LaunchMode.externalApplication),
+    onTap: onTap,
     child: Text(
       label,
       style: AppTypography.bodySmall.copyWith(

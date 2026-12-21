@@ -74,7 +74,7 @@ class AppTypography {
     );
   }
 
-  // Hero / major screen headings — Gilroy ExtraBold (800).
+  // Stitch display headings use Archivo.
   static TextStyle get displayHero => style(
     fontSize: 40,
     fontWeight: FontWeight.w700,
@@ -104,7 +104,7 @@ class AppTypography {
     branded: true,
   );
 
-  // Section headings — Gilroy ExtraBold (800).
+  // Stitch headline scale uses Archivo.
   static TextStyle get headlineLarge => style(
     fontSize: 28,
     fontWeight: FontWeight.w700,
@@ -127,7 +127,7 @@ class AppTypography {
     branded: true,
   );
 
-  // Titles / key destination titles — Gilroy ExtraBold (800).
+  // Large titles use Archivo. Compact titles use Commissioner.
   static TextStyle get titleLarge => style(
     fontSize: 18,
     fontWeight: FontWeight.w600,
@@ -140,7 +140,7 @@ class AppTypography {
   static TextStyle get titleSmall =>
       style(fontSize: 14, fontWeight: FontWeight.w600, height: 20 / 14);
 
-  // Body copy — stronger Gilroy for consistent Android legibility.
+  // Body and labels use Commissioner.
   static TextStyle get bodyLarge =>
       style(fontSize: 16, fontWeight: FontWeight.w400, height: 1.5);
   static TextStyle get bodyMedium =>
@@ -152,7 +152,6 @@ class AppTypography {
     letterSpacing: 0.1,
   );
 
-  // Labels / metadata — resolves to Gilroy ExtraBold (800).
   static TextStyle get labelLarge => style(
     fontSize: 14,
     fontWeight: FontWeight.w600,
@@ -172,13 +171,11 @@ class AppTypography {
     letterSpacing: 0.3,
   );
 
-  // Buttons / CTA — resolves to Gilroy ExtraBold (800).
   static TextStyle get buttonLarge =>
       style(fontSize: 16, fontWeight: FontWeight.w600, height: 1.2);
   static TextStyle get buttonMedium =>
       style(fontSize: 14, fontWeight: FontWeight.w600, height: 1.2);
 
-  // Inputs / captions — use the same stronger Gilroy face.
   static TextStyle get inputText =>
       style(fontSize: 13, fontWeight: FontWeight.w600, height: 1.4);
   static TextStyle get caption =>
@@ -186,11 +183,10 @@ class AppTypography {
   static TextStyle get overline =>
       style(fontSize: 10, fontWeight: FontWeight.w600, height: 1.3);
 
-  // Large supporting / secondary hero text — stronger Gilroy.
   static TextStyle get heroSupport =>
       style(fontSize: 20, fontWeight: FontWeight.w600, height: 1.4);
 
-  // Large numerical statistics / telemetry — Gilroy ExtraBold (800).
+  // Tabular figures keep changing telemetry aligned.
   static TextStyle get numeric => style(
     fontSize: 28,
     fontWeight: FontWeight.w700,
@@ -209,7 +205,7 @@ class AppTypography {
   static TextStyle get mono => style(
     fontSize: 13,
     fontWeight: FontWeight.w500,
-    height: 1.35,
+    height: 18 / 13,
     mono: true,
   );
 }
@@ -315,6 +311,7 @@ class AppDurations {
   static const Duration normal = Duration(milliseconds: 240);
   static const Duration slow = Duration(milliseconds: 360);
   static const Duration pageTransition = Duration(milliseconds: 240);
+  static const Duration pageExit = Duration(milliseconds: 160);
 }
 
 class AppCurves {
@@ -326,6 +323,8 @@ class AppCurves {
   static const Curve easeOutBack = Curves.easeOutBack;
   static const Curve easeInOutBack = Curves.easeInOutBack;
   static const Curve spring = Curves.fastOutSlowIn;
+  static const Curve surfaceEnter = Cubic(0.2, 0, 0, 1);
+  static const Curve surfaceExit = Cubic(0.3, 0, 1, 1);
 }
 
 class AppTheme {
@@ -339,14 +338,23 @@ class AppTheme {
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.forest,
-        primaryContainer: AppColors.primaryLight,
-        secondaryContainer: AppColors.forestLight,
+        primaryContainer: AppColors.primaryDark,
+        onPrimaryContainer: AppColors.onPrimaryContainer,
+        secondaryContainer: AppColors.forestDark,
+        onSecondaryContainer: AppColors.forestLight,
         surface: AppColors.surface,
         error: AppColors.error,
+        onError: Color(0xFF070707),
+        errorContainer: Color(0xFF690005),
+        onErrorContainer: Color(0xFFFFDAD6),
         onPrimary: AppColors.textOnDark,
-        onSecondary: AppColors.background,
+        onSecondary: AppColors.textPrimary,
         onSurface: AppColors.textPrimary,
+        onSurfaceVariant: AppColors.textSecondary,
+        outline: AppColors.outline,
+        outlineVariant: AppColors.divider,
       ),
+      iconTheme: const IconThemeData(color: AppColors.textPrimary),
       textTheme: _textTheme,
       primaryTextTheme: _textTheme,
       textSelectionTheme: TextSelectionThemeData(
@@ -379,7 +387,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: const BorderSide(color: AppColors.divider),
         ),
       ),
@@ -471,6 +479,18 @@ class AppTheme {
           ),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.textOnDark,
+          minimumSize: const Size(44, 48),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          textStyle: AppTypography.labelLarge,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
@@ -498,7 +518,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface.withValues(alpha: 0.88),
+        fillColor: AppColors.surface,
         floatingLabelStyle: AppTypography.labelMedium.copyWith(
           color: AppColors.primary,
         ),
@@ -507,15 +527,15 @@ class AppTheme {
           horizontal: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          borderSide: const BorderSide(color: AppColors.divider, width: 1.2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppColors.divider),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
         labelStyle: AppTypography.labelMedium.copyWith(

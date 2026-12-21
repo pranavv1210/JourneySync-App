@@ -32,6 +32,7 @@ class _SosIncidentStatusScreenState extends State<SosIncidentStatusScreen> {
   bool _resolving = false;
   String? _error;
   Timer? _refreshTimer;
+  RealtimeChannel? _incidentChannel;
 
   @override
   void initState() {
@@ -45,6 +46,8 @@ class _SosIncidentStatusScreenState extends State<SosIncidentStatusScreen> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    final channel = _incidentChannel;
+    if (channel != null) unawaited(_client.removeChannel(channel));
     super.dispose();
   }
 
@@ -62,6 +65,7 @@ class _SosIncidentStatusScreenState extends State<SosIncidentStatusScreen> {
               .inFilter('type', const ['sos', 'group_sos'])
               .maybeSingle();
       if (incident == null) throw StateError('Incident unavailable.');
+      _watchIncident(incident['ride_id']?.toString());
       final originalId = incident['original_alert_id'] ?? incident['id'];
       final authId = _client.auth.currentUser?.id;
       final profile =
@@ -118,6 +122,34 @@ class _SosIncidentStatusScreenState extends State<SosIncidentStatusScreen> {
       _refreshing = false;
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _watchIncident(String? rideId) {
+    if (!mounted ||
+        rideId == null ||
+        rideId.isEmpty ||
+        _incidentChannel != null) {
+      return;
+    }
+    _incidentChannel =
+        _client
+            .channel('incident-status:${identityHashCode(this)}')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.insert,
+              schema: 'public',
+              table: 'ride_alerts',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'ride_id',
+                value: rideId,
+              ),
+              callback: (_) {
+                if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+                  unawaited(_refresh());
+                }
+              },
+            )
+            .subscribe();
   }
 
   Future<void> _callEmergency() async {

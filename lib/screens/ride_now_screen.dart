@@ -6,6 +6,7 @@ import '../services/app_navigation.dart';
 import '../services/ride_flow_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/premium/premium_toast.dart';
+import 'plan_together_screen.dart';
 import 'ride_mode_screen.dart';
 
 class RideNowScreen extends StatefulWidget {
@@ -94,7 +95,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             children: [
               Row(
@@ -114,7 +115,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
                   const SizedBox(width: 40),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -124,7 +125,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
                         'Select ride type',
                         style: AppTypography.titleMedium,
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
@@ -158,8 +159,7 @@ class _RideNowScreenState extends State<RideNowScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 28),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 24),
                       Container(
                         decoration: BoxDecoration(
                           color: AppColors.surface,
@@ -201,6 +201,16 @@ class _RideNowScreenState extends State<RideNowScreen> {
                       if (_groupRide) ...[
                         const SizedBox(height: 16),
                         _visibilityToggle(),
+                        TextButton(
+                          onPressed:
+                              _starting
+                                  ? null
+                                  : () => pushAppRoute(
+                                    context,
+                                    const PlanTogetherScreen(),
+                                  ),
+                          child: const Text('Plan together'),
+                        ),
                       ],
                     ],
                   ),
@@ -236,43 +246,41 @@ class _RideNowScreenState extends State<RideNowScreen> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.divider,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color:
-                    selected ? AppColors.textOnDark : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  label,
-                  style: AppTypography.labelMedium.copyWith(
-                    color:
-                        selected
-                            ? AppColors.textOnDark
-                            : AppColors.textSecondary,
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? AppColors.primary : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color:
+                      selected ? AppColors.textOnDark : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.labelMedium.copyWith(
+                      color:
+                          selected
+                              ? AppColors.textOnDark
+                              : AppColors.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

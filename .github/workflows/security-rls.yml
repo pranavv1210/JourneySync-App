@@ -99,6 +99,9 @@ jobs:
       - name: Run attacker and regression assertions
         run: psql -v ON_ERROR_STOP=1 -d journeysync_rls_test -f supabase/tests/rls_security_regression.sql
 
+      - name: Verify that hidden route destinations stay private
+        run: psql -v ON_ERROR_STOP=1 -d journeysync_rls_test -f supabase/tests/activity_route_privacy_regression.sql
+
       - name: Validate production verification SQL
         run: psql -v ON_ERROR_STOP=1 -d journeysync_rls_test -f supabase/production_rls_verification.sql
 

@@ -7,7 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/journey_screen.dart';
-import '../widgets/premium/glass_card.dart';
+import '../widgets/stitch_shell_components.dart';
 import 'activity_detail_screen.dart';
 import 'plan_together_screen.dart';
 
@@ -68,6 +68,15 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
       builder: (context, snapshot) {
         final data = snapshot.data;
         final name = (data?['name'] ?? widget.riderName).toString();
+        final initials =
+            name.trim().isEmpty
+                ? 'R'
+                : name
+                    .trim()
+                    .split(RegExp(r'\s+'))
+                    .take(2)
+                    .map((part) => part.characters.first.toUpperCase())
+                    .join();
         final avatar = Uri.tryParse((data?['avatar_url'] ?? '').toString());
         final rides =
             (data?['rides'] as List<dynamic>? ?? const [])
@@ -78,6 +87,7 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
           children: [
             JourneyHeader(
               title: 'Rider profile',
+              centerTitle: true,
               leading: const JourneyBackButton(),
               trailing: IconButton(
                 tooltip: 'More rider options',
@@ -86,29 +96,38 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            CircleAvatar(
-              radius: 44,
-              backgroundColor: AppColors.primaryDark,
-              foregroundImage:
-                  avatar?.scheme == 'https' && avatar!.hasAuthority
-                      ? NetworkImage(avatar.toString())
-                      : null,
-              onForegroundImageError:
-                  avatar?.scheme == 'https' && avatar!.hasAuthority
-                      ? (_, __) {}
-                      : null,
-              child: Text(
-                name.trim().isEmpty ? 'R' : name.trim()[0].toUpperCase(),
-                style: AppTypography.displaySmall.copyWith(
-                  color: AppColors.onPrimaryContainer,
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(1),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: CircleAvatar(
+                    radius: 31,
+                    backgroundColor: AppColors.primaryDark,
+                    foregroundImage:
+                        avatar?.scheme == 'https' && avatar!.hasAuthority
+                            ? NetworkImage(avatar.toString())
+                            : null,
+                    onForegroundImageError:
+                        avatar?.scheme == 'https' && avatar!.hasAuthority
+                            ? (_, __) {}
+                            : null,
+                    child: Text(
+                      initials,
+                      style: AppTypography.headlineMedium.copyWith(
+                        color: AppColors.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              style: AppTypography.headlineMedium,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(name, style: AppTypography.headlineMedium),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             Row(
@@ -142,18 +161,15 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
             ),
             if (rides.isNotEmpty) ...[
               const SizedBox(height: 16),
-              PremiumCard(
-                child: Row(
-                  children: [
-                    Expanded(child: _stat('Shared rides', '${rides.length}')),
-                    Expanded(
-                      child: _stat(
-                        'Shared distance',
+              StitchMetricStrip(
+                metrics: [
+                  (label: 'Shared rides', value: '${rides.length}'),
+                  (
+                    label: 'Shared distance',
+                    value:
                         '${rides.fold<double>(0, (sum, ride) => sum + ((ride['distance_km'] as num?)?.toDouble() ?? 0)).toStringAsFixed(1)} km',
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
             const SizedBox(height: 28),
@@ -209,19 +225,6 @@ class _RiderPublicProfileScreenState extends State<RiderPublicProfileScreen> {
         );
       },
     ),
-  );
-
-  Widget _stat(String label, String value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: AppTypography.labelSmall.copyWith(
-          color: AppColors.textSecondary,
-        ),
-      ),
-      Text(value, style: AppTypography.titleMedium),
-    ],
   );
 
   Future<void> _reportRider() async {

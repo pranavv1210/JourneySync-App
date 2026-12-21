@@ -6,9 +6,9 @@ import '../coordinators/notification_coordinator.dart';
 import '../models/app_notification.dart';
 import '../services/notification_navigation_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_button.dart';
 import '../widgets/journey_screen.dart';
 import '../widgets/ride_loading_indicator.dart';
+import '../widgets/premium/glass_card.dart';
 import '../widgets/app_toast.dart';
 
 /// Notification center for persistent in-app ride alerts.
@@ -52,14 +52,6 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
         child: AnimatedBuilder(
           animation: _coordinator,
           builder: (context, _) {
-            if (_coordinator.loading && _coordinator.notifications.isEmpty) {
-              return const Center(
-                child: RideLoadingIndicator(label: 'Syncing alerts'),
-              );
-            }
-            if (_coordinator.notifications.isEmpty) {
-              return _buildEmptyState();
-            }
             final alerts = _coordinator.notifications;
             final safety = alerts.where(
               (item) => item.category == AppNotificationCategory.sos,
@@ -67,30 +59,69 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             final updates = alerts.where(
               (item) => item.category != AppNotificationCategory.sos,
             );
-            return RefreshIndicator(
-              onRefresh: _coordinator.refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                children: [
-                  JourneyHeader(
-                    surface: true,
-                    leading: const JourneyBackButton(),
-                    title: 'Notifications',
-                    trailing: TextButton(
-                      onPressed:
-                          _coordinator.unreadCount > 0
-                              ? _coordinator.markAllRead
-                              : null,
-                      child: const Text('Mark read'),
+            return Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.divider),
                     ),
                   ),
-                  if (safety.isNotEmpty)
-                    ..._notificationSection('Safety & assistance', safety),
-                  if (updates.isNotEmpty)
-                    ..._notificationSection('Group rides & updates', updates),
-                ],
-              ),
+                  child: Row(
+                    children: [
+                      const JourneyBackButton(),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Notifications',
+                          style: AppTypography.titleLarge,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed:
+                            _coordinator.unreadCount > 0
+                                ? _coordinator.markAllRead
+                                : null,
+                        child: const Text('Mark read'),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _coordinator.refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      children: [
+                        if (_coordinator.loading && alerts.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: RideLoadingIndicator(
+                              label: 'Syncing alerts',
+                            ),
+                          )
+                        else if (_coordinator.error.isNotEmpty ||
+                            alerts.isEmpty)
+                          _buildStatusCard(
+                            hasError: _coordinator.error.isNotEmpty,
+                          ),
+                        if (safety.isNotEmpty)
+                          ..._notificationSection(
+                            'Safety & assistance',
+                            safety,
+                          ),
+                        if (updates.isNotEmpty)
+                          ..._notificationSection(
+                            'Group rides & updates',
+                            updates,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -114,75 +145,40 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     ),
   ];
 
-  Widget _buildEmptyState() {
-    return Column(
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-          child: JourneyHeader(
-            surface: true,
-            leading: JourneyBackButton(),
-            eyebrow: 'Ride updates',
-            title: 'Notifications',
-            subtitle:
-                'Get Help alerts, ride changes, invites, and route updates.',
+  Widget _buildStatusCard({required bool hasError}) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: PremiumCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            hasError
+                ? Icons.cloud_off_outlined
+                : Icons.notifications_none_rounded,
+            color: AppColors.primary,
           ),
-        ),
-        Expanded(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.surface,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.notifications_active_outlined,
-                      size: 48,
-                      color: AppColors.forest.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'All clear',
-                    style: AppTypography.headlineSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.forest,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Your ride signal feed is quiet. Get Help alerts, crew joins, route changes, and weekend ride nudges will land here.',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  AppButton(
-                    label: 'Refresh',
-                    expand: false,
-                    size: AppButtonSize.small,
-                    onPressed: _coordinator.refresh,
-                  ),
-                ],
-              ),
+          const SizedBox(height: 8),
+          Text(
+            hasError ? 'Could not refresh alerts' : 'You’re caught up',
+            style: AppTypography.titleMedium,
+          ),
+          Text(
+            hasError
+                ? 'Check your connection and try again.'
+                : 'Ride invitations and safety alerts will appear here.',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
-        ),
-      ],
-    );
-  }
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _coordinator.refresh,
+            child: Text(hasError ? 'Try again' : 'Refresh'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _NotificationCard extends StatelessWidget {
@@ -254,7 +250,7 @@ class _NotificationCard extends StatelessWidget {
                           notification.title,
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.forest,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),

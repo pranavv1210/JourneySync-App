@@ -908,7 +908,7 @@ class _RideLobbyScreenState extends State<RideLobbyScreen> {
                       code,
                       textAlign: TextAlign.center,
                       style: AppTypography.displaySmall.copyWith(
-                        color: AppColors.forest,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
                       ),

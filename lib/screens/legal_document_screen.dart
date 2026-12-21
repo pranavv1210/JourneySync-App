@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
 
@@ -66,6 +67,15 @@ class LegalDocumentScreen extends StatelessWidget {
                     title: '3. Emergency SOS',
                     body:
                         'If you use Get Help or SOS, JourneySync may share your current location and ride details with the contacts or emergency services you choose. This information is used only to help coordinate assistance.',
+                  ),
+                  TextButton.icon(
+                    onPressed:
+                        () => launchUrl(
+                          Uri.parse('https://journeysyncrideapp.in/privacy'),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: const Text('Read the full Privacy Policy'),
                   ),
                 ],
               ),
@@ -140,7 +150,7 @@ Future<void> showLegalDocumentDialog({
                   style:
                       titleStyle ??
                       AppTypography.headlineSmall.copyWith(
-                        color: AppColors.forest,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                 ),

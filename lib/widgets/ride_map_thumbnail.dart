@@ -26,6 +26,7 @@ class RideMapThumbnail extends StatefulWidget {
     super.key,
     required this.ride,
     this.size = 68,
+    this.width,
     this.radius = AppRadius.lg,
   });
 
@@ -33,6 +34,7 @@ class RideMapThumbnail extends StatefulWidget {
 
   /// Side length of the square tile.
   final double size;
+  final double? width;
 
   /// Corner rounding, matched to the card it sits on.
   final double radius;
@@ -69,8 +71,9 @@ class _RideMapThumbnailState extends State<RideMapThumbnail> {
       _geometry = cached;
       return;
     }
-    _geometryService.resolve(widget.ride).then((geometry) {
-      if (!mounted) return;
+    final ride = widget.ride;
+    _geometryService.resolve(ride).then((geometry) {
+      if (!mounted || widget.ride.id != ride.id) return;
       setState(() => _geometry = geometry);
     });
   }
@@ -82,7 +85,7 @@ class _RideMapThumbnailState extends State<RideMapThumbnail> {
 
     return RepaintBoundary(
       child: Container(
-        width: widget.size,
+        width: widget.width ?? widget.size,
         height: widget.size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(widget.radius),
@@ -209,18 +212,12 @@ class _ThumbnailPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE9F1EA), Color(0xFFFFF1E4)],
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.surfaceLow),
       child: Center(
         child: Icon(
           Icons.route_rounded,
           size: 22,
-          color: AppColors.forest.withValues(alpha: 0.35),
+          color: AppColors.textSecondary,
         ),
       ),
     );

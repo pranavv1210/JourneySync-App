@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 final RouteObserver<ModalRoute<void>> appRouteObserver =
@@ -8,27 +10,23 @@ final RouteObserver<ModalRoute<void>> appRouteObserver =
 Route<T> buildAppRoute<T>(Widget page) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => page,
-    transitionDuration: const Duration(milliseconds: 360),
-    reverseTransitionDuration: const Duration(milliseconds: 280),
+    transitionDuration: AppDurations.pageTransition,
+    reverseTransitionDuration: AppDurations.pageExit,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       if (MediaQuery.disableAnimationsOf(context)) return child;
       final curve = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: AppCurves.surfaceEnter,
+        reverseCurve: AppCurves.surfaceExit.flipped,
       );
       final fade = Tween<double>(begin: 0, end: 1).animate(curve);
       final slide = Tween<Offset>(
         begin: const Offset(0, 0.025),
         end: Offset.zero,
       ).animate(curve);
-      final scale = Tween<double>(begin: 0.99, end: 1).animate(curve);
       return FadeTransition(
         opacity: fade,
-        child: SlideTransition(
-          position: slide,
-          child: ScaleTransition(scale: scale, child: child),
-        ),
+        child: SlideTransition(position: slide, child: child),
       );
     },
   );
@@ -37,14 +35,14 @@ Route<T> buildAppRoute<T>(Widget page) {
 Route<T> buildHorizontalAppRoute<T>(Widget page, {bool forward = true}) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => page,
-    transitionDuration: const Duration(milliseconds: 340),
-    reverseTransitionDuration: const Duration(milliseconds: 280),
+    transitionDuration: AppDurations.pageTransition,
+    reverseTransitionDuration: AppDurations.pageExit,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       if (MediaQuery.disableAnimationsOf(context)) return child;
       final curve = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: AppCurves.surfaceEnter,
+        reverseCurve: AppCurves.surfaceExit.flipped,
       );
       final slide = Tween<Offset>(
         begin: Offset(forward ? 0.08 : -0.08, 0),
