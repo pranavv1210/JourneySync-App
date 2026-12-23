@@ -13,6 +13,7 @@ class StitchShellHeader extends StatelessWidget {
     this.preview = false,
     this.notificationDot = false,
     this.showBrand = true,
+    this.brand,
   });
 
   final String title;
@@ -22,6 +23,7 @@ class StitchShellHeader extends StatelessWidget {
   final bool preview;
   final bool notificationDot;
   final bool showBrand;
+  final Widget? brand;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -34,7 +36,7 @@ class StitchShellHeader extends StatelessWidget {
       child: Row(
         children: [
           if (showBrand) ...[
-            const StitchBrandSymbol(size: 24),
+            brand ?? const StitchBrandSymbol(size: 24),
             const SizedBox(width: 8),
           ],
           Expanded(

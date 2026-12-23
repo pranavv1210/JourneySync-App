@@ -621,6 +621,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                           NotificationCoordinator.instance.unreadCount;
                       return StitchShellHeader(
                         title: 'JourneySync',
+                        brand: Image.asset(
+                          'assets/app_icon.png',
+                          width: 28,
+                          height: 28,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
                         actionIcon: Icons.notifications_none_rounded,
                         actionLabel:
                             unread == 0
